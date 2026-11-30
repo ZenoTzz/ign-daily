@@ -11,8 +11,8 @@
       "url": "https://www.ign.com/articles/channing-tatum-thinks-hes-too-old-to-play-gambit-in-the-mcus-new-x-men-movie",
       "publish_time_cn": "2026-11-29 06:36",
       "pub_date": "2026-11-29 06:36",
-      "cover_image": "https://assets-prd.ignimgs.com/2026/11/28/channing-tatum-gambit-1795905206504.png?width=1280&format=jpg&auto=webp&quality=80",
-      "translation_status": "none",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/11/28/channing-tatum-gambit-1795905206504.png",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/11/28/channing-tatum-gambit-1795905206504.png?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/11/28/channing-tatum-gambit-1795905206504.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -23,7 +23,16 @@
         "https://assets-prd.ignimgs.com/2026/07/26/doomsday-button-update1-1785072206433.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-11-29T07:17:34+08:00"
+      "source_fetched_at": "2026-11-29T07:17:34+08:00",
+      "translation_path": "translations/11.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v3",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 10,
@@ -59,8 +68,8 @@
       "url": "https://www.ign.com/articles/dune-part-3-director-denis-villeneuve-responds-to-book-purists-when-you-adapt-you-kill",
       "publish_time_cn": "2026-11-29 02:50",
       "pub_date": "2026-11-29 02:50",
-      "cover_image": "https://assets-prd.ignimgs.com/2026/11/28/denis-villeneuve-book-purists-1795891781095.png?width=1280&format=jpg&auto=webp&quality=80",
-      "translation_status": "none",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/11/28/denis-villeneuve-book-purists-1795891781095.png",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/11/28/denis-villeneuve-book-purists-1795891781095.png?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/11/28/denis-villeneuve-book-purists-1795891781095.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -71,7 +80,16 @@
         "https://assets-prd.ignimgs.com/2026/10/21/dune3-button-replacement-1792600856237.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-11-29T03:17:35+08:00"
+      "source_fetched_at": "2026-11-29T03:17:35+08:00",
+      "translation_path": "translations/09.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v3",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 7,
@@ -238,8 +256,8 @@
       "url": "https://www.ign.com/articles/radical-entertainment-layoffs-simpsons-hit-run-remake-cancellation",
       "publish_time_cn": "2026-11-28 19:57",
       "pub_date": "2026-11-28 19:57",
-      "cover_image": "https://assets-prd.ignimgs.com/2026/03/13/simpsons-hit-and-run-remake-1677768262562-1773425381087.png?width=1280&format=jpg&auto=webp&quality=80",
-      "translation_status": "none",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/03/13/simpsons-hit-and-run-remake-1677768262562-1773425381087.png",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/03/13/simpsons-hit-and-run-remake-1677768262562-1773425381087.png?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/03/13/simpsons-hit-and-run-remake-1677768262562-1773425381087.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -250,7 +268,16 @@
         "https://assets-prd.ignimgs.com/2022/01/22/simpsons-hit-and-run-button-2-1642831724972.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-11-28T20:19:00+08:00"
+      "source_fetched_at": "2026-11-28T20:19:00+08:00",
+      "translation_path": "translations/02.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v3",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 1,

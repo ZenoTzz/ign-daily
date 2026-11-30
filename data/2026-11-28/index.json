@@ -291,8 +291,8 @@
       "url": "https://www.ign.com/articles/it-turns-out-jason-might-have-a-history-with-mandy-in-gta-6-after-all",
       "publish_time_cn": "2026-11-27 20:53",
       "pub_date": "2026-11-27 20:53",
-      "cover_image": "https://assets-prd.ignimgs.com/2026/11/27/mandymain-1795783965057.jpg?width=1280&format=jpg&auto=webp&quality=80",
-      "translation_status": "none",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/11/27/mandymain-1795783965057.jpg",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/11/27/mandymain-1795783965057.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/11/27/mandymain-1795783965057.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -304,7 +304,16 @@
         "https://assets-prd.ignimgs.com/2026/07/20/9f51f0ccdb65bd29c36a0907a738c2902a712f03e2fd6470-1784587649326.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-11-27T21:19:09+08:00"
+      "source_fetched_at": "2026-11-27T21:19:09+08:00",
+      "translation_path": "translations/07.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v3",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 8,
@@ -316,8 +325,8 @@
       "url": "https://www.ign.com/articles/former-gran-turismo-world-series-competitor-helped-tune-gta-6-car-physics",
       "publish_time_cn": "2026-11-27 20:34",
       "pub_date": "2026-11-27 20:34",
-      "cover_image": "https://assets-prd.ignimgs.com/2026/11/27/vintage-vice-city-pack-vapid-stanier-02-1795782728767.jpg?width=1280&format=jpg&auto=webp&quality=80",
-      "translation_status": "none",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/11/27/vintage-vice-city-pack-vapid-stanier-02-1795782728767.jpg",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/11/27/vintage-vice-city-pack-vapid-stanier-02-1795782728767.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/11/27/vintage-vice-city-pack-vapid-stanier-02-1795782728767.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -328,7 +337,16 @@
         "https://assets-prd.ignimgs.com/2026/07/20/9f51f0ccdb65bd29c36a0907a738c2902a712f03e2fd6470-1784587649326.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-11-27T21:19:17+08:00"
+      "source_fetched_at": "2026-11-27T21:19:17+08:00",
+      "translation_path": "translations/08.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v3",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 6,
@@ -414,8 +432,8 @@
       "url": "https://www.ign.com/articles/rockstar-north-boss-knew-some-gta-6-players-would-reject-new-systems-like-criminal-profiles-but-insists-you-can-still-do-whatever-you-wanted-to-do-before",
       "publish_time_cn": "2026-11-27 18:22",
       "pub_date": "2026-11-27 18:22",
-      "cover_image": "https://assets-prd.ignimgs.com/2026/11/27/gtavi-18-1795774411645.jpg?width=1280&format=jpg&auto=webp&quality=80",
-      "translation_status": "none",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/11/27/gtavi-18-1795774411645.jpg",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/11/27/gtavi-18-1795774411645.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/11/27/gtavi-18-1795774411645.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -426,7 +444,16 @@
         "https://assets-prd.ignimgs.com/2026/07/20/9f51f0ccdb65bd29c36a0907a738c2902a712f03e2fd6470-1784587649326.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-11-27T18:48:25+08:00"
+      "source_fetched_at": "2026-11-27T18:48:25+08:00",
+      "translation_path": "translations/03.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v3",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 2,
