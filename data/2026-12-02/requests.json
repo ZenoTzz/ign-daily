@@ -1,7 +1,30 @@
 {
   "date": "2026-12-02",
-  "requested_ids": [],
-  "requested_articles": [],
-  "requested_at": "2026-12-01T03:57:02.430530+00:00",
+  "requested_ids": [
+    1,
+    3,
+    4
+  ],
+  "requested_articles": [
+    {
+      "id": 1,
+      "url": "https://www.ign.com/articles/la-noire-2-theories-heat-up-after-fans-dig-into-gta-6-credits",
+      "en_title": "LA Noire 2 Theories Heat Up After Fans Dig Into GTA 6 Credits",
+      "cn_title": "玩家研究《GTA 6》制作名单后，《LA Noire 2》相关猜测升温"
+    },
+    {
+      "id": 3,
+      "url": "https://www.ign.com/articles/blizzard-announces-holly-longdale-to-lead-new-development-team-teasing-world-of-warcraft-expanding-universe",
+      "en_title": "Blizzard Announces Holly Longdale to Lead New Development Team, Teasing World of Warcraft Expanding Universe",
+      "cn_title": "暴雪宣布Holly Longdale领导新开发团队，透露《魔兽世界》宇宙拓展计划"
+    },
+    {
+      "id": 4,
+      "url": "https://www.ign.com/articles/rockstar-games-confirms-gta-6-was-designed-with-future-updates-in-mind",
+      "en_title": "Rockstar Games Confirms GTA 6 Was Designed With Future Updates in Mind",
+      "cn_title": "Rockstar确认《GTA 6》设计时已考虑未来更新"
+    }
+  ],
+  "requested_at": "2026-12-02T01:39:35.541369+00:00",
   "requested_by": "ZenoT"
 }

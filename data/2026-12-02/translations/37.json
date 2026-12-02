@@ -1,0 +1,80 @@
+{
+  "id": 37,
+  "url": "https://www.ign.com/articles/every-bioshock-game-is-coming-to-xbox-game-pass-this-month",
+  "en_title": "Every BioShock Game Is Coming to Xbox Game Pass This Month",
+  "cn_title": "所有《BioShock》游戏都将在本月登陆XBOX Game Pass",
+  "subtitle": "",
+  "opus_summary": "《BioShock》三部重制游戏本月晚些时候将加入XBOX Game Pass，但微软的游戏阵容公告未提及这些作品。XBOX粉丝账号称它们将于12月10日加入，作者未能确认日期来源，并猜测这一时间可能与The Game Awards上的新作消息有关。",
+  "publish_time_cn": "2026-12-02 06:27",
+  "paragraphs": [
+    {
+      "en": "All three BioShock games are coming to Xbox Game Pass later this month, and the timing may be more than coincidence.",
+      "cn": "三款《BioShock》游戏都将在本月晚些时候登陆XBOX Game Pass，而这个时间点或许不只是巧合。"
+    },
+    {
+      "en": "Earlier today, Microsoft announced all of the games coming to Xbox Game Pass this month via a blog post. It's quite comprehensive, but for some reason, it left off three of the most notable titles: the remastered BioShock trilogy. Instead, players found out they were coming via the Game Pass page on the Xbox Store. Xbox fan account Klobrille noted that these would be added on December 10, but I was unable to find where that date came from.",
+      "cn": "今天早些时候，微软通过一篇博客文章公布了本月所有即将登陆XBOX Game Pass的游戏。这份名单相当全面，但不知为何，它遗漏了其中最值得关注的三款作品：《BioShock》重制版三部曲。玩家们转而通过XBOX Store上的Game Pass页面发现了它们即将加入的消息。XBOX粉丝账号Klobrille指出，这些游戏将于12月10日加入，但我没能找到这个日期的出处。"
+    },
+    {
+      "en": "Nevertheless, the fact that this information was buried is a bit interesting, and if the December 10 date is true, it could hint at something even more significant. If these games become available on that day, it will overlap with The Game Awards. We've known since 2019 that a new BioShock game is in the works and that it has experienced a wide variety of internal setbacks , but the team behind the title has assured fans that it will see the light of day eventually .",
+      "cn": "尽管如此，这条消息被埋没还是有点意思，而如果12月10日这个日期属实，它可能暗示着更重大的事情。如果这些游戏在那天上线，时间就会与The Game Awards重合。我们从2019年起就知道一款新的《BioShock》游戏正在开发中，也知道它经历了各种各样的内部挫折，但该作品的开发团队已向粉丝保证，它最终会面世。"
+    },
+    {
+      "en": "With nearly a decade of development time, assuming it was in progress well before we found out about it in 2019, it seems like an announcement can't be too far off. Maybe the arrival of the first three games on Game Pass will help catch people up to speed on the franchise following a big reveal at The Game Awards. We can only speculate, but the fact Microsoft isn't advertising these games yet does raise some eyebrows.",
+      "cn": "假设这款游戏在我们2019年得知它的存在之前很久就已开始开发，那么它的开发时间已近十年，正式公布似乎不会太远了。或许在The Game Awards上有重大消息公布后，前三款游戏登陆Game Pass将帮助人们了解这个系列。我们只能猜测，但微软尚未宣传这些游戏的事实确实令人有些疑惑。"
+    },
+    {
+      "en": "Either way, it seems like we can expect some of the most respected FPS/immersive sims out there on Game Pass imminently. If you've never played them, they're masterful titles worthy of your time, especially as the holiday season leads to some folks having a bit more free time on their hands. IGN has given each game in the series a 9 or above, and they're some of the most critically acclaimed titles of all time even, beyond our own reviews.",
+      "cn": "无论如何，看起来我们很快就能在Game Pass上玩到一些最受推崇的第一人称射击游戏／沉浸式模拟游戏。如果你从未玩过它们，这些出色的作品值得你花时间体验，尤其是假日季会让一些人手头多出一点空闲时间。IGN给该系列的每款游戏都打出了9分或更高的分数，即使不看我们自己的评测，它们也是有史以来最受评论界赞誉的作品之一。"
+    }
+  ],
+  "pending_dict": [],
+  "translated_terms": {
+    "Microsoft": "微软",
+    "Xbox": "XBOX"
+  },
+  "cover": "https://assets-prd.ignimgs.com/2025/05/15/bioshock-thumb-1747268034865.jpg",
+  "images": [
+    {
+      "url": "https://assets-prd.ignimgs.com/2025/05/15/bioshock-thumb-1747268034865.jpg?width=1280&format=jpg&auto=webp&quality=80",
+      "caption": ""
+    },
+    {
+      "url": "https://kraken.ignimgs.com/apple-touch-icon.png",
+      "caption": ""
+    },
+    {
+      "url": "https://assets-prd.ignimgs.com/2021/12/20/bioshockcollection-1640042530568.jpg",
+      "caption": ""
+    }
+  ],
+  "translation_mode": "faithful",
+  "translator": "api",
+  "translator_provider": "openai-compatible",
+  "translator_model": "gpt-6.1-terra",
+  "reasoning_effort": "medium",
+  "prompt_version": "api-faithful-v3",
+  "quality_gate_version": 1,
+  "quality_status": "pending_human_review",
+  "quality_review": {
+    "mode": "human",
+    "status": "pending",
+    "checks": {
+      "source_coverage": true
+    },
+    "warnings": [
+      {
+        "type": "summary_length",
+        "detail": "opus_summary targets 70-80 non-space characters and must stay within 60-110, got 121"
+      },
+      {
+        "type": "format",
+        "detail": "🚨 MISSING subtitle (2-15字创意短句，必须手动写入)"
+      },
+      {
+        "type": "format",
+        "detail": "opus_summary LENGTH 121, target 70-80, allowed 60-110"
+      }
+    ]
+  }
+}

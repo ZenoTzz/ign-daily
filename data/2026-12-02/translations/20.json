@@ -1,0 +1,79 @@
+{
+  "id": 20,
+  "url": "https://www.ign.com/articles/harry-potter-season-1-hbo-tv-show-episode-schedule-released",
+  "en_title": "Harry Potter Season 1 HBO TV Show Episode Schedule Confirmed, New Images Released",
+  "cn_title": "HBO《哈利·波特》电视剧第一季播出时间表确定，新剧照公布",
+  "subtitle": "",
+  "opus_summary": "HBO确认，《哈利·波特》剧集第一季《哈利·波特与魔法石》共八集，将于2026年12月25日在HBO首播，同时上线HBO Max。首播当天推出两集，之后每周更新。该剧将在全球同步首播，HBO还公布了部分地区的播出时间。",
+  "publish_time_cn": "2026-12-01 22:42",
+  "paragraphs": [
+    {
+      "en": "HBO has confirmed the episode schedule for its Harry potter TV show , which kicks off on Christmas Day.",
+      "cn": "HBO已确认《哈利·波特》电视剧的剧集播出时间表，该剧将于圣诞节开播。"
+    },
+    {
+      "en": "The eight-episode Season 1, Harry Potter and the Philosopher’s Stone, debuts with the first two episodes on Christmas Day, December 25, 2026, at 12am PT / 3am ET / 8am GMT on HBO, and will be available to stream on HBO Max.",
+      "cn": "共八集的第一季《哈利·波特与魔法石》将于2026年12月25日圣诞节太平洋时间凌晨12点／东部时间凌晨3点／格林尼治标准时间上午8点在HBO首播前两集，并将在HBO Max上线供流媒体观看。"
+    },
+    {
+      "en": "The series will debut simultaneously across the globe. Release timings for select territories are below:",
+      "cn": "该剧将在全球同步首播。以下是部分地区的上线时间："
+    },
+    {
+      "en": "HBO Harry Potter Season 1 global release times:",
+      "cn": "HBO《哈利·波特》第一季全球上线时间："
+    },
+    {
+      "en": "After the series’ two-episode debut, new episodes will premiere weekly as follows:",
+      "cn": "该剧首播两集后，新剧集将按以下时间表每周首播："
+    },
+    {
+      "en": "HBO Harry Potter Season 1 episode release schedule:",
+      "cn": "HBO《哈利·波特》第一季剧集上线时间表："
+    }
+  ],
+  "pending_dict": [],
+  "translated_terms": {
+    "HBO": "HBO"
+  },
+  "cover": "https://assets-prd.ignimgs.com/2026/12/01/arabella-stanton-dominic-mclaughlin-alastair-stout-1796137306292.jpg",
+  "images": [
+    {
+      "url": "https://assets-prd.ignimgs.com/2026/12/01/arabella-stanton-dominic-mclaughlin-alastair-stout-1796137306292.jpg?width=1280&format=jpg&auto=webp&quality=80",
+      "caption": ""
+    },
+    {
+      "url": "https://kraken.ignimgs.com/apple-touch-icon.png",
+      "caption": ""
+    },
+    {
+      "url": "https://assets-prd.ignimgs.com/2026/12/01/paapa-essiedu-sirine-saba-brid-brennan-janet-mcteer-john-lithgow-louise-brealey-warwick-davis-luke-thallon-1796137316925.jpg",
+      "caption": ""
+    },
+    {
+      "url": "https://assets-prd.ignimgs.com/2025/10/09/potter-1760031098811.jpg",
+      "caption": ""
+    }
+  ],
+  "translation_mode": "faithful",
+  "translator": "api",
+  "translator_provider": "openai-compatible",
+  "translator_model": "gpt-6.1-terra",
+  "reasoning_effort": "medium",
+  "prompt_version": "api-faithful-v3",
+  "quality_gate_version": 1,
+  "quality_status": "pending_human_review",
+  "quality_review": {
+    "mode": "human",
+    "status": "pending",
+    "checks": {
+      "source_coverage": true
+    },
+    "warnings": [
+      {
+        "type": "format",
+        "detail": "🚨 MISSING subtitle (2-15字创意短句，必须手动写入)"
+      }
+    ]
+  }
+}
