@@ -1,0 +1,152 @@
+{
+  "id": 4,
+  "url": "https://www.ign.com/articles/gta-6-pc-port-purge-intensifies-as-take-two-forces-7900-github-repositories-offline",
+  "en_title": "GTA 6 PC Port Purge Intensifies as Take-Two Forces 7,900 GitHub Repositories Offline",
+  "cn_title": "Take-Two迫使7900个GitHub仓库下线，《GTA 6》PC移植版清剿行动升级",
+  "subtitle": "",
+  "opus_summary": "Take-Two向GitHub提交多份DMCA通知，要求下架《GTA 6》非官方PC移植项目。GitHub于12月1日关闭11个项目，并将通知应用于其整个复刻网络，导致约7900个代码仓库下线。Take-Two称这些项目源自泄露的XBOX版本。",
+  "publish_time_cn": "2026-12-02 22:15",
+  "paragraphs": [
+    {
+      "en": "Rockstar parent company Take-Two has filed a number of fresh DMCA notices with GitHub as part of a purge of unofficial GTA 6 PC port projects.",
+      "cn": "作为清剿《GTA 6》非官方PC移植项目行动的一部分，Rockstar母公司Take-Two向GitHub提交了多份新的DMCA通知。"
+    },
+    {
+      "en": "Among the various takedowns is a DMCA takedown notice regarding Marvisak's VIctory repository, which was the code many of the GTA 6 PC port builds that were being worked on started from. Three of the projects that grew out of it (VIctory-NVIDIA, hyphennn's victory-fork, and a version for Apple Silicon Macs) were also targeted. GitHub has complied with Take-Two’s requests, shutting down 11 GTA 6 PC port projects all on December 1. GitHub applied each notice to the project's whole fork network, knocking out about 7,900 repositories in total.",
+      "cn": "这些下架行动中包括一份针对Marvisak的VIctory仓库的DMCA下架通知，许多正在开发的《GTA 6》PC移植版本都是以该仓库的代码为起点的。由此衍生出的三个项目（VIctory-NVIDIA、hyphennn的victory-fork，以及一个针对Apple Silicon Mac的版本）也成为了目标。GitHub已遵照Take-Two的要求，于12月1日关闭了全部11个《GTA 6》PC移植项目。GitHub将每份通知应用于相应项目的整个分叉网络，总共关闭了约7900个仓库。"
+    },
+    {
+      "en": "Fueled by AI, the homebrew scene is currently racing to release a PC port of GTA 6 using the leaked Xbox build that Cyberleek unleashed upon the internet last month as the starting point. Progress has been swift, with clips showing GTA 6 running on PC at a higher frame rate than on console, and one video even showing basic multiplayer.",
+      "cn": "在AI的推动下，民间开发社区目前正以Cyberleek上个月公布到网上的泄露XBOX版本为起点，争相发布《GTA 6》的PC移植版。开发进展迅速，有片段显示《GTA 6》在PC上运行的帧率高于主机，甚至还有一段视频展示了基本的多人游戏功能。"
+    },
+    {
+      "en": "GitHub’s DMCA notices all include the same wording:",
+      "cn": "GitHub的DMCA通知都包含相同的措辞："
+    },
+    {
+      "en": "“While GitHub did not find sufficient information to determine a valid anti-circumvention claim, we determined that this takedown notice contains other valid copyright claim(s).”",
+      "cn": "「虽然GitHub未找到足够的信息来认定反规避主张有效，但我们认定这份下架通知包含其他有效的版权主张。」"
+    },
+    {
+      "en": "There is also wording from Take-Two’s DMCA notices that hints at plans to release an official PC version of GTA 6 — something we all know is coming at some point — as well as the leak of a PS5 build in addition to the Xbox build from Cyberleek.",
+      "cn": "Take-Two的DMCA通知中还有一些措辞暗示了发布《GTA 6》官方PC版的计划——我们都知道它迟早会推出——同时也暗示，除了Cyberleek泄露的XBOX版本外，PS5版本也遭到了泄露。"
+    },
+    {
+      "en": "“Beginning on or about November 20, 2026, unauthorized third parties have unlawfully obtained and distributed online proprietary Xbox and PlayStation 5 builds of GRAND THEFT AUTO VI. Furthermore, third parties are actively using GitHub to host and distribute the proceeds of their work to decompile, translate, and recompile these leaked console binaries into an unauthorized, functioning PC build of GRAND THEFT AUTO VI prior to Take-Two's commercial release.”",
+      "cn": "「自2026年11月20日或前后起，未经授权的第三方非法获取并在网上传播了《侠盗猎车手VI》的专有XBOX和PS5版本。此外，第三方正积极利用GitHub托管和传播其工作成果，他们将这些泄露的主机二进制文件反编译、转换并重新编译成未经授权、可以运行的《侠盗猎车手VI》PC版本，抢在Take-Two商业发行之前推出。」"
+    },
+    {
+      "en": "Last week, the 15-year-old vibecoder behind one of the GTA 6 PC port projects Take-Two had previously shut down vowed to continue their work despite the potential for further action from the company . It remains unclear how these leaked builds of GTA 6 were obtained. Cyberleek, meanwhile, appears to remain at large.",
+      "cn": "上周，Take-Two此前关闭的一个《GTA 6》PC移植项目背后15岁的氛围编程开发者发誓，尽管该公司可能采取进一步行动，仍将继续工作。这些泄露的《GTA 6》版本是如何被获取的，目前仍不清楚。与此同时，Cyberleek似乎仍未被抓获。"
+    },
+    {
+      "en": "Take-Two takes issue with the common “bring your own files” defence we’ve seen so often from the homebrew community when it comes to unofficial ports of video games. The company insists the various projects all stem from the unauthorized GTA 6 Xbox build Cyberleek leaked online:",
+      "cn": "对于民间开发社区在涉及非官方电子游戏移植版时常用的「自带文件」辩解，Take-Two提出了异议。该公司坚称，各个项目都源自Cyberleek在网上泄露的未经授权的《GTA 6》XBOX版本："
+    },
+    {
+      "en": "\"The instruction to ‘bring your own files’ attempts to shift the responsibility for supplying files to the user and to make it seems as if this is a general-purpose project. This is intentionally misleading — the timing of the project and its explicit focus on Grand Theft Auto establish that the 'files' the user must provide are the unauthorized GRAND THEFT AUTO VI files (Take-Two’s IP) in open distribution, and that the developers of the project are aware of this fact.\"",
+      "cn": "「『自带文件』的指示试图将提供文件的责任转移给用户，并使这个项目看起来像是一个通用项目。这是有意误导——该项目出现的时间及其明确聚焦于《侠盗猎车手》这一点表明，用户必须提供的『文件』是公开传播的未经授权的《侠盗猎车手VI》文件（Take-Two的知识产权），而且该项目的开发者知道这一事实。」"
+    },
+    {
+      "en": "It's not just GTA 6 itself that people are trying to port to PC. One of the projects Take-Two targeted was a remake of Street Trash 3 Dezombifier, one of the games Jason can play on his in-game PS5-alike JoySystem.",
+      "cn": "人们试图移植到PC上的不只是《GTA 6》本身。Take-Two针对的项目之一是《Street Trash 3 Dezombifier》的重制版，这也是Jason可以在游戏中类似PS5的JoySystem上玩的游戏之一。"
+    },
+    {
+      "en": "IGN has asked Take-Two for comment.",
+      "cn": "IGN已向Take-Two请求置评。"
+    },
+    {
+      "en": "Has Take-Two actually put a stop to the GTA 6 PC port effort? GitHub takedowns can only go so far, but it’s now up to the people behind the projects to consider filing counter notices to have their repos reinstated. According to GitHub’s DMCA policy, it will wait 10-14 days after receiving a counter notice then re-enable the content “unless the copyright owner initiates a legal action against you before then.” GitHub also advises anyone who plans to file a counter notice speak with a lawyer first.",
+      "cn": "Take-Two真的阻止了《GTA 6》PC移植工作吗？GitHub下架措施的作用有限，但现在由这些项目背后的人决定是否提交反通知，以恢复他们的仓库。根据GitHub的DMCA政策，它会在收到反通知后等待10至14天，然后重新启用相关内容，「除非版权所有者在此之前对你提起法律诉讼」。GitHub还建议任何计划提交反通知的人先咨询律师。"
+    },
+    {
+      "en": "Take-Two stands to make billions of dollars more from the official PC release of GTA 6, so any unofficial version is a business risk. In a recent interview with IGN sister site RPS , former Rockstar North technical director Obbe Vermeij said Rockstar may be keen to port GTA 6 to PC as soon as possible due to the explosion of AI-generated clones and ports.",
+      "cn": "Take-Two有望通过《GTA 6》官方PC版的发行再赚取数十亿美元，因此任何非官方版本都是一项商业风险。在最近接受IGN姊妹网站RPS采访时，Rockstar North前技术总监Obbe Vermeij表示，由于AI生成的克隆版和移植版大量涌现，Rockstar可能急于尽快将《GTA 6》移植到PC。"
+    },
+    {
+      "en": "Last month, ahead of the launch of GTA 6, Take-Two boss Strauss Zelnick responded to the threat of AI-assisted reverse-engineering and decompilation of games in an interview with IGN. He said he was taking the issue seriously, and insisted that fans will prefer to play GTA 6 officially, as Rockstar intended, over an unofficial PC version.",
+      "cn": "上个月，在《GTA 6》发售之前，Take-Two负责人Strauss Zelnick在接受IGN采访时回应了AI辅助游戏逆向工程和反编译所带来的威胁。他表示自己正严肃对待这一问题，并坚称，相较于非官方PC版，粉丝会更愿意按照Rockstar的设想游玩《GTA 6》官方版。"
+    },
+    {
+      "en": "IGN: We've seen hackers using AI to clone games much faster than ever before, even try to jailbreak consoles. And there is some concern about this leading to potentially GTA 6 being made available on PC unofficially or places that you aren't releasing it. I was just wondering how much of a threat this is to your business? And, is there anything meaningful you can do about it?",
+      "cn": "IGN：我们看到黑客利用AI以前所未有的速度克隆游戏，甚至尝试破解主机。有人担心，这可能导致《GTA 6》非官方地登陆PC或你们没有发行游戏的平台。我想问问，这对你们的业务构成了多大的威胁？而且，你们能采取什么有意义的措施吗？"
+    },
+    {
+      "en": "Strauss Zelnick: I don't think it’s a financial matter, in terms of a threat to our business. I do think it’s a creative matter. It's important to everyone, our developers and our consumers alike, to deliver the experience Rockstar envisions. And at the same time, of course, we protect our intellectual property vigilantly. So we are focused on these concerns. We're not in the least cavalier about them. Technology is advancing quickly. And at the same time, I do think that pretty much everyone wants the Rockstar experience as Rockstar intended.",
+      "cn": "Strauss Zelnick：就对我们业务的威胁而言，我不认为这是一个财务问题。我确实认为这是一个创作问题。呈现Rockstar设想的体验对每个人都很重要，无论是我们的开发者还是消费者。与此同时，我们当然会警惕地保护自己的知识产权。所以我们很关注这些问题，丝毫没有掉以轻心。技术正在迅速进步。与此同时，我确实认为几乎每个人都希望获得Rockstar所设想的Rockstar体验。"
+    },
+    {
+      "en": "IGN: Related, last week Anthropic confirmed they took steps to block Claude from reverse engineering video games. I would assume you would welcome that. And would you like to see other AI companies like OpenAI do the same thing to prevent people from using these powerful AI models to clone your games?",
+      "cn": "IGN：与此相关的是，上周Anthropic确认，他们采取了措施阻止Claude对电子游戏进行逆向工程。我想你应该会对此表示欢迎。那么你是否希望看到OpenAI等其他AI公司也采取同样的措施，防止人们使用这些强大的AI模型克隆你们的游戏？"
+    },
+    {
+      "en": "Strauss Zelnick: I think all companies should be protecting intellectual property, their own and everyone else's. And if you're in the intellectual property business, which Anthropic is and OpenAI is, then it seems ironic on the one hand to stomp on someone else's IP and hope that yours is protected.",
+      "cn": "Strauss Zelnick：我认为所有公司都应该保护知识产权，不仅是自己的，也包括其他所有人的。如果你从事知识产权业务，而Anthropic和OpenAI都是如此，那么一方面践踏别人的知识产权，另一方面又希望自己的知识产权受到保护，似乎很讽刺。"
+    },
+    {
+      "en": "During an investor-focused Q&A following the release of Take-Two’s latest financial report, attended by IGN, Zelnick was asked multiple times about the AI reverse-engineering problem. He, again, had strong words in response, suggesting Take-Two was ready to lawyer up.",
+      "cn": "在Take-Two发布最新财报后举行的一场面向投资者的问答会上，Zelnick多次被问及AI逆向工程的问题，IGN也参加了这场会议。他再次以强硬措辞作出回应，暗示Take-Two已准备好诉诸律师。"
+    },
+    {
+      "en": "“This business has been largely immune to piracy concerns forever because of file sizes, complexity of piracy, being connected to servers and the like,” he began. “And undoubtedly, it would be very difficult to replicate the experience of consuming our game as intended because of technical limitations.",
+      "cn": "他首先表示：「由于文件大小、盗版的复杂性、连接服务器等因素，这项业务一直以来基本不受盗版问题的影响。毫无疑问，由于技术限制，要复制按照预期方式体验我们游戏的感受将非常困难。"
+    },
+    {
+      "en": "“That said, it's going to become more of a challenge, as you said, and we're aware of that. So we are utterly focused on enhancing our technical defenses and enhancing our legal activities appropriately. And at the same time, without in any way being cavalier, every entertainment business that exists is subject to some element of piracy. So this is likely to invade our business to a greater or lesser extent. I think it will be manageable and we are focused on it.”",
+      "cn": "「话虽如此，正如你所说，这将成为一个更大的挑战，我们也意识到了这一点。因此，我们正全力加强技术防御，并适当地加强法律行动。与此同时，我们绝非掉以轻心，但所有现存的娱乐业务都在某种程度上受到盗版影响。所以，这很可能会或多或少地侵入我们的业务。我认为这是可以控制的，我们也正关注着这一问题。」"
+    }
+  ],
+  "pending_dict": [],
+  "translated_terms": {
+    "Grand Theft Auto": "侠盗猎车手",
+    "PlayStation 5": "PS5",
+    "Take-Two": "Take-Two",
+    "Rockstar": "Rockstar",
+    "GTA 6": "GTA 6",
+    "Xbox": "XBOX"
+  },
+  "cover": "https://assets-prd.ignimgs.com/2026/11/18/gta-6s-ultimate-edition-locks-off-exclusive-mission-and-shop-mk6v-1794994870424.jpg",
+  "images": [
+    {
+      "url": "https://assets-prd.ignimgs.com/2026/11/18/gta-6s-ultimate-edition-locks-off-exclusive-mission-and-shop-mk6v-1794994870424.jpg?width=1280&format=jpg&auto=webp&quality=80",
+      "caption": ""
+    },
+    {
+      "url": "https://kraken.ignimgs.com/apple-touch-icon.png",
+      "caption": ""
+    },
+    {
+      "url": "https://assets-prd.ignimgs.com/2026/07/20/9f51f0ccdb65bd29c36a0907a738c2902a712f03e2fd6470-1784587649326.jpg",
+      "caption": ""
+    }
+  ],
+  "translation_mode": "faithful",
+  "translator": "api",
+  "translator_provider": "openai-compatible",
+  "translator_model": "gpt-6.1-terra",
+  "reasoning_effort": "medium",
+  "prompt_version": "api-faithful-v3",
+  "quality_gate_version": 1,
+  "quality_status": "pending_human_review",
+  "quality_review": {
+    "mode": "human",
+    "status": "pending",
+    "checks": {
+      "source_coverage": true
+    },
+    "warnings": [
+      {
+        "type": "summary_length",
+        "detail": "opus_summary targets 70-80 non-space characters and must stay within 60-110, got 121"
+      },
+      {
+        "type": "format",
+        "detail": "🚨 MISSING subtitle (2-15字创意短句，必须手动写入)"
+      },
+      {
+        "type": "format",
+        "detail": "opus_summary LENGTH 121, target 70-80, allowed 60-110"
+      }
+    ]
+  }
+}
