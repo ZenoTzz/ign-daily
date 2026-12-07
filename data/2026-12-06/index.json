@@ -190,8 +190,8 @@
       "url": "https://www.ign.com/articles/level-5-boss-promises-to-relax-professor-layton-and-the-new-world-of-steam-streaming-restrictions-over-time-amid-backlash",
       "publish_time_cn": "2026-12-05 08:15",
       "pub_date": "2026-12-05 08:15",
-      "cover_image": "https://assets-prd.ignimgs.com/2026/12/05/professorlaytonandthenewworldofsteam-gben-02-1796429714612.jpg?width=1280&format=jpg&auto=webp&quality=80",
-      "translation_status": "none",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/05/professorlaytonandthenewworldofsteam-gben-02-1796429714612.jpg",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/05/professorlaytonandthenewworldofsteam-gben-02-1796429714612.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/05/professorlaytonandthenewworldofsteam-gben-02-1796429714612.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -202,7 +202,16 @@
         "https://assets-prd.ignimgs.com/2025/04/02/nintendoswitch2-professor-layton-and-the-new-world-of-steam-keyart-square-1743636651742.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-05T08:47:28+08:00"
+      "source_fetched_at": "2026-12-05T08:47:28+08:00",
+      "translation_path": "translations/01.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v3",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 2,
@@ -214,8 +223,8 @@
       "url": "https://www.ign.com/articles/brians-voice-actor-recorded-15000-lines-of-dialogue-for-gta-6",
       "publish_time_cn": "2026-12-05 08:06",
       "pub_date": "2026-12-05 08:06",
-      "cover_image": "https://assets-prd.ignimgs.com/2026/12/05/stephen-root-brian-gta-6-voice-actor-1796429022223.jpg?width=1280&format=jpg&auto=webp&quality=80",
-      "translation_status": "none",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/05/stephen-root-brian-gta-6-voice-actor-1796429022223.jpg",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/05/stephen-root-brian-gta-6-voice-actor-1796429022223.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/05/stephen-root-brian-gta-6-voice-actor-1796429022223.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -226,7 +235,16 @@
         "https://assets-prd.ignimgs.com/2026/07/20/9f51f0ccdb65bd29c36a0907a738c2902a712f03e2fd6470-1784587649326.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-05T08:47:30+08:00"
+      "source_fetched_at": "2026-12-05T08:47:30+08:00",
+      "translation_path": "translations/02.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v3",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     }
   ],
   "total": 9

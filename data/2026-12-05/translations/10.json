@@ -1,0 +1,79 @@
+{
+  "id": 10,
+  "url": "https://www.ign.com/articles/this-is-the-new-benchmark-video-game-developers-blown-away-by-gta-6",
+  "en_title": "'This Is the New Benchmark for All of Us' — Video Game Developers Explain Why GTA 6 Is So Special",
+  "cn_title": "「这是我们所有人的新标杆」——游戏开发者解释《GTA 6》为何如此特别",
+  "subtitle": "",
+  "opus_summary": "《GTA 6》不仅体现了开发投入，也展示了团队在多个项目中持续合作以及Rockstar多年研发投入的成果。《荒野大镖客：救赎2》的互动机制和《Rockstar Presents Table Tennis》的物理模拟试验都对其有所贡献。IGN还询问了业内开发者对《GTA 6》特别之处的看法。",
+  "publish_time_cn": "2026-12-04 20:36",
+  "paragraphs": [
+    {
+      "en": "GTA 6 isn’t just the result of a lot of money thrown at developing a video game. It’s also proof that keeping a development team together across many projects results in better work, and it’s a vindication of all the research and development Rockstar has invested in over the years.",
+      "cn": "《GTA 6》不仅仅是向一款电子游戏的开发投入大量资金所取得的成果。它也证明，让一个开发团队在多个项目中保持完整能够带来更出色的作品，同时也印证了Rockstar多年来在研发方面的所有投入是值得的。"
+    },
+    {
+      "en": "We wouldn’t have GTA 6 without GTA 4 and 5, but we also wouldn’t have it without Red Dead Redemption 2, which innovated with its novel interaction mechanic, allowing you to aim and talk with any NPC. We’d have none of the modern GTA games without Rockstar Games Presents Table Tennis, which was a testbed for the unique advanced physics simulation bubbling away under modern Rockstar games — it’s the reason why every video you see of Jason launching basketballs at NPC heads in GTA 6 is endlessly entertaining.",
+      "cn": "没有《GTA 4》和《GTA 5》，我们就不会有《GTA 6》；但没有《荒野大镖客：救赎2》，我们同样也不会有这款游戏。《荒野大镖客：救赎2》以新颖的互动机制实现了创新，让玩家可以瞄准任何NPC并与之交谈。如果没有《Rockstar Presents Table Tennis》，我们就不会有任何现代《GTA》游戏。这款游戏是现代Rockstar游戏底层运行的独特先进物理模拟技术的试验场——正因如此，你看到的每段《GTA 6》中Jason用篮球砸NPC脑袋的视频都趣味无穷。"
+    },
+    {
+      "en": "But how do other game developers feel about GTA 6? Is it the technological leap it seems to be, and what stands out to other industry professionals the most? IGN asked devs from across the industry to share what makes GTA 6 special for them.",
+      "cn": "但其他游戏开发者如何看待《GTA 6》？它是否如看上去那样实现了技术飞跃，而其他业内人士认为它最突出的地方又是什么？IGN请来自业界各处的开发者分享《GTA 6》对他们而言有何特别之处。"
+    }
+  ],
+  "pending_dict": [],
+  "translated_terms": {
+    "Red Dead Redemption 2": "荒野大镖客：救赎2",
+    "Red Dead Redemption": "荒野大镖客：救赎",
+    "Rockstar Games": "Rockstar",
+    "Rockstar": "Rockstar",
+    "GTA 6": "GTA 6"
+  },
+  "cover": "https://assets-prd.ignimgs.com/2026/12/04/gtavi-16-1796387738542.jpg",
+  "images": [
+    {
+      "url": "https://assets-prd.ignimgs.com/2026/12/04/gtavi-16-1796387738542.jpg?width=1280&format=jpg&auto=webp&quality=80",
+      "caption": ""
+    },
+    {
+      "url": "https://kraken.ignimgs.com/apple-touch-icon.png",
+      "caption": ""
+    },
+    {
+      "url": "https://assets-prd.ignimgs.com/2026/12/04/gtavi-18-1796387749072.jpg",
+      "caption": ""
+    },
+    {
+      "url": "https://assets-prd.ignimgs.com/2026/07/20/9f51f0ccdb65bd29c36a0907a738c2902a712f03e2fd6470-1784587649326.jpg",
+      "caption": ""
+    }
+  ],
+  "translation_mode": "faithful",
+  "translator": "api",
+  "translator_provider": "openai-compatible",
+  "translator_model": "gpt-6.1-terra",
+  "reasoning_effort": "medium",
+  "prompt_version": "api-faithful-v3",
+  "quality_gate_version": 1,
+  "quality_status": "pending_human_review",
+  "quality_review": {
+    "mode": "human",
+    "status": "pending",
+    "checks": {
+      "source_coverage": true
+    },
+    "warnings": [
+      {
+        "type": "summary_length",
+        "detail": "opus_summary targets 70-80 non-space characters and must stay within 60-110, got 140"
+      },
+      {
+        "type": "format",
+        "detail": "🚨 MISSING subtitle (2-15字创意短句，必须手动写入)"
+      },
+      {
+        "type": "format",
+        "detail": "opus_summary LENGTH 140, target 70-80, allowed 60-110"
+      }
+    ]
+  }
+}

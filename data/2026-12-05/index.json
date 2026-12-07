@@ -11,8 +11,8 @@
       "url": "https://www.ign.com/articles/spider-man-beyond-the-spider-verse-teaser-suggests-brand-new-day-post-credits-scene-was-pointing-to-miles-morales-all-along",
       "publish_time_cn": "2026-12-05 06:48",
       "pub_date": "2026-12-05 06:48",
-      "cover_image": "https://assets-prd.ignimgs.com/2026/12/04/screenshot-2026-12-04-230045-1796425299244.png?width=1280&format=jpg&auto=webp&quality=80",
-      "translation_status": "none",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/04/screenshot-2026-12-04-230045-1796425299244.png",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/04/screenshot-2026-12-04-230045-1796425299244.png?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/04/screenshot-2026-12-04-230045-1796425299244.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -24,7 +24,16 @@
         "https://assets-prd.ignimgs.com/2022/04/26/spider-verse-general-1650994899558.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-05T07:17:36+08:00"
+      "source_fetched_at": "2026-12-05T07:17:36+08:00",
+      "translation_path": "translations/32.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v3",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 33,
@@ -62,8 +71,8 @@
       "url": "https://www.ign.com/articles/marvels-iron-man-was-reportedly-removed-from-the-game-awards-following-gameplay-leak",
       "publish_time_cn": "2026-12-05 05:34",
       "pub_date": "2026-12-05 05:34",
-      "cover_image": "https://assets-prd.ignimgs.com/2026/12/02/iron-man-1796229948938.jpg?width=1280&format=jpg&auto=webp&quality=80",
-      "translation_status": "none",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/02/iron-man-1796229948938.jpg",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/02/iron-man-1796229948938.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/02/iron-man-1796229948938.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -74,7 +83,16 @@
         "https://assets-prd.ignimgs.com/2026/12/03/marvelironman-1796316876601.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-05T06:17:34+08:00"
+      "source_fetched_at": "2026-12-05T06:17:34+08:00",
+      "translation_path": "translations/31.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v3",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 29,
@@ -524,8 +542,8 @@
       "url": "https://www.ign.com/articles/rockstars-rob-nelson-on-how-gta-6-makes-money-matter-more-than-gta-5-and-red-dead-redemption-2-ever-did",
       "publish_time_cn": "2026-12-04 21:37",
       "pub_date": "2026-12-04 21:37",
-      "cover_image": "https://assets-prd.ignimgs.com/2026/11/19/early-weapons1-1795092418085.jpg?width=1280&format=jpg&auto=webp&quality=80",
-      "translation_status": "none",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/11/19/early-weapons1-1795092418085.jpg",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/11/19/early-weapons1-1795092418085.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/11/19/early-weapons1-1795092418085.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -536,7 +554,16 @@
         "https://assets-prd.ignimgs.com/2026/07/20/9f51f0ccdb65bd29c36a0907a738c2902a712f03e2fd6470-1784587649326.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-04T22:19:23+08:00"
+      "source_fetched_at": "2026-12-04T22:19:23+08:00",
+      "translation_path": "translations/12.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v3",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 37,
@@ -573,8 +600,8 @@
       "url": "https://www.ign.com/articles/this-is-the-new-benchmark-video-game-developers-blown-away-by-gta-6",
       "publish_time_cn": "2026-12-04 20:36",
       "pub_date": "2026-12-04 20:36",
-      "cover_image": "https://assets-prd.ignimgs.com/2026/12/04/gtavi-16-1796387738542.jpg?width=1280&format=jpg&auto=webp&quality=80",
-      "translation_status": "none",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/04/gtavi-16-1796387738542.jpg",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/04/gtavi-16-1796387738542.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/04/gtavi-16-1796387738542.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -586,7 +613,16 @@
         "https://assets-prd.ignimgs.com/2026/07/20/9f51f0ccdb65bd29c36a0907a738c2902a712f03e2fd6470-1784587649326.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-04T21:18:59+08:00"
+      "source_fetched_at": "2026-12-04T21:18:59+08:00",
+      "translation_path": "translations/10.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v3",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 7,
