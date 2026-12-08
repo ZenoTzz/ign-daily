@@ -113,7 +113,7 @@ def deterministic_review_errors(data: dict[str, Any]) -> list[str]:
                 f"paragraph {position} is missing numeric fact(s): {', '.join(missing_numbers)}"
             )
         if _DIRECT_QUOTE_RE.search(english) and _QUOTE_ATTRIBUTION_RE.search(english) and not (
-            ("「" in chinese and "」" in chinese) or ("『" in chinese and "』" in chinese)
+            re.search(r"“[^”]+”|「[^」]+」|『[^』]+』", chinese)
         ):
             errors.append(f"paragraph {position} contains a direct quote without Chinese quote marks")
     return errors

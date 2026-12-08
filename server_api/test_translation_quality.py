@@ -39,6 +39,11 @@ class TranslationQualityTest(unittest.TestCase):
     def test_valid_review_passes(self) -> None:
         self.assertEqual(validate_translation_quality(valid_translation()), [])
 
+    def test_direct_speech_with_curly_quotes_passes(self) -> None:
+        data = valid_translation()
+        data["paragraphs"][0]["cn"] = "Toto告诉IGN：“索尼预料到了这种反应。”2026年收入增长14.5%。"
+        self.assertEqual(validate_translation_quality(data), [])
+
     def test_missing_metadata_and_review_are_blocking(self) -> None:
         errors = validate_translation_quality({"paragraphs": []})
         self.assertIn("missing metadata: translator_model", errors)

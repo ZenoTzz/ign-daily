@@ -51,7 +51,7 @@ for article in idx["articles"]:
     if bad_quotes:
         rendered = " ".join(f"U+{ord(char):04X}" for char in bad_quotes)
         errors.append(
-            f"#{article.get('id')}: non-corner double quote in index Chinese text ({rendered}); use「」"
+            f"#{article.get('id')}: straight double quote in index Chinese text ({rendered}); use “” where needed"
         )
 
 for aid in done_ids:
@@ -139,8 +139,8 @@ for aid in done_ids:
         bad_patterns = [
             # Contains specific large numbers that signal summary not creativity
             (r"\d{3,}", "含大数字，像新闻摘要不像创意短句"),
-            # Contains 「」quotes around long content (quoting article, not being punchy)
-            (r"「.{8,}」", "内嵌长引用，像在复述文章内容"),
+            # Accept either quote style when inspecting new and old subtitles.
+            (r"“[^”]{8,}”|「[^」]{8,}」", "内嵌长引用，像在复述文章内容"),
             # Contains person name with middle dot (e.g. 阿萨·夏尔玛)
             (r"[一-鿿]+·[一-鿿]+", "含人名，像新闻标题不像情绪短句"),
         ]
@@ -173,7 +173,7 @@ for aid in done_ids:
                 f"#{aid}: opus_summary LENGTH {summary_len}, target 70-80, allowed 60-110"
             )
 
-    # Check 6: Chinese text must use corner quotes, not straight/curly double quotes
+    # Check 6: new curly quotes and previously saved corner quotes are valid.
     cn_texts = [data.get("cn_title", ""), data.get("opus_summary", "")]
     for p in data.get("paragraphs", []):
         if isinstance(p, dict):
@@ -183,7 +183,7 @@ for aid in done_ids:
         if bad_quotes:
             rendered = " ".join(f"U+{ord(char):04X}" for char in bad_quotes)
             errors.append(
-                f"#{aid}: non-corner double quote in Chinese text ({rendered}); use「」"
+                f"#{aid}: straight double quote in Chinese text ({rendered}); use “” where needed"
             )
             break
 

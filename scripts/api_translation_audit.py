@@ -203,7 +203,7 @@ def check_translation(
         rendered = " ".join(f"U+{ord(char):04X}" for char in bad_quotes)
         issues.append({
             "type": "punctuation_quotes",
-            "detail": f"Chinese translation contains non-corner double quotes ({rendered}); use \u300c\u300d",
+            "detail": f"Chinese translation contains straight double quotes ({rendered}); use “” where needed",
         })
 
     for pattern, detail in CN_CALQUE_PATTERNS:

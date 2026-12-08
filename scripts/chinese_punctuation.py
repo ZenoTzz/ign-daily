@@ -2,24 +2,26 @@
 """Normalize hard-rule Chinese punctuation in translated fields."""
 from __future__ import annotations
 
+import re
 from typing import Any
 
 
-DISALLOWED_DOUBLE_QUOTES = ('"', "\u201c", "\u201d", "\uff02")
+# Accept legacy corner quotes when checking saved articles. New output is
+# normalized separately, without touching the English source anchors.
+DISALLOWED_DOUBLE_QUOTES = ('"', "\uff02")
+CHINESE_QUOTE_RULE = (
+    "中文引号仅用于直接引语、确需保留的原文措辞，或不加就会误读的情况。"
+    "必要时用“”，引号内再引用用‘’。普通强调、术语和间接转述不加引号；"
+    "不机械照搬英文引号，不为减少引号把直接引语改成转述，也不改变归属、含义或语气。"
+)
 
 
 def normalize_chinese_quotes(text: str) -> str:
-    """Convert curly/fullwidth/straight double quotes to Chinese corner quotes."""
-    value = str(text or "").replace("\u201c", "\u300c").replace("\u201d", "\u300d")
-    output: list[str] = []
-    open_quote = True
-    for char in value:
-        if char in {'"', "\uff02"}:
-            output.append("\u300c" if open_quote else "\u300d")
-            open_quote = not open_quote
-        else:
-            output.append(char)
-    return "".join(output)
+    """Normalize quote glyphs, not wording or editorial use of quotes."""
+    value = str(text or "").replace("「", "“").replace("」", "”")
+    value = re.sub(r'["＂]([^"＂\n]+)["＂]', r"“\1”", value)
+    value = re.sub(r"“[^”]*”", lambda m: m[0].replace("『", "‘").replace("』", "’"), value)
+    return value.replace("『", "“").replace("』", "”")
 
 
 def normalize_translation_quotes(data: dict[str, Any]) -> dict[str, Any]:

@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from common_paths import DATA_DIR, configure_utf8_stdio
+from chinese_punctuation import normalize_chinese_quotes
 
 
 configure_utf8_stdio()
@@ -172,7 +173,7 @@ def prompt_payload(hits: list[dict[str, Any]]) -> dict[str, Any] | None:
                 "paragraph_index": hit["paragraph_index"],
                 "match_type": hit["kind"],
                 "source_en": hit["en"],
-                "required_cn": hit["cn"],
+                "required_cn": normalize_chinese_quotes(hit["cn"]),
             }
             for hit in hits
         ],
@@ -190,8 +191,9 @@ def apply_paragraph_locks(data: dict[str, Any], hits: list[dict[str, Any]]) -> i
         index = int(hit["paragraph_index"]) - 1
         if index < 0 or index >= len(paragraphs) or not isinstance(paragraphs[index], dict):
             continue
-        if paragraphs[index].get("cn") != hit["cn"]:
-            paragraphs[index]["cn"] = hit["cn"]
+        required = normalize_chinese_quotes(hit["cn"])
+        if paragraphs[index].get("cn") != required:
+            paragraphs[index]["cn"] = required
             applied += 1
     return applied
 
@@ -206,10 +208,11 @@ def validate_locks(data: dict[str, Any], hits: list[dict[str, Any]]) -> list[str
         if index < 0 or index >= len(paragraphs) or not isinstance(paragraphs[index], dict):
             errors.append(f"translation memory: paragraph {index + 1} is missing")
             continue
-        chinese = str(paragraphs[index].get("cn") or "")
-        if hit["kind"] == "paragraph" and chinese != hit["cn"]:
+        chinese = normalize_chinese_quotes(paragraphs[index].get("cn") or "")
+        required = normalize_chinese_quotes(hit["cn"])
+        if hit["kind"] == "paragraph" and chinese != required:
             errors.append(f"translation memory: paragraph {index + 1} did not reuse the approved translation")
-        elif hit["kind"] == "quote" and hit["cn"] not in chinese:
+        elif hit["kind"] == "quote" and required not in chinese:
             errors.append(f"translation memory: paragraph {index + 1} did not reuse the approved quote")
     return errors
 

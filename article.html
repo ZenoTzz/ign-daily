@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="assets/workspace-ui.css?v=20260711refactor1">
   <link rel="stylesheet" href="assets/article-workbench.css?v=20260713article1">
   <link rel="stylesheet" href="assets/article-fidelity.css?v=20260906ui2">
-  <script src="assets/app.js?v=20260906webfix1"></script>
+  <script src="assets/app.js?v=20261208quotes"></script>
   <script src="assets/article-editor.js?v=20260906webfix1"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script>
@@ -1372,15 +1372,6 @@
             return CN.test(inner) ? '（' + inner + '）' : m;
           });
 
-          // 双引号 " → 「」 （成对出现才转）
-          let quoteOpen = true;
-          s = s.replace(/"/g, () => {
-            const ch = quoteOpen ? '「' : '」';
-            quoteOpen = !quoteOpen;
-            return ch;
-          });
-          // 单引号 ' → ‘’ 不动（英文缩写会误伤，it's etc.）
-
           // 3. 多余空格 / 换行处理
           const protectedSpacingTerms = ['007 初露锋芒'];
           const protectedSpacing = [];
@@ -1399,8 +1390,8 @@
             s = s.replace(/([\u4e00-\u9fff])[ \t]+([\u4e00-\u9fff])/g, '$1$2');
           } while (s !== prev);
           // 中文标点两侧不该有空格
-          s = s.replace(/\s+([\u3000-\u303f\uff00-\uffef\u300c\u300d\u300e\u300f])/g, '$1');
-          s = s.replace(/([\u3000-\u303f\uff00-\uffef\u300c\u300d\u300e\u300f])\s+/g, '$1');
+          s = s.replace(/\s+([\u3000-\u303f\uff00-\uffef“”‘’])/g, '$1');
+          s = s.replace(/([\u3000-\u303f\uff00-\uffef“”‘’])\s+/g, '$1');
 
           for (const [key, term] of protectedSpacing) {
             s = s.split(key).join(term);
@@ -1409,16 +1400,7 @@
         },
 
         normalizeChineseQuotes(text) {
-          if (!text) return '';
-          let open = true;
-          return String(text)
-            .replace(/\u201c/g, '\u300c')
-            .replace(/\u201d/g, '\u300d')
-            .replace(/["\uff02]/g, () => {
-              const quote = open ? '\u300c' : '\u300d';
-              open = !open;
-              return quote;
-            });
+          return normalizeChineseQuotes(text);
         },
 
         normalizeTranslationQuotes(data) {
@@ -1546,7 +1528,7 @@
             '- 严格遵从英文原意，不要扩写，不要改写成自己的观点，不要为了流畅而改变事实关系。',
             '- 标题和摘要可以自然，但仍必须忠于原文。',
             '- 正文按段落编号逐段翻译，输出段落数量必须与原文一致。',
-            '- 英文双引号和弯引号在中文里统一使用「」；不要使用中文里的英文直引号。',
+            '- 直接引语、确需保留的原文措辞或不加会误读时才加引号，外层用“”，内层用‘’。普通强调、术语和间接转述不加；不要为减少引号将直接引语改为转述。',
             '- Xbox 一律写作 XBOX。',
             '- 游戏、影视、公司、人物、平台、服务等专名必须优先遵守下方词库。',
             '- 金额、日期、平台名、游戏名、引语归属必须准确。',

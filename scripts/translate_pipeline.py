@@ -39,6 +39,7 @@ import urllib.request
 from datetime import timedelta, timezone
 from runtime_write_lock import locked
 from common_paths import REPO_ROOT, dict_path, exchange_rates_path, configure_utf8_stdio
+from chinese_punctuation import normalize_translation_quotes
 from platform_names import normalize_platform_names_in_translation
 from translation_memory import apply_paragraph_locks, find_hits as find_memory_hits, load_memory, validate_locks
 
@@ -397,6 +398,9 @@ def post_mode(date_str, article_ref):
     if applied_memory:
         changed = True
         print(f"\n🧠 Applied {applied_memory} approved paragraph translation(s)")
+    before_quotes = json.dumps(data, ensure_ascii=False)
+    normalize_translation_quotes(data)
+    changed |= json.dumps(data, ensure_ascii=False) != before_quotes
     memory_errors = validate_locks(data, memory_hits)
     if memory_errors:
         print("\n🟡 Translation memory check failed:")
@@ -524,8 +528,8 @@ def post_mode(date_str, article_ref):
         import re as _re
         if _re.search(r'\d{3,}', sub):
             issues.append(f"🚨 subtitle 含大数字，像摘要不像创意短句: 「{sub}」")
-        if _re.search(r'「.{8,}」', sub):
-            issues.append(f"🚨 subtitle 内嵌长引用: 「{sub}」")
+        if _re.search(r'“[^”]{8,}”|「[^」]{8,}」', sub):
+            issues.append(f"🚨 subtitle 内嵌长引用: {sub}")
     if not data.get('opus_summary'):
         issues.append("MISSING opus_summary")
     else:

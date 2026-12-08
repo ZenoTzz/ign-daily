@@ -53,6 +53,14 @@ function normalizeApprovedDictCandidate(candidate) {
 window.normalizeDictCandidate = normalizeDictCandidate;
 window.normalizeApprovedDictCandidate = normalizeApprovedDictCandidate;
 
+function normalizeChineseQuotes(text) {
+  return String(text || '')
+    .replace(/「/g, '“').replace(/」/g, '”')
+    .replace(/["＂]([^"＂\n]+)["＂]/g, '“$1”')
+    .replace(/“[^”]*”/g, quote => quote.replace(/『/g, '‘').replace(/』/g, '’'))
+    .replace(/『/g, '“').replace(/』/g, '”');
+}
+
 // ---- GitHub API helper (用于写回) ----
 const GH = {
   owner: 'ZenoTzz',
@@ -1651,13 +1659,7 @@ function appData() {
       s = s.replace(new RegExp(`(${CJK})\\s*;\\s*`, 'g'), '$1；');
       // 含 CJK 的括号 → 全角
       s = s.replace(/\(([^()]*[\u4e00-\u9fff][^()]*)\)/g, '（$1）');
-      // 全角双引号 + ASCII 双引号 交替换 「」
-      let open = true;
-      s = s.replace(/["“”]/g, () => {
-        const c = open ? '「' : '」';
-        open = !open;
-        return c;
-      });
+      s = normalizeChineseQuotes(s);
       // 3. 多余空格
       const protectedSpacingTerms = ['007 初露锋芒'];
       const protectedSpacing = [];
@@ -1674,8 +1676,8 @@ function appData() {
         prev = s;
         s = s.replace(/([\u4e00-\u9fff])\s+([\u4e00-\u9fff])/g, '$1$2');
       } while (s !== prev);
-      s = s.replace(/\s+([\u3000-\u303f\uff00-\uffef\u300c\u300d\u300e\u300f])/g, '$1');
-      s = s.replace(/([\u3000-\u303f\uff00-\uffef\u300c\u300d\u300e\u300f])\s+/g, '$1');
+      s = s.replace(/\s+([\u3000-\u303f\uff00-\uffef“”‘’])/g, '$1');
+      s = s.replace(/([\u3000-\u303f\uff00-\uffef“”‘’])\s+/g, '$1');
       for (const [key, term] of protectedSpacing) {
         s = s.split(key).join(term);
       }

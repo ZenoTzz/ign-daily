@@ -31,6 +31,13 @@ class AuthoritativeSourceParagraphTests(unittest.TestCase):
         self.assertNotIn("subtitle", payload["task"]["required_json_schema"])
         self.assertLess(len(translation_system_prompt()), 1000)
 
+    def test_shared_prompt_uses_curly_quotes_only_when_needed(self):
+        prompt = translation_system_prompt()
+        self.assertIn("必要时用“”", prompt)
+        self.assertIn("普通强调、术语和间接转述不加引号", prompt)
+        self.assertIn("不为减少引号把直接引语改成转述", prompt)
+        self.assertNotIn("「」", prompt)
+
     def test_confirmed_matches_are_not_limited_to_sixty(self):
         entries = {f"Game{i}": {"cn": f"游戏{i}", "source": "user"} for i in range(75)}
         entries["Unknown"] = {"cn": "猜测译名", "source": "ai_guess"}

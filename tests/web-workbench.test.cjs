@@ -6,6 +6,13 @@ function setup(fetch=async()=>{throw Error('unexpected fetch')}){
  vm.createContext(c);vm.runInContext(source+'\nthis.GH=GH;this.ServerAPI=ServerAPI;this.appData=appData;',c);return c;
 }
 function response(json,status=200){return {ok:status<400,status,statusText:'',text:async()=>JSON.stringify(json)}}
+test('Chinese copy/export keeps necessary quotes as curly quotes',()=>{
+ const c=setup();const a=c.appData();
+ assert.equal(a.normalizePunctuation('工作室表示会继续开发。'),'工作室表示会继续开发。');
+ assert.equal(a.normalizePunctuation('他说：“不会跳票。”'),'他说：“不会跳票。”');
+ assert.equal(a.normalizePunctuation('他说：「不要用『旧名』。」'),'他说：“不要用‘旧名’。”');
+ assert.equal(a.normalizePunctuation('他说："不会跳票。"'),'他说：“不会跳票。”');
+});
 test('write requests are never blindly retried after ambiguous network failure',async()=>{
  let calls=0;const c=setup(async()=>{calls++;throw Error('lost response')});
  await assert.rejects(c.ServerAPI.request('/translations/request',{method:'POST',body:'{}'}),e=>e.uncertain && e.message.includes('待确认'));assert.equal(calls,1);

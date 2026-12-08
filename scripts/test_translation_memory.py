@@ -8,7 +8,7 @@ from pathlib import Path
 
 import translation_memory
 from check_translation_memory import hits_active_for_translation
-from rebuild_translation_memory import align_polished, build_document
+from rebuild_translation_memory import align_polished, build_document, quote_candidates
 
 
 def document(*entries):
@@ -54,6 +54,26 @@ class TranslationMemoryTest(unittest.TestCase):
         errors = translation_memory.validate_locks({"paragraphs": [{"cn": "另一种引语。"}]}, hits)
         self.assertEqual(len(errors), 1)
         self.assertIn("approved quote", errors[0])
+
+    def test_quote_migration_preserves_approved_wording_and_old_validation(self) -> None:
+        english = 'They said, "We will not reverse our decision."'
+        original = "他们说：「我们不会撤销这个决定。」"
+        memory = document({"kind": "paragraph", "en": english, "cn": original, "status": "approved"})
+        hits = translation_memory.find_hits([english], memory)
+        data = {"paragraphs": [{"en": english, "cn": original}]}
+        self.assertEqual(translation_memory.validate_locks(data, hits), [])
+        translation_memory.apply_paragraph_locks(data, hits)
+        self.assertEqual(data["paragraphs"][0]["cn"], "他们说：“我们不会撤销这个决定。”")
+        self.assertEqual(translation_memory.validate_locks(data, hits), [])
+        self.assertEqual(memory["entries"][0]["cn"], original)
+        data["paragraphs"][0]["cn"] = data["paragraphs"][0]["cn"].replace("不会", "会")
+        self.assertTrue(translation_memory.validate_locks(data, hits))
+
+    def test_polish_learning_reads_both_quote_styles(self) -> None:
+        english = 'They said, "We will not reverse our decision."'
+        expected = [("We will not reverse our decision.", "我们不会撤销这个决定。")]
+        for chinese in ("他们说：“我们不会撤销这个决定。”", "他们说：「我们不会撤销这个决定。」"):
+            self.assertEqual(quote_candidates(english, chinese), expected)
 
     def test_upsert_writes_auditable_approved_entry(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

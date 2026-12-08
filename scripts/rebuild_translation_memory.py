@@ -32,7 +32,7 @@ CST = timezone(timedelta(hours=8))
 MIN_ALIGNMENT_RATIO = 0.45
 AUTO_APPROVAL_MIN_RATIO = 0.80
 GAP_PENALTY = -0.42
-_CN_QUOTE_RE = re.compile(r"「([^」]+)」")
+_CN_QUOTE_RE = re.compile(r"“([^”]+)”|「([^」]+)」")
 _NOISE_MARKERS = (
     "image credit",
     "is ign's",
@@ -151,7 +151,8 @@ def quote_candidates(english: str, chinese: str) -> list[tuple[str, str]]:
     if not english_quotes_are_balanced(english):
         return []
     english_quotes = extract_quotes(english)
-    chinese_quotes = [match.group(1).strip() for match in _CN_QUOTE_RE.finditer(chinese) if len(match.group(1).strip()) >= 8]
+    chinese_quotes = [(match[1] or match[2]).strip() for match in _CN_QUOTE_RE.finditer(chinese)]
+    chinese_quotes = [quote for quote in chinese_quotes if len(quote) >= 8]
     if not english_quotes or len(english_quotes) != len(chinese_quotes):
         return []
     return list(zip(english_quotes, chinese_quotes))
