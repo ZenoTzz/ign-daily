@@ -1,0 +1,65 @@
+name: Recover IGN source cache from public RSS
+
+on:
+  workflow_dispatch:
+    inputs:
+      news_date:
+        description: 'Existing production news date (YYYY-MM-DD, Beijing-time news day)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ign-daily-static-server-deploy
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      NEWS_DATE: ${{ inputs.news_date }}
+      SERVER_HOST: ${{ secrets.IGN_DAILY_SERVER_HOST }}
+      SERVER_PORT: ${{ secrets.IGN_DAILY_SERVER_PORT || '22' }}
+      SERVER_USER: ${{ secrets.IGN_DAILY_SERVER_USER }}
+      SERVER_SSH_KEY: ${{ secrets.IGN_DAILY_SERVER_SSH_KEY }}
+    steps:
+      - name: Read public IGN syndication feed outside the production network
+        run: |
+          set -euo pipefail
+          [[ "$NEWS_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
+          umask 077
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-time 20 --max-filesize 8388608 \
+            https://feeds.feedburner.com/ign/all -o "$RUNNER_TEMP/ign-public-rss.xml"
+          test -s "$RUNNER_TEMP/ign-public-rss.xml"
+
+      - name: Recover matching caches and run pending title summaries on production
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SERVER_SSH_KEY" > ~/.ssh/ign_daily_server_key
+          ssh-keyscan -p "$SERVER_PORT" -H "$SERVER_HOST" >> ~/.ssh/known_hosts
+          ssh -p "$SERVER_PORT" -i ~/.ssh/ign_daily_server_key \
+            -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=20 -o ServerAliveCountMax=5 \
+            "$SERVER_USER@$SERVER_HOST" "bash -c '
+              set -euo pipefail
+              umask 077
+              feed=\$(mktemp /tmp/ign-public-rss.XXXXXX)
+              trap \"rm -f -- \\\"\$feed\\\"\" EXIT
+              cat > \"\$feed\"
+              source /srv/ign-daily-ops/config-env.sh
+              source \"\$APP_DIR/server_api/deploy/worker_locks.sh\"
+              with_worker_lock
+              cd \"\$APP_DIR\"
+              \"\$PY\" scripts/article_cache.py \"\$1\" --repair-summaries --limit 20 --public-feed-file \"\$feed\"
+              load_automation_config
+              if [[ \"\$TITLE_TRANSLATOR\" == api || \"\$TITLE_TRANSLATOR\" == deepseek ]]; then
+                export TRANSLATOR_BASE_URL=\"\$API_BASE_URL\" TRANSLATOR_MODEL=\"\$API_TITLE_MODEL\"
+                export TRANSLATOR_REASONING_EFFORT=\"\$API_TITLE_THINKING\" TRANSLATOR_THINKING_MODE=\"\$API_TITLE_THINKING\"
+                export TRANSLATOR_TITLE_LIMIT=20 TRANSLATOR_API_TIMEOUT_SECONDS=60 TRANSLATOR_API_MAX_ATTEMPTS=1
+                \"\$PY\" scripts/translate_titles_deepseek.py \"\$1\"
+              fi
+            ' recover '$NEWS_DATE'" < "$RUNNER_TEMP/ign-public-rss.xml"

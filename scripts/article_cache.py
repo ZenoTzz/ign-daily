@@ -343,6 +343,7 @@ def cache_date(
     backfill: bool = False,
     deadline: float | None = None,
     feed: PublicFeed | None = None,
+    feed_snapshot: bool = False,
 ) -> int:
     day_dir = DATA_DIR / date
     index_path = day_dir / "index.json"
@@ -370,7 +371,7 @@ def cache_date(
             continue
         if queued_only and int(article["id"]) not in keep_ids and article["url"] not in keep_urls:
             continue
-        if backfill and not retry_is_due(article):
+        if backfill and not feed_snapshot and not retry_is_due(article):
             continue
         path = source_path(date, article)
         if missing_only and path.exists():
@@ -395,7 +396,12 @@ def cache_date(
         revision = file_revision(path)
         attempts += 1
         try:
-            if deadline is None:
+            if feed_snapshot:
+                item = feed.get(article["url"]) if feed else None
+                if item is None:
+                    continue
+                source = rss_source(article, item)
+            elif deadline is None:
                 source = fetch_source(date, article) if feed is None else fetch_source(date, article, feed=feed)
             else:
                 remaining = deadline - time.monotonic()
@@ -449,6 +455,7 @@ def main() -> int:
     parser.add_argument("--all", action="store_true")
     parser.add_argument("--recent", type=int, choices=range(1, 8))
     parser.add_argument("--repair-summaries", action="store_true", help="Also repair the known placeholder summaries for one date")
+    parser.add_argument("--public-feed-file", type=Path, help="Use a trusted IGN public RSS snapshot for one explicit date")
     parser.add_argument("--queued", action="store_true")
     parser.add_argument("--missing", action="store_true")
     parser.add_argument("--force", action="store_true")
@@ -464,6 +471,8 @@ def main() -> int:
                 raise ValueError()
         except ValueError:
             parser.error("date must be YYYY-MM-DD")
+    if args.public_feed_file and (not args.date or not args.repair_summaries or args.id):
+        parser.error("--public-feed-file requires one explicit date and --repair-summaries")
     backfill = bool(args.recent or args.repair_summaries)
     if backfill and (args.force or args.queued or args.all or (args.repair_summaries and not args.date)):
         parser.error("backfill requires recent dates or one explicit date, without --queued/--force/--all")
@@ -477,10 +486,28 @@ def main() -> int:
         dates = [args.date or default_date()]
     deadline = time.monotonic() + (args.max_seconds or 115) if backfill else None
     feed = PublicFeed()
+    target_ids = set(args.id or ())
+    if args.public_feed_file:
+        with args.public_feed_file.open("rb") as stream:
+            raw = stream.read(MAX_FEED_BYTES + 1)
+        if len(raw) > MAX_FEED_BYTES:
+            parser.error("IGN feed snapshot exceeds size limit")
+        feed.items = parse_feed_items(raw)
+        index_path = DATA_DIR / args.date / "index.json"
+        if not index_path.exists():
+            parser.error("selected news day has no index")
+        target_ids = {
+            int(a["id"]) for a in load_json(index_path).get("articles", [])
+            if a.get("url") in feed.items and a.get("id") and a.get("translation_status") in ("none", "requested")
+        }
+        if not target_ids:
+            print("CACHE_SKIP: no published feed items match missing candidates")
+            return 0
     total = 0
     for date in dates:
         total += cache_date(date, missing_only=not args.force, limit=args.limit, queued_only=args.queued,
-                            target_ids=set(args.id or ()), backfill=backfill, deadline=deadline, feed=feed)
+                            target_ids=target_ids, backfill=backfill, deadline=deadline, feed=feed,
+                            feed_snapshot=bool(args.public_feed_file))
     if args.all or args.recent:
         print(f"ARTICLE_CACHE_ALL_DONE: cached={total}")
     return 0

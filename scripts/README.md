@@ -31,6 +31,8 @@
 IGN 文章页读取失败时，只从 IGN 公开 RSS 的同 URL 条目回退读取其发布的正文和配图；仅有描述或错误页时继续等待。
 标题摘要必须从有效原文缓存生成，IGN 错误页不会送往模型。补抓会清除近期未成稿文章中明确描述错误页的摘要，按 URL 加回标题队列。
 如需指定一个新闻日，可用 `python scripts/article_cache.py YYYY-MM-DD --repair-summaries --missing --limit 20`。
+生产网络无法读取公开 RSS 时，可手动运行 Recover IGN source cache from public RSS workflow；
+它传入同一公开 RSS 的临时快照，只匹配指定新闻日和 URL，不翻译正文，也不覆盖有效缓存。
 
 ## 翻译与校验
 

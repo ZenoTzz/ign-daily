@@ -177,6 +177,23 @@ class SourceBackfillTests(unittest.TestCase):
             fetch.assert_not_called()
         self.assertEqual(article_cache.load_json(self.queue), queued)
 
+    def test_manual_public_feed_recovers_matching_article_without_using_production_network(self):
+        wrong = {**self.article, "id": 2, "url": EXAMPLE_URL + "-different"}
+        article_cache.write_json(self.index, {"articles": [self.article, wrong]})
+        article_cache.write_json(self.queue, [])
+        feed_file = self.base / "public.xml"
+        feed_file.write_bytes(feed_xml(f'<section class="article-page"><p>{BODY}</p></section>'))
+        with (patch("sys.argv", ["article_cache.py", self.date, "--repair-summaries", "--public-feed-file", str(feed_file)]),
+              patch.object(article_cache, "fetch_html") as fetch,
+              patch.object(article_cache.urllib.request, "urlopen") as request):
+            self.assertEqual(article_cache.main(), 0)
+            fetch.assert_not_called()
+            request.assert_not_called()
+        cache = article_cache.load_json(article_cache.source_path(self.date, self.article))
+        self.assertEqual(cache["cover_image"], MEDIA_URL)
+        self.assertEqual([item["id"] for item in article_cache.load_json(self.queue)], [1])
+        self.assertFalse(article_cache.source_path(self.date, wrong).exists())
+
     def test_valid_source_regenerates_summary_and_clears_retry_queue(self):
         article_cache.requeue_broken_summaries(self.index)
         article_cache.write_json(article_cache.source_path(self.date, self.article), self.source())
