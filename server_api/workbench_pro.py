@@ -425,11 +425,11 @@ def _record_polish_learning_diff(app_dir: Path, date: str, article_id: int, url:
         "updated_at": now_cn.isoformat(timespec="seconds"),
         "source": "google_docs_and_web_polish",
         "stats": {
-            "title_exemplars": len(t_exs[:120]),
-            "paragraph_exemplars": len(p_exs[:240]),
+            "title_exemplars": len(t_exs[:250]),
+            "paragraph_exemplars": len(p_exs[:400]),
         },
-        "title_exemplars": t_exs[:120],
-        "paragraph_exemplars": p_exs[:240],
+        "title_exemplars": t_exs[:250],
+        "paragraph_exemplars": p_exs[:400],
     }
     ex_path.write_text(json.dumps(ex_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -938,9 +938,12 @@ def _run_learning_refresh_impl(core: Any) -> dict[str, Any]:
             date_str = day_dir.name
             for pol_file in sorted((day_dir / "polished").glob("*.json")):
                 stem = pol_file.stem
-                if not stem.isdigit():
+                if stem.startswith("_"):
                     continue
-                aid = int(stem)
+                m_aid = re.match(r"^(\d+)", stem)
+                if not m_aid:
+                    continue
+                aid = int(m_aid.group(1))
                 trans_file = day_dir / "translations" / f"{aid:02d}.json"
                 if not trans_file.is_file():
                     continue
@@ -982,8 +985,8 @@ def _run_learning_refresh_impl(core: Any) -> dict[str, Any]:
                             "similarity": round(ratio, 3),
                         })
 
-        t_list = sorted(t_map.values(), key=lambda x: (str(x.get("date") or ""), int(x.get("article_id") or 0)), reverse=True)[:150]
-        p_list = sorted(p_map.values(), key=lambda x: (str(x.get("date") or ""), int(x.get("article_id") or 0)), reverse=True)[:300]
+        t_list = sorted(t_map.values(), key=lambda x: (str(x.get("date") or ""), int(x.get("article_id") or 0)), reverse=True)[:250]
+        p_list = sorted(p_map.values(), key=lambda x: (str(x.get("date") or ""), int(x.get("article_id") or 0)), reverse=True)[:400]
         ex_out = {
             "schema_version": 1,
             "updated_at": now_iso,

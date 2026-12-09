@@ -24,7 +24,8 @@ from runtime_write_lock import atomic_json, write_lock
 configure_utf8_stdio()
 CST = timezone(timedelta(hours=8))
 
-HEADER_RE = re.compile(r"^(2[4-9])/(\d{2})/(\d{2})\s+(.+?)\s*$")
+HEADER_RE = re.compile(r"^(?:#{1,3}\s*)?(2[4-9])/(\d{2})/(\d{2})\s+(.+?)\s*$")
+MD_HEADING_RE = re.compile(r"^#{1,6}\s+")
 BOOK_TITLE_RE = re.compile(r"《([^《》]{2,60})》")
 PAREN_ENTITY_RE = re.compile(r"([\u4e00-\u9fff·]{2,14})[（(]([A-Z][A-Za-z0-9'’:&.\- ]{2,45})[）)]")
 ASCII_PROPER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9'’:&.\-!? ]{1,55}$")
@@ -41,6 +42,8 @@ def parse_gdoc_articles(text: str) -> list[dict[str, Any]]:
 
     for raw_line in text.replace("\r\n", "\n").splitlines():
         line = raw_line.strip()
+        if line.startswith("[gdocs]"):
+            continue
         m = HEADER_RE.match(line)
         if m:
             if cur and cur["lines"]:
@@ -64,10 +67,16 @@ def _finalize_parsed(cur: dict[str, Any]) -> dict[str, Any]:
     lines = cur["lines"]
     subtitle = ""
     body_lines = lines
-    # User's convention: line 1 after title is a punchy 2-28 char soul subtitle (no terminal period unless short hook)
-    if len(lines) >= 2 and 2 <= len(lines[0]) <= 32 and not lines[0].endswith("。"):
-        subtitle = lines[0]
-        body_lines = lines[1:]
+    # User's convention: line 1 after title is a punchy soul subtitle (often ### heading in Markdown export, or 2-32 char line)
+    if len(lines) >= 2:
+        first = lines[0]
+        if MD_HEADING_RE.match(first):
+            subtitle = MD_HEADING_RE.sub("", first).strip()
+            body_lines = lines[1:]
+        elif 2 <= len(first) <= 32 and not first.endswith("。"):
+            subtitle = first
+            body_lines = lines[1:]
+    body_lines = [MD_HEADING_RE.sub("", ln).strip() for ln in body_lines if ln.strip()]
     return {
         "date": cur["date"],
         "title": cur["title"],
@@ -293,22 +302,40 @@ def mine_files(input_files: list[Path], data_dir: Path, *, dry_run: bool = False
                     written_polished += 1
                 atomic_json(p_idx_path, p_idx)
 
-            # Save Layer 4 Style Exemplar Bank (deduped & bounded to latest high-signal items)
+            # Merge into Layer 4 Style Exemplar Bank (preserving existing exemplars, newest first)
             ex_path = data_dir / "learning" / "style-exemplars.json"
             ex_path.parent.mkdir(parents=True, exist_ok=True)
-            title_exemplars.sort(key=lambda x: (x["date"], x["article_id"]), reverse=True)
-            para_exemplars.sort(key=lambda x: (x["date"], x["article_id"]), reverse=True)
+            prev_ex = json.loads(ex_path.read_text(encoding="utf-8-sig")) if ex_path.is_file() else {}
+            if not isinstance(prev_ex, dict):
+                prev_ex = {}
+
+            t_merged: dict[tuple[str, int], dict[str, Any]] = {}
+            for item in prev_ex.get("title_exemplars") or []:
+                if isinstance(item, dict) and item.get("date") and item.get("article_id"):
+                    t_merged[(str(item["date"]), int(item["article_id"]))] = item
+            for item in title_exemplars:
+                t_merged[(str(item["date"]), int(item["article_id"]))] = item
+
+            p_merged: dict[tuple[str, int, str], dict[str, Any]] = {}
+            for item in prev_ex.get("paragraph_exemplars") or []:
+                if isinstance(item, dict) and item.get("date") and item.get("article_id"):
+                    p_merged[(str(item["date"]), int(item["article_id"]), str(item.get("before") or "")[:40])] = item
+            for item in para_exemplars:
+                p_merged[(str(item["date"]), int(item["article_id"]), str(item.get("before") or "")[:40])] = item
+
+            t_final = sorted(t_merged.values(), key=lambda x: (str(x["date"]), int(x["article_id"])), reverse=True)[:250]
+            p_final = sorted(p_merged.values(), key=lambda x: (str(x["date"]), int(x["article_id"])), reverse=True)[:400]
             atomic_json(ex_path, {
                 "schema_version": 1,
                 "updated_at": datetime.now(CST).isoformat(timespec="seconds"),
                 "source": "google_docs_and_web_polish",
                 "stats": {
                     "matched_articles": matched,
-                    "title_exemplars": len(title_exemplars[:120]),
-                    "paragraph_exemplars": len(para_exemplars[:240]),
+                    "title_exemplars": len(t_final),
+                    "paragraph_exemplars": len(p_final),
                 },
-                "title_exemplars": title_exemplars[:120],
-                "paragraph_exemplars": para_exemplars[:240],
+                "title_exemplars": t_final,
+                "paragraph_exemplars": p_final,
             })
 
         cand_result = append_dict_candidates(
