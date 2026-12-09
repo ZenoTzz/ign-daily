@@ -153,6 +153,46 @@ NOISE_PHRASES = (
     "follow her on",
 )
 
+MIN_ARTICLE_BODY_CHARS = 300
+
+
+class SourcePageError(ValueError):
+    """Upstream returned a load-failure page, not an article."""
+
+
+def is_source_error_page(text: str) -> bool:
+    """A successful HTTP response can still be IGN's load-failure shell."""
+    plain = re.sub(r"\s+", " ", text.casefold().replace("’", "'"))
+    if re.search(
+        r"\b(?:required|essential|necessary)\b.{0,40}\b(?:part|parts|component|components)\b"
+        r".{0,60}(?:could(?: not|n't) load|failed to load|(?:did(?: not|n't)|would(?: not|n't)) load)",
+        plain,
+    ):
+        return True
+    return (
+        ("browser extension" in plain and "browser settings" in plain)
+        and bool(re.search(r"ad[ -]?block|try (?:using )?(?:a different|another) browser", plain))
+    )
+
+
+def validated_article_text(text: str) -> str:
+    if is_source_error_page(text):
+        raise SourcePageError("IGN returned a page-load error instead of article text")
+    if len(text.strip()) < MIN_ARTICLE_BODY_CHARS:
+        raise ValueError("extracted article text is too short")
+    return text
+
+
+def broken_summary(text: str) -> bool:
+    """Identify a model paraphrase of the IGN load-failure page."""
+    required_part_failed = re.search(
+        r"(?:网站|页面)(?:的)?(?:必要|必需|所需).{0,18}(?:加载失败|未能加载|无法载入|无法加载)",
+        text,
+    )
+    body_unavailable = re.search(r"(?:正文(?:内容)?|原文页面).{0,5}(?:未能(?:正常)?加载|无法加载|加载失败|不可用)", text)
+    error_context = re.search(r"原文|提供的正文|页面(?:提示|显示)|浏览器(?:扩展|设置)", text)
+    return bool(required_part_failed or (body_unavailable and error_context))
+
 
 def remove_html_noise(html: str) -> str:
     html = re.sub(r"(?is)<script\b.*?</script>|<style\b.*?</style>|<noscript\b.*?</noscript>", " ", html)
@@ -265,7 +305,7 @@ def fetch_article_text(url: str, max_chars: int = 9000) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=25) as resp:
         html = resp.read().decode("utf-8", errors="replace")
-    return extract_article_text(html, max_chars)
+    return validated_article_text(extract_article_text(html, max_chars))
 
 
 def cached_source_path(date: str, article: dict[str, Any]) -> Path:
@@ -285,7 +325,10 @@ def cached_article_text(date: str, article: dict[str, Any], max_chars: int = 900
     body = str(source.get("body_en") or "").strip()
     if not body and isinstance(source.get("paragraphs_en"), list):
         body = "\n\n".join(str(p).strip() for p in source["paragraphs_en"] if str(p).strip())
-    return body[:max_chars]
+    try:
+        return validated_article_text(body)[:max_chars]
+    except ValueError:
+        return ""
 
 
 def read_optional(path: str, max_chars: int = 10000) -> str:
@@ -473,7 +516,10 @@ def translate_date(date: str, limit: int = 8) -> int:
             continue
         baseline = copy.deepcopy(article)
         try:
-            article_text = cached_article_text(date, article) or fetch_article_text(url)
+            article_text = cached_article_text(date, article)
+            if not article_text:
+                print(f"[WAIT] #{article.get('id')}: valid source not cached; title/summary kept queued")
+                continue
             terms = matched_terms((article.get("en_title") or "") + "\n" + article_text, article=article)
             messages = build_messages(article, article_text, terms)
             result = None
@@ -515,6 +561,8 @@ def translate_date(date: str, limit: int = 8) -> int:
                 raise ValueError("model output remained truncated after retry")
             if not result["cn_title"] or not result["summary"]:
                 raise ValueError("model returned empty cn_title or summary")
+            if broken_summary(result["summary"]):
+                raise ValueError("model summary describes an IGN page-load error; kept queued")
             result["pending_dict"].extend(pending_for_translation(
                 article_text, result["cn_title"] + "\n" + result["summary"]
             ))

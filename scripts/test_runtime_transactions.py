@@ -133,6 +133,14 @@ class RuntimeTransactionsTests(unittest.TestCase):
         self.assertEqual(once.count('with_worker_lock'), 1)
         self.assertNotIn('with_write_lock', once)
 
+    def test_rss_wrapper_upgrade_enables_independent_recent_backfill(self):
+        from update_worker_wrappers import OLD_RSS_CACHE, RECENT_RSS_CACHE
+        original = '#!/bin/bash\nsource /srv/ign-daily-ops/config-env.sh\n' + OLD_RSS_CACHE + '\n'
+        patched = updated(original, rss=True)
+        self.assertNotIn(OLD_RSS_CACHE, patched)
+        self.assertIn(RECENT_RSS_CACHE, patched)
+        self.assertEqual(updated(patched, rss=True), patched)
+
     def make_backup(self):
         backup = self.root / 'backup'
         (backup / 'app/data').mkdir(parents=True)

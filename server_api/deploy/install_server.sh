@@ -233,7 +233,7 @@ with_worker_lock
 load_automation_config
 cd "$APP_DIR"
 $PY scripts/ign_rss_incremental.py --lookback-days 2
-$PY scripts/article_cache.py --all --queued --missing --limit 20 || true
+$PY scripts/article_cache.py --recent 2 --missing --limit 20 --max-seconds 115 || true
 if [[ "$(api_key_available)" == "1" && ( "$TITLE_TRANSLATOR" == "api" || "$TITLE_TRANSLATOR" == "deepseek" ) ]]; then
   export TRANSLATOR_BASE_URL="$API_BASE_URL"
   export TRANSLATOR_MODEL="$API_TITLE_MODEL"

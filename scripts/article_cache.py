@@ -6,11 +6,13 @@ translation, so the page is fetched once and later translation jobs reuse the
 same cleaned English body and images.
 
 Usage:
-  python3 scripts/article_cache.py YYYY-MM-DD [--missing] [--limit N] [--id ID ...]
+  python3 scripts/article_cache.py YYYY-MM-DD [--missing] [--limit N] [--id ID ...] (repeat --id)
   python3 scripts/article_cache.py --all [--missing]
+  python3 scripts/article_cache.py --recent 2 --missing --limit 20 --max-seconds 115
 """
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -20,15 +22,17 @@ from datetime import datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
 from typing import Any
+from urllib.error import HTTPError
 
 from runtime_write_lock import RuntimeConflict, write_lock, atomic_json, file_revision
 from common_paths import DATA_DIR, configure_utf8_stdio
-from translate_titles_deepseek import extract_article_text
+from translate_titles_deepseek import broken_summary, extract_article_text, validated_article_text
 
 
 configure_utf8_stdio()
 CST = timezone(timedelta(hours=8))
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+RETRY_DELAY = timedelta(minutes=30)
 
 
 def default_date() -> str:
@@ -50,9 +54,9 @@ def source_path(date: str, article: dict[str, Any]) -> Path:
     return DATA_DIR / date / "sources" / f"{int(article['id']):02d}.json"
 
 
-def fetch_html(url: str) -> str:
+def fetch_html(url: str, timeout: float = 30) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=30) as resp:
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", errors="replace")
 
 
@@ -137,9 +141,9 @@ def split_paragraphs(text: str) -> list[str]:
     return [p for p in paragraphs if keep(p)][:45]
 
 
-def fetch_source(date: str, article: dict[str, Any]) -> dict[str, Any]:
-    html = fetch_html(article["url"])
-    body = extract_article_text(html, 22000)
+def fetch_source(date: str, article: dict[str, Any], *, timeout: float = 30) -> dict[str, Any]:
+    html = fetch_html(article["url"], timeout=timeout)
+    body = validated_article_text(extract_article_text(html, 22000))
     cover, images = extract_images(html)
     title = meta_content(html, "og:title") or article.get("en_title") or ""
     description = meta_content(html, "og:description") or meta_content(html, "description")
@@ -156,9 +160,58 @@ def fetch_source(date: str, article: dict[str, Any]) -> dict[str, Any]:
         "fetched_at": datetime.now(CST).isoformat(timespec="seconds"),
         "extractor_version": "article_cache_v1",
     }
-    if len(source["body_en"]) < 300:
-        raise RuntimeError("extracted body is too short")
     return source
+
+
+def requeue_broken_summaries(index_path: Path, target_ids: set[int] | None = None) -> int:
+    """Undo only identifiable placeholder summaries, without touching full translations."""
+    day_dir = index_path.parent
+    queue_path = day_dir / "need_titles.json"
+    with write_lock():
+        index = load_json(index_path)
+        queue = load_json(queue_path) if queue_path.exists() else []
+        if not isinstance(queue, list):
+            raise ValueError("need_titles.json is not a list")
+        queued = {row.get("url") for row in queue if isinstance(row, dict)}
+        repaired = 0
+        for article in index.get("articles", []):
+            if (
+                article.get("translation_status") not in ("none", "requested")
+                or not article.get("url")
+                or not article.get("id")
+                or (target_ids and int(article["id"]) not in target_ids)
+                or not broken_summary(str(article.get("summary") or ""))
+                or (day_dir / "translations" / f"{int(article['id']):02d}.json").exists()
+            ):
+                continue
+            if article["url"] not in queued:
+                queue.append({
+                    "id": article["id"], "url": article["url"],
+                    "en_title": article.get("en_title", ""),
+                    "pub_date": article.get("publish_time_cn") or article.get("pub_date", ""),
+                    "category": article.get("category", ""),
+                })
+                queued.add(article["url"])
+            article["summary"] = ""
+            repaired += 1
+        if repaired:
+            # Save the queue first: an interrupted write never loses the retry.
+            write_json(queue_path, queue)
+            write_json(index_path, index)
+            print(f"SUMMARY_REQUEUED: date={day_dir.name}, count={repaired}")
+    return repaired
+
+
+def recent_dates(count: int) -> list[str]:
+    current = datetime.strptime(default_date(), "%Y-%m-%d").date()
+    return [(current - timedelta(days=i)).isoformat() for i in range(count)]
+
+
+def retry_is_due(article: dict[str, Any]) -> bool:
+    try:
+        return datetime.now(CST) >= datetime.fromisoformat(article.get("source_retry_after") or "")
+    except (ValueError, TypeError):
+        return True
 
 
 def queued_keys(day_dir: Path) -> tuple[set[int], set[str]]:
@@ -190,6 +243,9 @@ def cache_date(
     limit: int = 20,
     queued_only: bool = False,
     target_ids: set[int] | None = None,
+    *,
+    backfill: bool = False,
+    deadline: float | None = None,
 ) -> int:
     day_dir = DATA_DIR / date
     index_path = day_dir / "index.json"
@@ -197,11 +253,18 @@ def cache_date(
         print(f"CACHE_SKIP: no index.json for {date}")
         return 0
 
+    if backfill:
+        requeue_broken_summaries(index_path, target_ids)
     index = load_json(index_path)
     keep_ids, keep_urls = queued_keys(day_dir) if queued_only else (set(), set())
     cached = 0
-    for article in index.get("articles", []):
-        if cached >= limit:
+    attempts = 0
+    articles = index.get("articles", [])
+    if backfill:
+        # Unattempted articles go first so earlier failures don't starve them.
+        articles = sorted(articles, key=lambda a: a.get("source_retry_after") or "")
+    for article in articles:
+        if (attempts if backfill else cached) >= limit or (deadline is not None and time.monotonic() >= deadline):
             break
         if not article.get("url") or not article.get("id"):
             continue
@@ -209,21 +272,42 @@ def cache_date(
             continue
         if queued_only and int(article["id"]) not in keep_ids and article["url"] not in keep_urls:
             continue
+        if backfill and not retry_is_due(article):
+            continue
         path = source_path(date, article)
         if missing_only and path.exists():
             try:
-                if load_json(path).get("url") == article.get("url"):
-                    continue
+                previous = load_json(path)
+                if previous.get("url") == article.get("url"):
+                    if not backfill:
+                        continue
+                    if (day_dir / "translations" / path.name).exists():
+                        continue  # Do not change the source anchors of an existing translation.
+                    body = str(previous.get("body_en") or "")
+                    if not body.strip():
+                        body = "\n".join(str(p) for p in previous.get("paragraphs_en") or [])
+                    try:
+                        validated_article_text(body)
+                    except ValueError:
+                        pass  # Existing error-shell or truncated cache is not a valid source.
+                    else:
+                        continue
             except (ValueError, AttributeError):
                 pass
         revision = file_revision(path)
+        attempts += 1
         try:
-            source = fetch_source(date, article)
+            if deadline is None:
+                source = fetch_source(date, article)
+            else:
+                source = fetch_source(date, article, timeout=max(0.5, min(10, deadline - time.monotonic())))
             with write_lock():
                 latest = load_json(index_path)
                 current = next((a for a in latest.get("articles", []) if a.get("id") == article.get("id")), None)
                 if current != article or current.get("url") != source.get("url") or file_revision(path) != revision:
                     raise RuntimeConflict("Source inputs changed during fetch; kept newer data")
+                if backfill and revision is not None and (day_dir / "translations" / path.name).exists():
+                    raise RuntimeConflict("Translation appeared during fetch; kept its source anchors")
                 article = current
                 write_json(path, source)
                 if source.get("cover_image") and not article.get("cover_image"):
@@ -232,53 +316,70 @@ def cache_date(
                     article["images"] = source["images"]
                 article["source_status"] = "cached"
                 article["source_fetched_at"] = source["fetched_at"]
+                article.pop("source_error", None)
+                article.pop("source_retry_after", None)
                 write_json(index_path, latest)
             cached += 1
             print(f"[CACHE] {date} #{article.get('id')} {source['title_en'][:70]}")
             time.sleep(0.4)
+        except RuntimeConflict as exc:
+            print(f"[KEEP] source inputs changed #{article.get('id')}: {exc}")
         except Exception as exc:
-            article["source_status"] = "failed"
-            article["source_error"] = str(exc)[:180]
             print(f"[KEEP] source fetch failed #{article.get('id')}: {exc}")
+            if backfill:
+                with write_lock():
+                    latest = load_json(index_path)
+                    current = next((a for a in latest.get("articles", []) if a.get("id") == article["id"]), None)
+                    if current == article and file_revision(path) == revision:
+                        # Don't persist URLs, network details or upstream page text in the public index.
+                        current["source_status"] = "failed"
+                        current["source_error"] = f"HTTP {exc.code}" if isinstance(exc, HTTPError) else type(exc).__name__
+                        current["source_retry_after"] = (datetime.now(CST) + RETRY_DELAY).isoformat(timespec="seconds")
+                        write_json(index_path, latest)
 
-    print(f"ARTICLE_CACHE_DONE: date={date}, cached={cached}")
+    print(f"ARTICLE_CACHE_DONE: date={date}, cached={cached}, attempted={attempts}")
     return cached
 
 
 def main() -> int:
-    args = sys.argv[1:]
-    target = "--all" if "--all" in args else next((arg for arg in args if not arg.startswith("--")), default_date())
-    missing_only = "--force" not in args
-    limit = 20
-    if "--limit" in args:
-        pos = args.index("--limit")
-        if pos + 1 < len(args):
-            limit = int(args[pos + 1])
-    target_ids = {
-        int(args[pos + 1])
-        for pos, arg in enumerate(args)
-        if arg == "--id" and pos + 1 < len(args) and args[pos + 1].isdigit()
-    }
-
-    if target == "--all":
-        total = 0
-        for index_path in sorted(DATA_DIR.glob("20??-??-??/index.json")):
-            total += cache_date(
-                index_path.parent.name,
-                missing_only=missing_only,
-                limit=limit,
-                queued_only="--queued" in args,
-                target_ids=target_ids,
-            )
-        print(f"ARTICLE_CACHE_ALL_DONE: cached={total}")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("date", nargs="?")
+    parser.add_argument("--all", action="store_true")
+    parser.add_argument("--recent", type=int, choices=range(1, 8))
+    parser.add_argument("--repair-summaries", action="store_true", help="Also repair the known placeholder summaries for one date")
+    parser.add_argument("--queued", action="store_true")
+    parser.add_argument("--missing", action="store_true")
+    parser.add_argument("--force", action="store_true")
+    parser.add_argument("--limit", type=int, default=20)
+    parser.add_argument("--max-seconds", type=int)
+    parser.add_argument("--id", type=int, action="append")
+    args = parser.parse_args()
+    if sum(bool(arg) for arg in (args.date, args.all, args.recent)) > 1:
+        parser.error("choose one date, --all, or --recent")
+    if args.date:
+        try:
+            if datetime.strptime(args.date, "%Y-%m-%d").date().isoformat() != args.date:
+                raise ValueError()
+        except ValueError:
+            parser.error("date must be YYYY-MM-DD")
+    backfill = bool(args.recent or args.repair_summaries)
+    if backfill and (args.force or args.queued or args.all or (args.repair_summaries and not args.date)):
+        parser.error("backfill requires recent dates or one explicit date, without --queued/--force/--all")
+    if args.limit < 1 or (args.max_seconds is not None and args.max_seconds < 1):
+        parser.error("limits must be positive")
+    if args.recent:
+        dates = recent_dates(args.recent)
+    elif args.all:
+        dates = [p.parent.name for p in sorted(DATA_DIR.glob("20??-??-??/index.json"))]
     else:
-        cache_date(
-            target,
-            missing_only=missing_only,
-            limit=limit,
-            queued_only="--queued" in args,
-            target_ids=target_ids,
-        )
+        dates = [args.date or default_date()]
+    deadline = time.monotonic() + (args.max_seconds or 115) if backfill else None
+    total = 0
+    for date in dates:
+        total += cache_date(date, missing_only=not args.force, limit=args.limit, queued_only=args.queued,
+                            target_ids=set(args.id or ()), backfill=backfill, deadline=deadline)
+    if args.all or args.recent:
+        print(f"ARTICLE_CACHE_ALL_DONE: cached={total}")
     return 0
 
 

@@ -42,7 +42,10 @@ from prompt_blocks import (
     with_translation_style,
     validate_style_check,
 )
-from translate_titles_deepseek import apply_title_dictionary, call_deepseek_response, extract_article_text, extract_json, flatten_dict_terms
+from translate_titles_deepseek import (
+    apply_title_dictionary, call_deepseek_response, extract_article_text, extract_json,
+    flatten_dict_terms, is_source_error_page,
+)
 from translation_memory import (
     apply_paragraph_locks,
     find_hits as find_memory_hits,
@@ -295,7 +298,9 @@ def source_text(source: dict[str, Any]) -> str:
 def authoritative_source_paragraphs(source: dict[str, Any]) -> list[str]:
     """Return the exact publishable source anchors used by the release gate."""
     if isinstance(source.get("paragraphs_en"), list):
-        return expected_paragraphs(source)
+        paragraphs = expected_paragraphs(source)
+        if not is_source_error_page(str(source.get("body_en") or "")) and not is_source_error_page("\n".join(paragraphs)):
+            return paragraphs
     return []
 
 

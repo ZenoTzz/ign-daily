@@ -73,7 +73,7 @@ API 忠实翻译使用 `translation_mode="faithful"`。其 `quality_status="pend
 }
 ```
 
-标题摘要 API 和正文 API 必须优先读取这个缓存；只有缓存缺失时才允许临时抓网页。不要把整页 HTML 或导航/页脚文本喂给模型。
+标题摘要 API 只使用有效原文缓存；正文 API 可在缺失时先补缓存。不要把整页 HTML、错误页或导航/页脚文本喂给模型。
 
 ## usage/deepseek（API 用量看板）
 
