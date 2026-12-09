@@ -18,21 +18,29 @@ import re
 import sys
 import time
 import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
 from typing import Any
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 
 from runtime_write_lock import RuntimeConflict, write_lock, atomic_json, file_revision
 from common_paths import DATA_DIR, configure_utf8_stdio
-from translate_titles_deepseek import broken_summary, extract_article_text, validated_article_text
+from translate_titles_deepseek import (
+    broken_summary, clean_article_text, extract_article_text, html_to_text, validated_article_text,
+)
 
 
 configure_utf8_stdio()
 CST = timezone(timedelta(hours=8))
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
 RETRY_DELAY = timedelta(minutes=30)
+IGN_PUBLIC_FEED = "https://feeds.feedburner.com/ign/all"
+RSS_CONTENT = "{http://purl.org/rss/1.0/modules/content/}encoded"
+RSS_MEDIA = "{http://search.yahoo.com/mrss/}"
+MAX_FEED_BYTES = 8 * 1024 * 1024
 
 
 def default_date() -> str:
@@ -141,13 +149,81 @@ def split_paragraphs(text: str) -> list[str]:
     return [p for p in paragraphs if keep(p)][:45]
 
 
-def fetch_source(date: str, article: dict[str, Any], *, timeout: float = 30) -> dict[str, Any]:
-    html = fetch_html(article["url"], timeout=timeout)
-    body = validated_article_text(extract_article_text(html, 22000))
-    cover, images = extract_images(html)
-    title = meta_content(html, "og:title") or article.get("en_title") or ""
-    description = meta_content(html, "og:description") or meta_content(html, "description")
-    source = {
+def parse_feed_items(xml: bytes) -> dict[str, ET.Element]:
+    """Index actual IGN RSS items by exact article URL, never by title."""
+    if b"<!DOCTYPE" in xml.upper() or b"<!ENTITY" in xml.upper():
+        raise ValueError("Unexpected XML data in IGN feed")
+    items = {}
+    for item in ET.fromstring(xml).findall("./channel/item"):
+        url = (item.findtext("link") or "").strip()
+        parts = urlsplit(url)
+        if parts.scheme == "https" and parts.netloc == "www.ign.com" and parts.path.startswith("/articles/"):
+            items[url] = item
+    return items
+
+
+class PublicFeed:
+    """Fetch the public syndicated article feed at most once per cache run."""
+    items: dict[str, ET.Element] | None = None
+
+    def get(self, url: str, timeout: float = 5) -> ET.Element | None:
+        if self.items is None:
+            self.items = {}
+            try:
+                req = urllib.request.Request(IGN_PUBLIC_FEED, headers={"User-Agent": USER_AGENT})
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    raw = resp.read(MAX_FEED_BYTES + 1)
+                if len(raw) > MAX_FEED_BYTES:
+                    raise ValueError("IGN feed exceeds size limit")
+                self.items = parse_feed_items(raw)
+            except (OSError, ValueError, ET.ParseError) as exc:
+                print(f"[KEEP] IGN public RSS unavailable: {type(exc).__name__}")
+        return self.items.get(url)
+
+
+def media_image(value: str) -> bool:
+    url = urlsplit(value)
+    return (url.scheme == "https" and url.netloc.endswith(".ignimgs.com")
+            and bool(re.search(r"\.(?:png|jpe?g|webp|gif|avif)$", url.path, re.I)))
+
+
+def rss_source(article: dict[str, Any], item: ET.Element) -> dict[str, Any]:
+    # A short RSS description isn't an article and must never be a source cache.
+    if (item.findtext("link") or "").strip() != article["url"]:
+        raise ValueError("IGN RSS article URL does not match")
+    html = item.findtext(RSS_CONTENT) or ""
+    if not re.search(r"""(?i)<section\b[^>]*\bclass=["'][^"']*\barticle-page\b""", html):
+        raise ValueError("IGN RSS item does not contain a syndicated article")
+    if re.search(r"(?i)(?:continue reading|read the full (?:article|story)).{0,90}</(?:a|p)>\s*</section>\s*$", html, re.S):
+        raise ValueError("IGN RSS item is explicitly truncated")
+    if not re.search(r"(?i)<p\b", html):
+        raise ValueError("IGN RSS item has no article paragraphs")
+    body = validated_article_text(clean_article_text(html_to_text(html), max_chars=len(html)))
+    paragraphs = [p.strip() for p in body.splitlines() if p.strip()]
+    _, inline = extract_images(html)
+    media = [
+        (node.get("url") or node.text or "").strip()
+        for tag in ("content", "thumbnail") for node in item.iter(RSS_MEDIA + tag)
+    ]
+    # Same-image src variants don't need multiple slots in the gallery.
+    by_image: dict[str, str] = {}
+    for url in [*media, *inline]:
+        if media_image(url):
+            by_image.setdefault(url.split("?", 1)[0], url)
+    images = list(by_image.values())[:12]
+    return {
+        **source_record(article, item.findtext("title") or article.get("en_title") or "",
+                        item.findtext("description") or "", body, images[0] if images else "", images),
+        "paragraphs_en": paragraphs,
+        "extractor_version": "ign_public_rss_v1",
+    }
+
+
+def source_record(
+    article: dict[str, Any], title: str, description: str, body: str,
+    cover: str, images: list[str],
+) -> dict[str, Any]:
+    return {
         "id": article.get("id"),
         "url": article.get("url"),
         "title_en": strip_tags(title),
@@ -160,7 +236,27 @@ def fetch_source(date: str, article: dict[str, Any], *, timeout: float = 30) -> 
         "fetched_at": datetime.now(CST).isoformat(timespec="seconds"),
         "extractor_version": "article_cache_v1",
     }
-    return source
+
+
+def fetch_source(date: str, article: dict[str, Any], *, timeout: float = 30,
+                 feed: PublicFeed | None = None, fallback_timeout: float | None = None) -> dict[str, Any]:
+    try:
+        html = fetch_html(article["url"], timeout=timeout)
+        body = validated_article_text(extract_article_text(html, 22000))
+    except (HTTPError, URLError, TimeoutError, ValueError) as exc:
+        item = feed.get(article["url"], timeout=min(5, fallback_timeout or timeout)) if feed else None
+        if item is None:
+            raise
+        try:
+            result = rss_source(article, item)
+        except ValueError:
+            raise exc
+        print(f"[RSS_FALLBACK] {date} #{article['id']} direct source: {type(exc).__name__}")
+        return result
+    cover, images = extract_images(html)
+    title = meta_content(html, "og:title") or article.get("en_title") or ""
+    description = meta_content(html, "og:description") or meta_content(html, "description")
+    return source_record(article, title, description, body, cover, images)
 
 
 def requeue_broken_summaries(index_path: Path, target_ids: set[int] | None = None) -> int:
@@ -246,6 +342,7 @@ def cache_date(
     *,
     backfill: bool = False,
     deadline: float | None = None,
+    feed: PublicFeed | None = None,
 ) -> int:
     day_dir = DATA_DIR / date
     index_path = day_dir / "index.json"
@@ -263,6 +360,7 @@ def cache_date(
     if backfill:
         # Unattempted articles go first so earlier failures don't starve them.
         articles = sorted(articles, key=lambda a: a.get("source_retry_after") or "")
+        feed = feed or PublicFeed()
     for article in articles:
         if (attempts if backfill else cached) >= limit or (deadline is not None and time.monotonic() >= deadline):
             break
@@ -298,9 +396,13 @@ def cache_date(
         attempts += 1
         try:
             if deadline is None:
-                source = fetch_source(date, article)
+                source = fetch_source(date, article) if feed is None else fetch_source(date, article, feed=feed)
             else:
-                source = fetch_source(date, article, timeout=max(0.5, min(10, deadline - time.monotonic())))
+                remaining = deadline - time.monotonic()
+                if remaining < 1:
+                    break
+                source = fetch_source(date, article, timeout=min(10, remaining / 2),
+                                      feed=feed, fallback_timeout=remaining / 2)
             with write_lock():
                 latest = load_json(index_path)
                 current = next((a for a in latest.get("articles", []) if a.get("id") == article.get("id")), None)
@@ -374,10 +476,11 @@ def main() -> int:
     else:
         dates = [args.date or default_date()]
     deadline = time.monotonic() + (args.max_seconds or 115) if backfill else None
+    feed = PublicFeed()
     total = 0
     for date in dates:
         total += cache_date(date, missing_only=not args.force, limit=args.limit, queued_only=args.queued,
-                            target_ids=set(args.id or ()), backfill=backfill, deadline=deadline)
+                            target_ids=set(args.id or ()), backfill=backfill, deadline=deadline, feed=feed)
     if args.all or args.recent:
         print(f"ARTICLE_CACHE_ALL_DONE: cached={total}")
     return 0

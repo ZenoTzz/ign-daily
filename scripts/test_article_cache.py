@@ -4,6 +4,7 @@ import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from urllib.error import HTTPError
 from unittest.mock import patch
 
 import article_cache
@@ -20,6 +21,18 @@ Please check your connection, disable any ad blockers, or try using a different 
 BAD_SUMMARY = "PlayStation设定了截止日期。原文页面提示网站必要内容未能加载，可能与浏览器扩展、网络问题或浏览器设置有关。"
 GOOD_SUMMARY = "PlayStation宣布将在12月推出新一代游戏主机。"
 BODY = "The article has genuine reporting from the event. " * 8
+EXAMPLE_URL = "https://www.ign.com/articles/example"
+MEDIA_URL = "https://assets-prd.ignimgs.com/example-image.jpg"
+
+
+def feed_xml(html):
+    return f"""<rss xmlns:content="http://purl.org/rss/1.0/modules/content/"
+                    xmlns:media="http://search.yahoo.com/mrss/">
+      <channel><item><title>Example</title><link>{EXAMPLE_URL}</link>
+      <description>Short description</description>
+      <content:encoded><![CDATA[{html}]]></content:encoded>
+      <media:content url="{MEDIA_URL}"/><media:thumbnail>{MEDIA_URL}</media:thumbnail>
+      </item></channel></rss>""".encode()
 
 
 class ArticleCacheExtractionTests(unittest.TestCase):
@@ -50,6 +63,29 @@ class ArticleCacheExtractionTests(unittest.TestCase):
 
     def test_cached_load_error_is_not_a_fulltext_source(self):
         self.assertEqual(authoritative_source_paragraphs({"paragraphs_en": [html_to_text(ERROR_PAGE)]}), [])
+
+    def test_uses_full_public_feed_body_and_cover_when_article_html_fails(self):
+        html = f"""<section class="article-page"><p>{BODY}</p><p>Short real paragraph.</p></section>"""
+        feed = article_cache.PublicFeed()
+        feed.items = article_cache.parse_feed_items(feed_xml(html))
+        article = {"id": 1, "url": EXAMPLE_URL}
+        with patch.object(article_cache, "fetch_html", side_effect=HTTPError(EXAMPLE_URL, 403, "Forbidden", None, None)):
+            source = article_cache.fetch_source("2026-12-09", article, feed=feed)
+        self.assertEqual(source["extractor_version"], "ign_public_rss_v1")
+        self.assertEqual(source["cover_image"], MEDIA_URL)
+        self.assertEqual(source["images"], [MEDIA_URL])
+        self.assertEqual(source["paragraphs_en"], [BODY.strip(), "Short real paragraph."])
+        self.assertEqual(source["url"], EXAMPLE_URL)
+
+    def test_rss_rejects_description_only_error_shell_and_unrelated_url(self):
+        for html in ("", ERROR_PAGE * 3, f'<section class="article-page"><p>{BODY}</p><p><a>Read the full article</a></p></section>'):
+            with self.subTest(html=html[:35]), self.assertRaises(ValueError):
+                item = article_cache.parse_feed_items(feed_xml(html))[EXAMPLE_URL]
+                article_cache.rss_source({"id": 1, "url": EXAMPLE_URL}, item)
+        html = f'<section class="article-page"><p>{BODY}</p></section>'
+        item = article_cache.parse_feed_items(feed_xml(html))[EXAMPLE_URL]
+        with self.assertRaisesRegex(ValueError, "URL does not match"):
+            article_cache.rss_source({"id": 1, "url": EXAMPLE_URL + "-different"}, item)
 
     def test_known_summary_variants(self):
         for text in (

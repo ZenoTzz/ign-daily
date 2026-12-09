@@ -28,6 +28,7 @@
 生产定时 owner 是服务器 cron。GitHub workflow 是否定时必须直接查看 `.github/workflows/`；当前相关 workflow 主要作为手动入口。
 
 生产 RSS worker 检查最近两个新闻日的原文和配图缓存缺口，不受翻译队列限制。每轮限制请求量和耗时，失败延迟重试，不覆盖有效缓存和译文。
+IGN 文章页读取失败时，只从 IGN 公开 RSS 的同 URL 条目回退读取其发布的正文和配图；仅有描述或错误页时继续等待。
 标题摘要必须从有效原文缓存生成，IGN 错误页不会送往模型。补抓会清除近期未成稿文章中明确描述错误页的摘要，按 URL 加回标题队列。
 如需指定一个新闻日，可用 `python scripts/article_cache.py YYYY-MM-DD --repair-summaries --missing --limit 20`。
 
