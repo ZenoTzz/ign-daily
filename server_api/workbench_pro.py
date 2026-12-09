@@ -83,6 +83,30 @@ class TriageUpdateRequest(BaseModel):
     tags: list[str] | None = None
 
 
+class DictTermDeleteRequest(BaseModel):
+    category: str = Field(min_length=1, max_length=32)
+    en: str = Field(min_length=1, max_length=200)
+
+
+class DictCandidateBatchRequest(BaseModel):
+    action: str = Field(pattern="^(approve|reject)$")
+    ids: list[str] = Field(min_length=1, max_length=200)
+
+
+class LearningDecisionRequest(BaseModel):
+    rule_id: str = Field(min_length=1, max_length=120)
+    decision: str = Field(pattern="^(accept|limit|reject|observe|archive)$")
+    note: str = Field(default="", max_length=500)
+    week_id: str = Field(default="", max_length=32)
+
+
+class SuggestTitleRequest(BaseModel):
+    en_title: str = Field(default="", max_length=1000)
+    cn_title: str = Field(default="", max_length=1000)
+    summary: str = Field(default="", max_length=3000)
+    category: str = Field(default="游戏新闻", max_length=64)
+
+
 def is_allowed_media_url(raw_url: str) -> bool:
     try:
         parsed = urlsplit(str(raw_url or "").strip())
@@ -277,6 +301,39 @@ def _parse_rewrite_candidates(raw: str) -> list[dict[str, str]]:
     return [{"label": "润色建议", "cn": raw.strip(), "note": ""}] if raw.strip() else []
 
 
+def _bigrams(text: str) -> set[str]:
+    clean = re.sub(r"[\s《》「」“”\"'，。！？：；、,.!?:;\-—()（）]+", "", (text or "").lower())
+    if len(clean) < 2:
+        return {clean} if clean else set()
+    return {clean[i:i + 2] for i in range(len(clean) - 1)}
+
+
+def _retrieve_exemplars(app_dir: Path, *, kind: str = "paragraph", query: str = "", limit: int = 3) -> list[dict[str, Any]]:
+    ex_path = app_dir / "data" / "learning" / "style-exemplars.json"
+    if not ex_path.is_file():
+        return []
+    try:
+        data = json.loads(ex_path.read_text(encoding="utf-8-sig"))
+    except Exception:
+        return []
+    pool = data.get("title_exemplars" if kind == "title" else "paragraph_exemplars") or []
+    if not isinstance(pool, list) or not pool:
+        return []
+    if not query.strip():
+        return pool[:limit]
+    q_bg = _bigrams(query)
+    scored: list[tuple[float, int, dict[str, Any]]] = []
+    for idx, item in enumerate(pool):
+        if not isinstance(item, dict):
+            continue
+        hay = f"{item.get('en_title', '')} {item.get('ai_title', '')} {item.get('user_title', '')} {item.get('en', '')} {item.get('before', '')} {item.get('category', '')}"
+        h_bg = _bigrams(hay)
+        sim = (len(q_bg & h_bg) / len(q_bg | h_bg)) if (q_bg and h_bg) else 0.0
+        scored.append((sim, -idx, item))
+    scored.sort(key=lambda t: (t[0], t[1]), reverse=True)
+    return [row[2] for row in scored[:limit]]
+
+
 def _record_polish_learning_diff(app_dir: Path, date: str, article_id: int, url: str, orig_trans: dict[str, Any], polish_draft: dict[str, Any], username: str) -> dict[str, Any]:
     now_cn = datetime.now(CST)
     iso_week = f"{now_cn.isocalendar().year}-W{now_cn.isocalendar().week:02d}"
@@ -287,6 +344,7 @@ def _record_polish_learning_diff(app_dir: Path, date: str, article_id: int, url:
     diffs: list[dict[str, Any]] = []
     orig_title = str(orig_trans.get("cn_title") or "").strip()
     final_title = str(polish_draft.get("title") or "").strip()
+    final_subtitle = str(polish_draft.get("subtitle") or "").strip()
     if final_title and orig_title and final_title != orig_title:
         diffs.append({"field": "title", "before": orig_title, "after": final_title})
 
@@ -320,6 +378,7 @@ def _record_polish_learning_diff(app_dir: Path, date: str, article_id: int, url:
         "article_id": article_id,
         "url": url,
         "title": final_title or orig_title,
+        "subtitle": final_subtitle,
         "finalized_by": username,
         "finalized_at": now_cn.isoformat(timespec="seconds"),
         "changed_count": len(diffs),
@@ -329,6 +388,83 @@ def _record_polish_learning_diff(app_dir: Path, date: str, article_id: int, url:
     daily_records.append(entry)
     daily_path.write_text(json.dumps(daily_records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
+    # 1. Update Layer 4 Style Exemplar Bank live
+    ex_path = app_dir / "data" / "learning" / "style-exemplars.json"
+    ex_path.parent.mkdir(parents=True, exist_ok=True)
+    ex_data: dict[str, Any] = {}
+    if ex_path.is_file():
+        try:
+            ex_data = json.loads(ex_path.read_text(encoding="utf-8-sig"))
+        except Exception:
+            ex_data = {}
+    t_exs = [x for x in (ex_data.get("title_exemplars") or []) if not (x.get("date") == date and x.get("article_id") == article_id)]
+    if final_title and (final_subtitle or (orig_title and final_title != orig_title)):
+        t_exs.insert(0, {
+            "date": date,
+            "article_id": article_id,
+            "category": str(orig_trans.get("category") or "游戏新闻"),
+            "en_title": str(orig_trans.get("en_title") or ""),
+            "ai_title": orig_title,
+            "user_title": final_title,
+            "user_subtitle": final_subtitle,
+        })
+    p_exs = [x for x in (ex_data.get("paragraph_exemplars") or []) if not (x.get("date") == date and x.get("article_id") == article_id)]
+    for d in diffs:
+        if str(d.get("field", "")).startswith("paragraph_") and 0.42 <= float(d.get("similarity", 0)) <= 0.90:
+            p_exs.insert(0, {
+                "date": date,
+                "article_id": article_id,
+                "category": str(orig_trans.get("category") or "游戏新闻"),
+                "en": d.get("en", ""),
+                "before": d.get("before", ""),
+                "after": d.get("after", ""),
+                "similarity": d.get("similarity", 0),
+            })
+    ex_data = {
+        "schema_version": 1,
+        "updated_at": now_cn.isoformat(timespec="seconds"),
+        "source": "google_docs_and_web_polish",
+        "stats": {
+            "title_exemplars": len(t_exs[:120]),
+            "paragraph_exemplars": len(p_exs[:240]),
+        },
+        "title_exemplars": t_exs[:120],
+        "paragraph_exemplars": p_exs[:240],
+    }
+    ex_path.write_text(json.dumps(ex_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    # 2. Update data/learning/observations.json so learning.html "观察中" tab reflects immediately
+    obs_path = app_dir / "data" / "learning" / "observations.json"
+    obs_store: dict[str, Any] = {"active": [], "archived": []}
+    if obs_path.is_file():
+        try:
+            loaded_obs = json.loads(obs_path.read_text(encoding="utf-8-sig"))
+            if isinstance(loaded_obs, dict):
+                obs_store = {
+                    "active": list(loaded_obs.get("active") or []),
+                    "archived": list(loaded_obs.get("archived") or []),
+                }
+        except Exception:
+            pass
+    if diffs:
+        sample = diffs[0]
+        obs_id = f"web-polish-{date}-{article_id}"
+        obs_store["active"] = [o for o in obs_store["active"] if o.get("id") != obs_id]
+        obs_store["active"].insert(0, {
+            "id": obs_id,
+            "title": f"润色样本：{final_title or orig_title}",
+            "rule": f"共修改 {len(diffs)} 处（例：{sample.get('before', '')[:45]} → {sample.get('after', '')[:45]}）",
+            "category": "polish_exemplar",
+            "scope": "all",
+            "days_seen": 1,
+            "articles_seen": 1,
+            "last_seen": date,
+            "status": "observing",
+        })
+        obs_store["active"] = obs_store["active"][:60]
+        obs_path.write_text(json.dumps(obs_store, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    # 3. Update weekly/latest.json
     weekly_dir = app_dir / "data" / "learning" / "weekly"
     weekly_dir.mkdir(parents=True, exist_ok=True)
     latest_path = weekly_dir / "latest.json"
@@ -362,14 +498,13 @@ def _record_polish_learning_diff(app_dir: Path, date: str, article_id: int, url:
             "dictionary_candidates": [],
         }
     weekly["generated_at"] = now_cn.isoformat(timespec="seconds")
-    obs = weekly.setdefault("observations", [])
-    obs = [o for o in obs if o.get("source_key") != f"{date}:{article_id}"]
+    obs = [o for o in (weekly.get("observations") or []) if o.get("source_key") != f"{date}:{article_id}"]
     if diffs:
         sample = diffs[0]
         obs.insert(0, {
             "id": f"web-polish-{date}-{article_id}",
             "source_key": f"{date}:{article_id}",
-            "title": f"网页润色样本：{final_title or orig_title}",
+            "title": f"润色样本：{final_title or orig_title}",
             "summary": f"共修改 {len(diffs)} 处（首处变更：{sample.get('before', '')[:45]} → {sample.get('after', '')[:45]}）",
             "date": date,
             "article_id": article_id,
@@ -378,7 +513,7 @@ def _record_polish_learning_diff(app_dir: Path, date: str, article_id: int, url:
         })
     weekly["observations"] = obs[:50]
     summary = weekly.setdefault("summary", {})
-    summary["observing"] = len(weekly["observations"])
+    summary["observing"] = len(obs_store["active"])
     summary["web_finalized_articles"] = sum(1 for o in weekly["observations"] if str(o.get("id", "")).startswith("web-polish-"))
     latest_path.write_text(json.dumps(weekly, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return {
@@ -556,6 +691,420 @@ def _ops_health_impl(core: Any) -> dict[str, Any]:
         "media_cache_files": media_count,
         "active_jobs": int(active_jobs),
     }
+
+
+def _learning_exemplars_impl(core: Any, *, kind: str = "all", query: str = "", limit: int = 20) -> dict[str, Any]:
+    ex_path = core.APP_DIR / "data" / "learning" / "style-exemplars.json"
+    data = core.read_json(ex_path, {}) if ex_path.is_file() else {}
+    if not isinstance(data, dict):
+        data = {}
+    all_titles = data.get("title_exemplars") or []
+    all_paras = data.get("paragraph_exemplars") or []
+    lim = max(1, min(100, int(limit or 20)))
+    q = str(query or "").strip()
+
+    if q:
+        titles = _retrieve_exemplars(core.APP_DIR, kind="title", query=q, limit=lim) if kind in ("all", "title") else []
+        paras = _retrieve_exemplars(core.APP_DIR, kind="paragraph", query=q, limit=lim) if kind in ("all", "paragraph") else []
+    else:
+        titles = all_titles[:lim] if kind in ("all", "title") else []
+        paras = all_paras[:lim] if kind in ("all", "paragraph") else []
+
+    return {
+        "ok": True,
+        "updated_at": data.get("updated_at") or "",
+        "counts": {
+            "title": len(all_titles),
+            "paragraph": len(all_paras),
+        },
+        "title_exemplars": titles,
+        "paragraph_exemplars": paras,
+    }
+
+
+def _apply_learning_decision_impl(payload: LearningDecisionRequest, username: str, core: Any) -> dict[str, Any]:
+    now_cn = datetime.now(CST)
+    now_iso = now_cn.isoformat(timespec="seconds")
+    learning_dir = core.APP_DIR / "data" / "learning"
+    weekly_dir = learning_dir / "weekly"
+    rules_path = learning_dir / "active-rules.json"
+    obs_path = learning_dir / "observations.json"
+    latest_path = weekly_dir / "latest.json"
+
+    rule_id = str(payload.rule_id).strip()
+    decision = str(payload.decision).strip()
+    note = str(payload.note or "").strip()
+
+    with core.runtime_write_lock():
+        rules_data = core.read_json(rules_path, {"version": 2, "rules": [], "archived": []})
+        if not isinstance(rules_data, dict):
+            rules_data = {"version": 2, "rules": [], "archived": []}
+        active_rules = list(rules_data.get("rules") or [])
+        archived_rules = list(rules_data.get("archived") or [])
+
+        obs_data = core.read_json(obs_path, {"active": [], "archived": []})
+        if not isinstance(obs_data, dict):
+            obs_data = {"active": [], "archived": []}
+        obs_active = list(obs_data.get("active") or [])
+        obs_archived = list(obs_data.get("archived") or [])
+
+        weekly = core.read_json(latest_path, {})
+        if not isinstance(weekly, dict):
+            weekly = {}
+        week_id = str(payload.week_id or weekly.get("week_id") or now_cn.strftime("%Y-W%W"))
+
+        # Find source item across weekly decisions/conflicts, observations, or active rules
+        decisions_list = list(weekly.get("decisions") or [])
+        conflicts_list = list(weekly.get("conflicts") or [])
+        weekly_obs = list(weekly.get("observations") or [])
+        confirmed_list = list(weekly.get("confirmed_changes") or [])
+
+        source_item: dict[str, Any] | None = None
+        for bucket in (decisions_list, conflicts_list, obs_active, weekly_obs, active_rules):
+            for item in bucket:
+                if isinstance(item, dict) and str(item.get("id") or "") == rule_id:
+                    source_item = dict(item)
+                    break
+            if source_item:
+                break
+
+        # Persist feedback log for compatibility
+        fb_path = weekly_dir / f"{week_id}_feedback.json"
+        fb_data = core.read_json(fb_path, {"week_id": week_id, "updated_at": now_iso, "decisions": {}})
+        if not isinstance(fb_data, dict):
+            fb_data = {"week_id": week_id, "updated_at": now_iso, "decisions": {}}
+        fb_map = fb_data.setdefault("decisions", {})
+        if isinstance(fb_map, dict):
+            fb_map[rule_id] = {
+                "decision": decision,
+                "note": note,
+                "updated_at": now_iso,
+                "updated_by": username,
+            }
+        fb_data["updated_at"] = now_iso
+        _write_json_atomic(fb_path, fb_data, core)
+
+        # Apply state transition immediately
+        if decision in ("accept", "limit"):
+            rule_text = note if (decision == "limit" and note) else str(
+                (source_item or {}).get("rule")
+                or (source_item or {}).get("summary")
+                or (source_item or {}).get("title")
+                or rule_id
+            )
+            rule_title = str((source_item or {}).get("title") or rule_text[:48])
+            updated_existing = False
+            for r in active_rules:
+                if isinstance(r, dict) and str(r.get("id") or "") == rule_id:
+                    r["rule"] = rule_text
+                    r["title"] = rule_title
+                    r["status"] = "active"
+                    if note:
+                        r["scope_note"] = note
+                    r["updated_at"] = now_iso
+                    r["approved_by"] = username
+                    updated_existing = True
+                    break
+            if not updated_existing:
+                new_rule = {
+                    "id": rule_id,
+                    "title": rule_title,
+                    "rule": rule_text,
+                    "category": str((source_item or {}).get("category") or "style"),
+                    "scope": str((source_item or {}).get("scope") or "all"),
+                    "status": "active",
+                    "approved_at": now_iso,
+                    "approved_by": username,
+                }
+                if note:
+                    new_rule["scope_note"] = note
+                active_rules.insert(0, new_rule)
+            decisions_list = [x for x in decisions_list if str(x.get("id") or "") != rule_id]
+            conflicts_list = [x for x in conflicts_list if str(x.get("id") or "") != rule_id]
+            obs_active = [x for x in obs_active if str(x.get("id") or "") != rule_id]
+            confirmed_list.insert(0, {
+                "id": rule_id,
+                "title": rule_title,
+                "rule": rule_text,
+                "decision": decision,
+                "note": note,
+                "decided_by": username,
+                "decided_at": now_iso,
+            })
+        elif decision in ("reject", "archive"):
+            decisions_list = [x for x in decisions_list if str(x.get("id") or "") != rule_id]
+            conflicts_list = [x for x in conflicts_list if str(x.get("id") or "") != rule_id]
+            kept_obs = []
+            for x in obs_active:
+                if str(x.get("id") or "") == rule_id:
+                    x = dict(x)
+                    x["status"] = "archived"
+                    x["archived_at"] = now_iso
+                    obs_archived.insert(0, x)
+                else:
+                    kept_obs.append(x)
+            obs_active = kept_obs
+            kept_rules = []
+            for r in active_rules:
+                if str(r.get("id") or "") == rule_id:
+                    r = dict(r)
+                    r["status"] = "archived"
+                    r["archived_at"] = now_iso
+                    r["archived_by"] = username
+                    if note:
+                        r["archive_note"] = note
+                    archived_rules.insert(0, r)
+                else:
+                    kept_rules.append(r)
+            active_rules = kept_rules
+        elif decision == "observe":
+            decisions_list = [x for x in decisions_list if str(x.get("id") or "") != rule_id]
+            if source_item and not any(str(x.get("id") or "") == rule_id for x in obs_active):
+                obs_item = dict(source_item)
+                obs_item["status"] = "observing"
+                if note:
+                    obs_item["note"] = note
+                obs_active.insert(0, obs_item)
+
+        rules_data["updated_at"] = now_iso
+        rules_data["rules"] = active_rules
+        rules_data["archived"] = archived_rules[:100]
+        _write_json_atomic(rules_path, rules_data, core)
+
+        obs_data["updated_at"] = now_iso
+        obs_data["active"] = obs_active[:80]
+        obs_data["archived"] = obs_archived[:120]
+        _write_json_atomic(obs_path, obs_data, core)
+
+        if weekly:
+            weekly["generated_at"] = now_iso
+            weekly["decisions"] = decisions_list
+            weekly["conflicts"] = conflicts_list
+            weekly["confirmed_changes"] = confirmed_list[:50]
+            summary = weekly.setdefault("summary", {})
+            summary["ready_for_review"] = len(decisions_list)
+            summary["conflicts"] = len(conflicts_list)
+            summary["observing"] = len(obs_active)
+            summary["confirmed_this_week"] = len(confirmed_list)
+            summary["archived_this_week"] = len(archived_rules)
+            _write_json_atomic(latest_path, weekly, core)
+
+    return {
+        "ok": True,
+        "week_id": week_id,
+        "rule_id": rule_id,
+        "decision": decision,
+        "active_rules_count": len(active_rules),
+        "observing_count": len(obs_active),
+    }
+
+
+def _run_learning_refresh_impl(core: Any) -> dict[str, Any]:
+    """Deterministic zero-LLM refresh of style exemplars, pending dict sync, and weekly summary."""
+    now_cn = datetime.now(CST)
+    now_iso = now_cn.isoformat(timespec="seconds")
+    iso_week = now_cn.strftime("%Y-W%W")
+    app_dir = core.APP_DIR
+    data_dir = app_dir / "data"
+    learning_dir = data_dir / "learning"
+    weekly_dir = learning_dir / "weekly"
+    ex_path = learning_dir / "style-exemplars.json"
+    rules_path = learning_dir / "active-rules.json"
+    obs_path = learning_dir / "observations.json"
+    cand_path = data_dir / "dict_candidates.json"
+    latest_path = weekly_dir / "latest.json"
+
+    scanned_polished = 0
+    with core.runtime_write_lock():
+        ex_data = core.read_json(ex_path, {}) if ex_path.is_file() else {}
+        if not isinstance(ex_data, dict):
+            ex_data = {}
+        t_map: dict[tuple[str, int], dict[str, Any]] = {}
+        for item in ex_data.get("title_exemplars") or []:
+            if isinstance(item, dict) and item.get("date") and item.get("article_id"):
+                t_map[(str(item["date"]), int(item["article_id"]))] = item
+        p_map: dict[tuple[str, int, str], dict[str, Any]] = {}
+        for item in ex_data.get("paragraph_exemplars") or []:
+            if isinstance(item, dict) and item.get("date") and item.get("article_id"):
+                p_map[(str(item["date"]), int(item["article_id"]), str(item.get("before") or "")[:40])] = item
+
+        dated_dirs = sorted(
+            (p for p in data_dir.glob("20??-??-??") if (p / "polished").is_dir()),
+            key=lambda p: p.name,
+            reverse=True,
+        )[:60]
+
+        for day_dir in dated_dirs:
+            date_str = day_dir.name
+            for pol_file in sorted((day_dir / "polished").glob("*.json")):
+                stem = pol_file.stem
+                if not stem.isdigit():
+                    continue
+                aid = int(stem)
+                trans_file = day_dir / "translations" / f"{aid:02d}.json"
+                if not trans_file.is_file():
+                    continue
+                pol = core.read_json(pol_file, {})
+                trans = core.read_json(trans_file, {})
+                if not isinstance(pol, dict) or not isinstance(trans, dict):
+                    continue
+                scanned_polished += 1
+                orig_title = str(trans.get("cn_title") or "").strip()
+                final_title = str(pol.get("title") or "").strip()
+                final_sub = str(pol.get("subtitle") or "").strip()
+                if final_title and (final_sub or (orig_title and final_title != orig_title)):
+                    t_map.setdefault((date_str, aid), {
+                        "date": date_str,
+                        "article_id": aid,
+                        "category": str(trans.get("category") or "游戏新闻"),
+                        "en_title": str(trans.get("en_title") or ""),
+                        "ai_title": orig_title,
+                        "user_title": final_title,
+                        "user_subtitle": final_sub,
+                    })
+                orig_paras = [str(p.get("cn") or "").strip() for p in (trans.get("paragraphs") or []) if isinstance(p, dict)]
+                en_paras = [str(p.get("en") or "").strip() for p in (trans.get("paragraphs") or []) if isinstance(p, dict)]
+                final_paras = [ln.strip() for ln in str(pol.get("body") or "").replace("\r\n", "\n").split("\n") if ln.strip()]
+                for idx in range(min(len(orig_paras), len(final_paras))):
+                    a_p, u_p = orig_paras[idx], final_paras[idx]
+                    if a_p == u_p or len(a_p) < 25 or len(u_p) < 25:
+                        continue
+                    ratio = difflib.SequenceMatcher(None, a_p, u_p).ratio()
+                    if 0.42 <= ratio <= 0.90:
+                        key = (date_str, aid, a_p[:40])
+                        p_map.setdefault(key, {
+                            "date": date_str,
+                            "article_id": aid,
+                            "category": str(trans.get("category") or "游戏新闻"),
+                            "en": en_paras[idx][:600] if idx < len(en_paras) else "",
+                            "before": a_p,
+                            "after": u_p,
+                            "similarity": round(ratio, 3),
+                        })
+
+        t_list = sorted(t_map.values(), key=lambda x: (str(x.get("date") or ""), int(x.get("article_id") or 0)), reverse=True)[:150]
+        p_list = sorted(p_map.values(), key=lambda x: (str(x.get("date") or ""), int(x.get("article_id") or 0)), reverse=True)[:300]
+        ex_out = {
+            "schema_version": 1,
+            "updated_at": now_iso,
+            "source": "google_docs_and_web_polish",
+            "stats": {"title_exemplars": len(t_list), "paragraph_exemplars": len(p_list)},
+            "title_exemplars": t_list,
+            "paragraph_exemplars": p_list,
+        }
+        _write_json_atomic(ex_path, ex_out, core)
+
+        rules_data = core.read_json(rules_path, {"rules": []}) if rules_path.is_file() else {"rules": []}
+        obs_data = core.read_json(obs_path, {"active": []}) if obs_path.is_file() else {"active": []}
+        cand_data = core.read_json(cand_path, {"candidates": []}) if cand_path.is_file() else {"candidates": []}
+        pending_cands = [
+            c for c in (cand_data.get("candidates") or [])
+            if isinstance(c, dict) and c.get("status") == "pending"
+        ]
+
+        weekly = core.read_json(latest_path, {}) if latest_path.is_file() else {}
+        if not isinstance(weekly, dict) or not weekly:
+            monday = (now_cn - timedelta(days=now_cn.weekday())).strftime("%Y-%m-%d")
+            sunday = (now_cn + timedelta(days=6 - now_cn.weekday())).strftime("%Y-%m-%d")
+            weekly = {
+                "schema_version": 3,
+                "week_id": iso_week,
+                "range": {"start": monday, "end": sunday},
+                "decisions": [],
+                "conflicts": [],
+                "observations": [],
+                "confirmed_changes": [],
+            }
+        weekly["week_id"] = weekly.get("week_id") or iso_week
+        weekly["generated_at"] = now_iso
+        weekly["dictionary_candidates"] = [
+            {
+                "id": c.get("id", ""),
+                "en": c.get("en", ""),
+                "cn": c.get("cn", ""),
+                "category": c.get("category", "terms"),
+                "note": c.get("note", ""),
+                "submitted_by": c.get("submitted_by", ""),
+                "created_at": c.get("created_at", ""),
+            }
+            for c in pending_cands[:40]
+        ]
+        summary = weekly.setdefault("summary", {})
+        summary["ready_for_review"] = len(weekly.get("decisions") or [])
+        summary["conflicts"] = len(weekly.get("conflicts") or [])
+        summary["dictionary_candidates"] = len(pending_cands)
+        summary["observing"] = len(obs_data.get("active") or [])
+        summary["active_rules"] = len(rules_data.get("rules") or [])
+        summary["title_exemplars"] = len(t_list)
+        summary["paragraph_exemplars"] = len(p_list)
+        _write_json_atomic(latest_path, weekly, core)
+
+    return {
+        "ok": True,
+        "refreshed_at": now_iso,
+        "scanned_polished": scanned_polished,
+        "title_exemplars": len(t_list),
+        "paragraph_exemplars": len(p_list),
+        "pending_dict_candidates": len(pending_cands),
+        "active_rules": len(rules_data.get("rules") or []),
+    }
+
+
+def _import_polished_article_impl(
+    date: str,
+    article_id: int,
+    title: str,
+    subtitle: str,
+    body: str,
+    source: str,
+    username: str,
+    core: Any,
+) -> dict[str, Any]:
+    """Import a finalized/polished article (e.g. from Hermes + Google Docs MCP) and feed learning loop."""
+    clean_date = core.validate_article_date(date)
+    aid = _validate_article_id(article_id)
+    day_dir = core.APP_DIR / "data" / clean_date
+    trans_path = day_dir / "translations" / f"{aid:02d}.json"
+    idx_path = day_dir / "index.json"
+    orig_trans = core.read_json(trans_path, {}) if trans_path.is_file() else {}
+    url = str(orig_trans.get("url") or "")
+    if not url and idx_path.is_file():
+        idx = core.read_json(idx_path, {})
+        for a in idx.get("articles") or []:
+            if int(a.get("id", 0) or 0) == aid:
+                url = str(a.get("url") or "")
+                break
+    if not url:
+        raise HTTPException(status_code=404, detail=f"Article {clean_date} #{aid} not found")
+
+    now_iso = datetime.now(CST).isoformat(timespec="seconds")
+    pol_path = day_dir / "polished" / f"{aid:02d}.json"
+    draft = {
+        "id": aid,
+        "date": clean_date,
+        "url": url,
+        "title": title.strip() or str(orig_trans.get("cn_title") or ""),
+        "subtitle": subtitle.strip(),
+        "summary": str(orig_trans.get("summary") or ""),
+        "body": body.replace("\r\n", "\n").strip(),
+        "source": source.strip() or "hermes_import",
+        "updated_at": now_iso,
+        "updated_by": username,
+        "revision": hashlib.sha1(f"{now_iso}:{title}:{body[:200]}".encode("utf-8")).hexdigest()[:12],
+    }
+    with core.runtime_write_lock():
+        pol_path.parent.mkdir(parents=True, exist_ok=True)
+        _write_json_atomic(pol_path, draft, core)
+        learning = _record_polish_learning_diff(
+            core.APP_DIR,
+            clean_date,
+            aid,
+            url,
+            orig_trans,
+            draft,
+            username,
+        )
+    return {"ok": True, "date": clean_date, "article_id": aid, "draft": draft, "learning": learning}
 
 
 def register_workbench_pro_routes(app: FastAPI, core: Any) -> None:
@@ -743,19 +1292,24 @@ def register_workbench_pro_routes(app: FastAPI, core: Any) -> None:
         style_hint = style_map.get(payload.style, style_map["natural"])
         extra = f"\n编辑补充要求：{payload.instruction.strip()}" if payload.instruction.strip() else ""
 
-        style_profile_path = core.APP_DIR / "STYLE_PROFILE.md"
-        style_excerpt = style_profile_path.read_text(encoding="utf-8-sig")[:2400] if style_profile_path.is_file() else ""
+        # Layer 4 zero-bloat few-shot retrieval: only top 3 similar real user rewrites
+        exemplars = _retrieve_exemplars(core.APP_DIR, kind="paragraph", query=f"{payload.en} {payload.cn}", limit=3)
+        exemplar_block = "\n".join(
+            f"- 初译：{ex.get('before', '')}\n  编辑终稿：{ex.get('after', '')}"
+            for ex in exemplars
+        ) if exemplars else "（暂无历史示范，保持自然利落的中文游戏媒体口吻）"
+
         dict_hits = _match_dict_terms_for_text(core.APP_DIR, payload.en)
         dict_block = "\n".join(f"- {en} -> {cn}" for en, cn in dict_hits) if dict_hits else "（无特定命中）"
 
         system_prompt = (
-            "你是 IGN Daily 的资深游戏/影视中文编辑润色助手。"
-            "严格遵守用户的中文风格偏好、中文标点规范（如全角标点、仅在必要时使用弯引号）和词库标准译名。"
+            "你是 IGN Daily 的资深中文编辑润色助手。"
+            "参考编辑本人的真实润色示范（语感、节奏、去翻译腔）与本段命中的正式词库。"
             "输出严格 JSON：{\"candidates\": [{\"label\": \"版本标签\", \"cn\": \"润色后的完整中文段落\", \"note\": \"简短改动说明\"}]}，"
             "提供 3 个不同侧重的候选改写，严禁遗漏原文事实、数字或引语。"
         )
         user_prompt = (
-            f"### 个人风格参考（节选）\n{style_excerpt}\n\n"
+            f"### 编辑真实润色示范（Few-Shot）\n{exemplar_block}\n\n"
             f"### 本段命中的正式词库\n{dict_block}\n\n"
             f"### 润色目标\n{style_hint}{extra}\n\n"
             f"### 英文原文（第 {payload.paragraph_index + 1} 段）\n{payload.en}\n\n"
@@ -767,7 +1321,144 @@ def register_workbench_pro_routes(app: FastAPI, core: Any) -> None:
             {"role": "user", "content": user_prompt},
         ])
         candidates = _parse_rewrite_candidates(raw)
-        return {"ok": True, "model": model, "candidates": candidates}
+        return {"ok": True, "model": model, "exemplars_used": len(exemplars), "candidates": candidates}
+
+    @app.post("/articles/{date}/{article_id}/suggest-title")
+    def suggest_title_and_subtitle(
+        date: str,
+        article_id: int,
+        payload: SuggestTitleRequest,
+        user=Depends(core.current_user),
+    ) -> dict[str, Any]:
+        core.validate_article_date(date)
+        _validate_article_id(article_id)
+        base_url, model, api_key = _resolve_translator_config(core.APP_DIR)
+        exemplars = _retrieve_exemplars(
+            core.APP_DIR,
+            kind="title",
+            query=f"{payload.en_title} {payload.cn_title} {payload.category}",
+            limit=6,
+        )
+        ex_block = "\n".join(
+            f"- 忠实首译：{ex.get('ai_title', '')}\n  编辑终稿标题：{ex.get('user_title', '')} | 副标题：{ex.get('user_subtitle', '')}"
+            for ex in exemplars
+        ) if exemplars else "（保持简洁有网感的中文游戏资讯标题 + 2~10字神来之笔副标题）"
+
+        system_prompt = (
+            "你是 IGN Daily 的资深中文编辑，擅长把直译标题改写得精炼有网感，并配一句 2~12 字的灵魂短副标题（钩子/吐槽/点睛，不复述标题、不捏造事实）。"
+            "输出严格 JSON：{\"options\": [{\"title\": \"中文标题\", \"subtitle\": \"简短副标题\", \"note\": \"思路\"}]}，共给 3 组方案。"
+        )
+        user_prompt = (
+            f"### 编辑本人近期标题与副标题真实示范\n{ex_block}\n\n"
+            f"### 当前稿件\n英文标题：{payload.en_title}\n忠实首译：{payload.cn_title}\n摘要：{payload.summary[:600]}\n\n"
+            "请按编辑风格给出 3 组标题+副标题方案（JSON）。"
+        )
+        raw = _call_chat_completions(base_url, model, api_key, [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ])
+        text = raw.strip()
+        m = re.search(r"```(?:json)?\s*(\{.*?\}|\[.*?\])\s*```", text, re.S)
+        if m:
+            text = m.group(1)
+        options: list[dict[str, str]] = []
+        try:
+            parsed = json.loads(text)
+            rows = parsed.get("options") if isinstance(parsed, dict) else parsed
+            if isinstance(rows, list):
+                for row in rows[:3]:
+                    if isinstance(row, dict) and str(row.get("title") or "").strip():
+                        options.append({
+                            "title": str(row.get("title") or "").strip(),
+                            "subtitle": str(row.get("subtitle") or "").strip(),
+                            "note": str(row.get("note") or "").strip(),
+                        })
+        except Exception:
+            pass
+        return {"ok": True, "model": model, "exemplars_used": len(exemplars), "options": options}
+
+    @app.delete("/dict/terms")
+    def delete_dict_term(
+        payload: DictTermDeleteRequest,
+        user=Depends(core.current_user),
+    ) -> dict[str, Any]:
+        dict_path = core.APP_DIR / "data" / "dict.json"
+        with core.runtime_write_lock():
+            d = core.read_json(dict_path, {})
+            cat_map = d.get(payload.category)
+            if not isinstance(cat_map, dict) or payload.en not in cat_map:
+                raise HTTPException(status_code=404, detail="Term not found in dictionary")
+            removed = cat_map.pop(payload.en)
+            meta = d.setdefault("_meta", {})
+            if isinstance(meta, dict):
+                meta["last_updated"] = datetime.now(CST).strftime("%Y-%m-%d")
+            _write_json_atomic(dict_path, d, core)
+        return {"ok": True, "deleted": {"category": payload.category, "en": payload.en, "previous": removed}}
+
+    @app.post("/dict/candidates/batch")
+    def batch_review_dict_candidates(
+        payload: DictCandidateBatchRequest,
+        user=Depends(core.current_user),
+    ) -> dict[str, Any]:
+        cand_path = core.APP_DIR / "data" / "dict_candidates.json"
+        dict_path = core.APP_DIR / "data" / "dict.json"
+        id_set = set(payload.ids)
+        now_iso = datetime.now(timezone.utc).isoformat()
+        processed = 0
+        with core.runtime_write_lock():
+            store = core.read_json(cand_path, {"version": 1, "candidates": []})
+            cands = store.get("candidates") if isinstance(store, dict) else []
+            d = core.read_json(dict_path, {})
+            for item in cands:
+                if not isinstance(item, dict) or item.get("id") not in id_set or item.get("status") != "pending":
+                    continue
+                if payload.action == "approve":
+                    cat = str(item.get("category") or "terms")
+                    if cat not in ("games", "movies_tv", "companies", "people", "media", "terms"):
+                        cat = "terms"
+                    en = str(item.get("en") or "").strip()
+                    cn = str(item.get("cn") or "").strip().strip("《》")
+                    if en and cn:
+                        d.setdefault(cat, {})[en] = {
+                            "cn": cn,
+                            "source": "user",
+                            "note": str(item.get("note") or ""),
+                        }
+                    item["status"] = "approved"
+                else:
+                    item["status"] = "rejected"
+                item["reviewed_at"] = now_iso
+                item["reviewed_by"] = str(user["username"])
+                processed += 1
+            if processed:
+                store["updated_at"] = now_iso
+                _write_json_atomic(cand_path, store, core)
+                if payload.action == "approve":
+                    meta = d.setdefault("_meta", {})
+                    if isinstance(meta, dict):
+                        meta["last_updated"] = datetime.now(CST).strftime("%Y-%m-%d")
+                    _write_json_atomic(dict_path, d, core)
+        return {"ok": True, "action": payload.action, "processed": processed}
+
+    @app.get("/learning/exemplars")
+    def get_learning_exemplars(
+        kind: str = Query(default="all"),
+        q: str = Query(default=""),
+        limit: int = Query(default=20, ge=1, le=100),
+        user=Depends(core.current_user),
+    ) -> dict[str, Any]:
+        return _learning_exemplars_impl(core, kind=kind, query=q, limit=limit)
+
+    @app.post("/learning/decisions")
+    def apply_learning_decision(
+        payload: LearningDecisionRequest,
+        user=Depends(core.current_user),
+    ) -> dict[str, Any]:
+        return _apply_learning_decision_impl(payload, str(user["username"]), core)
+
+    @app.post("/learning/run")
+    def run_learning_refresh(user=Depends(core.current_user)) -> dict[str, Any]:
+        return _run_learning_refresh_impl(core)
 
     @app.post("/articles/{date}/{article_id}/finalize")
     def finalize_article_learning(

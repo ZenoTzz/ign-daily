@@ -218,7 +218,10 @@
       <div class="art-aligned-body">
         <div class="art-aligned-meta">
           <div>
-            <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:4px">中文标题</label>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <label style="font-size:11px;color:#94a3b8">中文标题</label>
+              <button type="button" class="art-pro-btn" id="alignedSuggestTitleBtn" style="padding:2px 8px;font-size:11px">🎯 AI 拟标题与灵魂副标题</button>
+            </div>
             <input type="text" class="art-aligned-input" id="alignedTitle" value="${escapeHtml(st.polishData?.title || art.cn_title || '')}">
           </div>
           <div>
@@ -226,6 +229,7 @@
             <input type="text" class="art-aligned-input" id="alignedSubtitle" value="${escapeHtml(st.polishData?.subtitle || art.subtitle || '')}">
           </div>
         </div>
+        <div id="alignedTitleSlot" style="margin-bottom:10px"></div>
         <div id="alignedRowsContainer" style="display:flex;flex-direction:column;gap:14px"></div>
       </div>
     `;
@@ -244,6 +248,59 @@
 
     document.getElementById('alignedTitle').addEventListener('input', syncBackToAlpine);
     document.getElementById('alignedSubtitle').addEventListener('input', syncBackToAlpine);
+
+    document.getElementById('alignedSuggestTitleBtn')?.addEventListener('click', async () => {
+      const slot = document.getElementById('alignedTitleSlot');
+      if (!slot) return;
+      slot.innerHTML = '<div class="art-ai-candidates" style="font-size:12px;color:#c7d2fe">🎯 正在按你的历史标题与副标题示范生成 3 组方案…</div>';
+      try {
+        const res = await window.ServerAPI.request(`/articles/${encodeURIComponent(date)}/${encodeURIComponent(id)}/suggest-title`, {
+          method: 'POST',
+          body: JSON.stringify({
+            en_title: art.en_title || '',
+            cn_title: document.getElementById('alignedTitle').value || art.cn_title || '',
+            summary: art.opus_summary || art.summary || '',
+            category: art.category || '游戏新闻',
+          }),
+        });
+        const opts = res.options || [];
+        if (!opts.length) {
+          slot.innerHTML = '<div style="font-size:12px;color:#fca5a5">未返回方案，请重试。</div>';
+          return;
+        }
+        slot.innerHTML = `<div class="art-ai-candidates">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#a5b4fc">
+            <span>🎯 标题与灵魂副标题建议（参考了 ${Number(res.exemplars_used || 0)} 条真实历史示范）</span>
+            <button type="button" class="art-pro-btn" id="closeTitleSuggestBtn" style="padding:2px 6px">收起</button>
+          </div>
+          ${opts.map((o, oi) => `
+            <div class="art-ai-cand">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                <strong style="font-size:13px;color:#e0e7ff">${escapeHtml(o.title)}</strong>
+                <button type="button" class="art-pro-btn success" data-pick-title="${oi}" style="padding:3px 8px">采纳这组</button>
+              </div>
+              ${o.subtitle ? `<p style="color:#fbbf24;margin:4px 0">副标题：${escapeHtml(o.subtitle)}</p>` : ''}
+              ${o.note ? `<small style="color:#94a3b8">${escapeHtml(o.note)}</small>` : ''}
+            </div>
+          `).join('')}
+        </div>`;
+        document.getElementById('closeTitleSuggestBtn')?.addEventListener('click', () => { slot.innerHTML = ''; });
+        slot.querySelectorAll('[data-pick-title]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const picked = opts[Number(btn.dataset.pickTitle)];
+            if (picked) {
+              document.getElementById('alignedTitle').value = picked.title || '';
+              document.getElementById('alignedSubtitle').value = picked.subtitle || '';
+              syncBackToAlpine();
+              slot.innerHTML = '';
+              notify('✅ 已采纳标题与灵魂副标题！');
+            }
+          });
+        });
+      } catch (err) {
+        slot.innerHTML = `<div style="font-size:12px;color:#fca5a5">❌ 生成失败：${escapeHtml(err.message || err)}</div>`;
+      }
+    });
 
     rowData.forEach((row, idx) => {
       const el = document.createElement('div');
@@ -293,7 +350,7 @@
       el.querySelectorAll('[data-ai]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const style = btn.dataset.ai;
-          slot.innerHTML = '<div class="art-ai-candidates" style="font-size:12px;color:#c7d2fe">✨ 正在结合 STYLE_PROFILE.md 与词库生成 3 个改写方案…</div>';
+          slot.innerHTML = '<div class="art-ai-candidates" style="font-size:12px;color:#c7d2fe">✨ 正在检索你的历史润色示范（Few-Shot）与词库生成 3 个方案…</div>';
           try {
             const res = await window.ServerAPI.request(`/articles/${encodeURIComponent(date)}/${encodeURIComponent(id)}/rewrite-paragraph`, {
               method: 'POST',

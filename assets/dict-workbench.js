@@ -3,7 +3,8 @@ const DICT_SOURCE_LABELS = { user:'人工确认', ign_cn:'IGN 中国', bilibili:
 
 function dictWorkbench() {
   return {
-    dictionary:null, entries:[], pending:[], query:'', category:'all', view:'official', page:0, pageSize:40,
+    dictionary:null, entries:[], pending:[], query:'', category:'all', quickFilter:'all', view:'official', page:0, pageSize:40,
+    selectedIds:[],
     drawer:'', form:{}, duplicate:null, selectedCandidate:null, loading:true, error:'', saving:false, toast:'', saveState:'',
     categoryKeys:Object.keys(DICT_CATEGORY_LABELS),
     async init() {
@@ -17,6 +18,8 @@ function dictWorkbench() {
           ServerAPI.request('/dict'), ServerAPI.request('/dict/candidates?status=pending')
         ]);
         this.dictionary=dictionary; this.entries=this.flatten(dictionary); this.pending=candidates.candidates||[];
+        const validIds = new Set(this.pending.map(x=>x.id));
+        this.selectedIds = this.selectedIds.filter(id=>validIds.has(id));
       } catch (error) { this.error=error.message || '词库加载失败'; this.notify(this.error); }
       finally { this.loading=false; }
     },
@@ -32,15 +35,34 @@ function dictWorkbench() {
       const counts={all:this.entries.length}; this.categoryKeys.forEach(key=>counts[key]=this.entries.filter(x=>x.category===key).length);
       return [{key:'all',label:'全部',count:counts.all},...this.categoryKeys.map(key=>({key,label:this.categoryLabel(key),count:counts[key]}))];
     },
+    get duplicateKeySet() {
+      const counts = {};
+      this.entries.forEach(item => { const k = item.en.trim().toLocaleLowerCase(); counts[k] = (counts[k] || 0) + 1; });
+      return new Set(Object.keys(counts).filter(k => counts[k] > 1));
+    },
+    get aiGuessCount() { return this.entries.filter(x => x.source === 'ai_guess').length; },
+    get duplicateEntriesCount() { const dup = this.duplicateKeySet; return this.entries.filter(x => dup.has(x.en.trim().toLocaleLowerCase())).length; },
     get filteredEntries() {
       const q=this.query.trim().toLocaleLowerCase();
-      return this.entries.filter(item => (this.category==='all'||item.category===this.category) && (!q||`${item.en} ${item.cn} ${item.note}`.toLocaleLowerCase().includes(q)));
+      const dup = this.quickFilter==='duplicates' ? this.duplicateKeySet : null;
+      return this.entries.filter(item =>
+        (this.category==='all'||item.category===this.category) &&
+        (this.quickFilter==='all' || (this.quickFilter==='ai_guess' && item.source==='ai_guess') || (this.quickFilter==='duplicates' && dup.has(item.en.trim().toLocaleLowerCase()))) &&
+        (!q||`${item.en} ${item.cn} ${item.note}`.toLocaleLowerCase().includes(q))
+      );
     },
     get pagedEntries(){ return this.filteredEntries.slice(this.page*this.pageSize,(this.page+1)*this.pageSize); },
     get pageCount(){ return Math.max(1,Math.ceil(this.filteredEntries.length/this.pageSize)); },
     get pageStart(){ return this.filteredEntries.length?this.page*this.pageSize+1:0; },
     get pageEnd(){ return Math.min((this.page+1)*this.pageSize,this.filteredEntries.length); },
     get filteredCandidates(){ const q=this.query.trim().toLocaleLowerCase(); return this.pending.filter(x=>!q||`${x.en} ${x.cn} ${x.note||''}`.toLocaleLowerCase().includes(q)); },
+    get allVisibleSelected(){ return this.filteredCandidates.length > 0 && this.filteredCandidates.every(x => this.selectedIds.includes(x.id)); },
+    toggleSelect(id){ this.selectedIds = this.selectedIds.includes(id) ? this.selectedIds.filter(x=>x!==id) : [...this.selectedIds, id]; },
+    toggleSelectAllVisible(checked){
+      const vis = this.filteredCandidates.map(x=>x.id);
+      if (checked) this.selectedIds = Array.from(new Set([...this.selectedIds, ...vis]));
+      else this.selectedIds = this.selectedIds.filter(id => !vis.includes(id));
+    },
     get conflicts(){ return this.filteredCandidates.filter(x=>x.has_conflict); },
     get sourceCounts(){ return this.entries.reduce((acc,x)=>(acc[x.source]=(acc[x.source]||0)+1,acc),{}); },
     categoryLabel(key){ return DICT_CATEGORY_LABELS[key]||key; }, sourceLabel(key){ return DICT_SOURCE_LABELS[key]||key||'未标注'; },
@@ -72,6 +94,29 @@ function dictWorkbench() {
       this.saving=true;
       try { await ServerAPI.request(`/dict/candidates/${encodeURIComponent(this.selectedCandidate.id)}/approve`,{method:'POST',body:JSON.stringify({cn:this.form.cn.trim(),category:this.form.category,note:this.form.note.trim()})}); this.saving=false; this.closeDrawer(); await this.reload(); this.notify('已采纳并写入正式词库'); }
       catch(error){ this.notify(error.message||'采纳失败'); } finally{ this.saving=false; }
+    },
+    async deleteEntry(){
+      if (!confirm(`确定从正式词库永久删除“${this.form.originalEn} → ${this.form.cn}”？`)) return;
+      this.saving=true; this.saveState='删除中…';
+      try {
+        await ServerAPI.request('/dict/terms', {method:'DELETE', body:JSON.stringify({category:this.form.originalCategory, en:this.form.originalEn})});
+        this.saving=false; this.closeDrawer(); this.saveState='已删除';
+        await this.reload(); this.notify('词条已从正式词库删除');
+      } catch(error){ this.saveState='删除失败'; this.notify(error.message||'删除失败'); }
+      finally{ this.saving=false; setTimeout(()=>this.saveState='',1800); }
+    },
+    async batchReview(action){
+      if (!this.selectedIds.length) return;
+      const label = action === 'approve' ? '采纳并写入正式词库' : '驳回';
+      if (!confirm(`确定批量${label}选中的 ${this.selectedIds.length} 条候选词？`)) return;
+      this.saving=true;
+      try {
+        const res = await ServerAPI.request('/dict/candidates/batch', {method:'POST', body:JSON.stringify({action, ids:this.selectedIds})});
+        this.selectedIds = [];
+        await this.reload();
+        this.notify(`已批量${action==='approve'?'采纳':'驳回'} ${res.processed || 0} 条候选词`);
+      } catch(error){ this.notify(error.message||'批量操作失败'); }
+      finally{ this.saving=false; }
     },
     async rejectCandidate(item){
       if(!confirm(`驳回候选“${item.en} → ${item.cn}”？`))return;

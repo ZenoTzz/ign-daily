@@ -167,6 +167,71 @@ class WorkbenchProAndHermesMcpTests(unittest.TestCase):
         health = self.hermes_mcp._execute_tool("get_ops_health", {}, {"read"}, self.user, self.api, self.workbench_pro)
         self.assertEqual(health["today"]["total"], 1)
 
+    def test_learning_closure_and_new_mcp_tools(self) -> None:
+        # 1. Import polished article via Hermes MCP -> populates Layer 4 style-exemplars.json
+        imp = self.hermes_mcp._execute_tool(
+            "import_polished_article",
+            {
+                "date": "2026-12-09",
+                "article_id": 1,
+                "title": "《GTA 6》终极情报确认",
+                "subtitle": "真不跳票了？",
+                "body": "R星刚刚确认了《GTA 6》的重磅消息。\n\n发售详情将很快公布。",
+            },
+            {"read", "write"},
+            self.user,
+            self.api,
+            self.workbench_pro,
+        )
+        self.assertTrue(imp["ok"])
+        self.assertEqual(imp["draft"]["subtitle"], "真不跳票了？")
+
+        # 2. Retrieve style exemplars via Hermes MCP
+        exs = self.hermes_mcp._execute_tool(
+            "get_style_exemplars",
+            {"kind": "title", "query": "GTA 6", "limit": 5},
+            {"read"},
+            self.user,
+            self.api,
+            self.workbench_pro,
+        )
+        self.assertTrue(exs["ok"])
+        self.assertGreaterEqual(len(exs["title_exemplars"]), 1)
+        self.assertEqual(exs["title_exemplars"][0]["user_subtitle"], "真不跳票了？")
+
+        # 3. Apply learning decision immediately via Hermes MCP
+        dec = self.hermes_mcp._execute_tool(
+            "apply_learning_decision",
+            {
+                "rule_id": "rule-test-1",
+                "decision": "accept",
+                "note": "标题保持精炼，避免冗长副句",
+            },
+            {"read", "write"},
+            self.user,
+            self.api,
+            self.workbench_pro,
+        )
+        self.assertTrue(dec["ok"])
+        self.assertEqual(dec["active_rules_count"], 1)
+
+        # Archive that rule immediately
+        arc = self.hermes_mcp._execute_tool(
+            "apply_learning_decision",
+            {"rule_id": "rule-test-1", "decision": "archive"},
+            {"read", "write"},
+            self.user,
+            self.api,
+            self.workbench_pro,
+        )
+        self.assertTrue(arc["ok"])
+        self.assertEqual(arc["active_rules_count"], 0)
+
+        # 4. Run deterministic learning refresh
+        ref = self.workbench_pro._run_learning_refresh_impl(self.api)
+        self.assertTrue(ref["ok"])
+        self.assertGreaterEqual(ref["title_exemplars"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

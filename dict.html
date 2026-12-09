@@ -37,6 +37,8 @@
 
       <div class="category-row" x-show="!error && view==='official'">
         <template x-for="cat in categories" :key="cat.key"><button @click="category=cat.key;page=0" :class="{active:category===cat.key}"><span x-text="cat.label"></span><b x-text="cat.count"></b></button></template>
+        <button @click="quickFilter = quickFilter==='ai_guess' ? 'all' : 'ai_guess'; page=0" :class="{active:quickFilter==='ai_guess'}" style="border-color:rgba(245,158,11,.45)"><span>⚠️ AI待核实</span><b x-text="aiGuessCount"></b></button>
+        <button @click="quickFilter = quickFilter==='duplicates' ? 'all' : 'duplicates'; page=0" :class="{active:quickFilter==='duplicates'}" style="border-color:rgba(239,68,68,.45)"><span>🔁 重复/冲突</span><b x-text="duplicateEntriesCount"></b></button>
       </div>
 
       <section class="dict-content" x-show="!error && view==='official'">
@@ -49,9 +51,21 @@
         </div>
       </section>
 
-      <section class="review-grid" x-show="!error && (view==='pending' || view==='conflicts')">
-        <template x-for="item in (view==='conflicts'?conflicts:filteredCandidates)" :key="item.id"><article class="candidate-card" :class="{conflict:item.has_conflict}"><div><span class="status-chip" x-text="item.has_conflict?'与正式词库冲突':'待审核'"></span><h3 x-text="item.en"></h3><p><strong x-text="item.cn"></strong><span x-text="categoryLabel(item.category)"></span></p><small x-text="item.note || '无备注'"></small><div class="conflict-copy" x-show="item.official_matches?.length">正式词库：<span x-text="item.official_matches?.map(x=>x.cn).join(' / ')"></span></div></div><div class="candidate-actions"><button @click="rejectCandidate(item)">驳回</button><button class="approve" @click="reviewCandidate(item)">检查并采纳</button></div></article></template>
-        <div class="empty-panel" x-show="!(view==='conflicts'?conflicts:filteredCandidates).length">这里暂时没有内容。</div>
+      <section x-show="!error && (view==='pending' || view==='conflicts')">
+        <div x-show="view==='pending' && filteredCandidates.length" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)">
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+            <input type="checkbox" :checked="allVisibleSelected" @change="toggleSelectAllVisible($event.target.checked)">
+            <span>全选当前（已选 <b x-text="selectedIds.length"></b> / <span x-text="filteredCandidates.length"></span> 条）</span>
+          </label>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="primary-action" style="padding:6px 12px;font-size:13px" :disabled="!selectedIds.length || saving" @click="batchReview('approve')">✅ 批量采纳入库</button>
+            <button type="button" style="padding:6px 12px;font-size:13px;border-radius:8px;border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.12);color:#fca5a5;cursor:pointer" :disabled="!selectedIds.length || saving" @click="batchReview('reject')">🗑️ 批量驳回</button>
+          </div>
+        </div>
+        <div class="review-grid">
+          <template x-for="item in (view==='conflicts'?conflicts:filteredCandidates)" :key="item.id"><article class="candidate-card" :class="{conflict:item.has_conflict}"><div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px"><span class="status-chip" x-text="item.has_conflict?'与正式词库冲突':'待审核'"></span><label x-show="view==='pending'" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#94a3b8;cursor:pointer"><input type="checkbox" :checked="selectedIds.includes(item.id)" @change="toggleSelect(item.id)">选择</label></div><h3 x-text="item.en"></h3><p><strong x-text="item.cn"></strong><span x-text="categoryLabel(item.category)"></span></p><small x-text="item.note || '无备注'"></small><div class="conflict-copy" x-show="item.official_matches?.length">正式词库：<span x-text="item.official_matches?.map(x=>x.cn).join(' / ')"></span></div></div><div class="candidate-actions"><button @click="rejectCandidate(item)">驳回</button><button class="approve" @click="reviewCandidate(item)">检查并采纳</button></div></article></template>
+          <div class="empty-panel" x-show="!(view==='conflicts'?conflicts:filteredCandidates).length">这里暂时没有内容。</div>
+        </div>
       </section>
 
       <section class="insights" x-show="!error && view==='insights'">
@@ -63,13 +77,13 @@
     <div class="drawer-backdrop" x-show="drawer" @click.self="closeDrawer()" @keydown.escape.window="closeDrawer()">
       <aside class="detail-drawer">
         <button class="drawer-close" @click="closeDrawer()">×</button>
-        <template x-if="drawer==='entry'"><form @submit.prevent="saveEntry()"><p class="eyebrow">OFFICIAL TERM</p><h2 x-text="form.en"></h2><label>标准译名<input x-model="form.cn" required></label><label>分类<select x-model="form.category"><template x-for="cat in categoryKeys"><option :value="cat" x-text="categoryLabel(cat)"></option></template></select></label><label>来源<select x-model="form.source"><option value="user">人工确认</option><option value="ign_cn">IGN 中国</option><option value="bilibili">IGN B站</option><option value="consensus">通行译名</option><option value="ai_guess">AI 待核实</option></select></label><label>备注<textarea x-model="form.note" rows="4" placeholder="可记录命名依据"></textarea></label><button class="drawer-primary" :disabled="saving">保存修改</button></form></template>
+        <template x-if="drawer==='entry'"><form @submit.prevent="saveEntry()"><p class="eyebrow">OFFICIAL TERM</p><h2 x-text="form.en"></h2><label>标准译名<input x-model="form.cn" required></label><label>分类<select x-model="form.category"><template x-for="cat in categoryKeys"><option :value="cat" x-text="categoryLabel(cat)"></option></template></select></label><label>来源<select x-model="form.source"><option value="user">人工确认</option><option value="ign_cn">IGN 中国</option><option value="bilibili">IGN B站</option><option value="consensus">通行译名</option><option value="ai_guess">AI 待核实</option></select></label><label>备注<textarea x-model="form.note" rows="4" placeholder="可记录命名依据"></textarea></label><div style="display:flex;gap:10px;align-items:center"><button class="drawer-primary" :disabled="saving" style="flex:1">保存修改</button><button type="button" @click="deleteEntry()" :disabled="saving" style="padding:10px 14px;border-radius:10px;border:1px solid rgba(239,68,68,.5);background:rgba(239,68,68,.12);color:#fca5a5;cursor:pointer">删除词条</button></div></form></template>
         <template x-if="drawer==='candidate'"><form @submit.prevent="submitCandidate()"><p class="eyebrow">NEW CANDIDATE</p><h2>提交新译名</h2><p class="drawer-help">候选通过审核后才会进入正式词库。</p><label>英文原名<input x-model="form.en" @input="checkDuplicate()" required placeholder="例如 Death Stranding 2"></label><div class="duplicate-warning" x-show="duplicate"><b>已存在相似词条</b><span x-text="duplicate?.en+' → '+duplicate?.cn"></span></div><label>建议译名<input x-model="form.cn" required placeholder="例如 死亡搁浅2"></label><label>分类<select x-model="form.category"><template x-for="cat in categoryKeys"><option :value="cat" x-text="categoryLabel(cat)"></option></template></select></label><label>备注<textarea x-model="form.note" rows="4" placeholder="来源、上下文或采用理由（可选）"></textarea></label><button class="drawer-primary" :disabled="saving">提交候选</button></form></template>
         <template x-if="drawer==='review'"><form @submit.prevent="approveCandidate()"><p class="eyebrow">REVIEW CANDIDATE</p><h2 x-text="form.en"></h2><label>采纳译名<input x-model="form.cn" required></label><label>分类<select x-model="form.category"><template x-for="cat in categoryKeys"><option :value="cat" x-text="categoryLabel(cat)"></option></template></select></label><label>审核备注<textarea x-model="form.note" rows="4"></textarea></label><div class="duplicate-warning" x-show="selectedCandidate?.official_matches?.length"><b>当前正式译名</b><span x-text="selectedCandidate?.official_matches?.map(x=>x.cn).join(' / ')"></span></div><button class="drawer-primary" :disabled="saving">确认采纳</button></form></template>
       </aside>
     </div>
     <div class="dict-toast" x-show="toast" x-transition x-text="toast"></div>
   </div>
-  <script src="assets/dict-workbench.js?v=20260906webfix1"></script>
+  <script src="assets/dict-workbench.js?v=20261209pro2"></script>
 </body>
 </html>

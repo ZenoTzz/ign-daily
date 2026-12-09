@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="assets/learning-console.css?v=20260713learning3">
   <link rel="stylesheet" href="assets/compliance.css?v=20260709beian1">
   <script src="assets/app.js?v=20260906webfix1"></script>
-  <script defer src="assets/learning-console.js?v=20260906webfix1"></script>
+  <script defer src="assets/learning-console.js?v=20261209pro2"></script>
   <script defer src="assets/alpine.min.js"></script>
   <script defer src="assets/compliance.js?v=20260709beian1"></script>
 <link rel="stylesheet" href="assets/session-ui.css?v=20260906ui2">
@@ -25,9 +25,13 @@
 
     <main class="lc-main">
       <div class="lc-heading">
-        <h1>学习控制台</h1>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <h1>学习控制台</h1>
+          <button class="lc-button primary" @click="refreshLearning()" :disabled="refreshing" x-text="refreshing ? '刷新中…' : '🔄 立即刷新学习与示范库'"></button>
+        </div>
         <nav class="lc-tabs" aria-label="学习视图">
-          <button class="lc-tab" :class="{active: tab === 'week'}" @click="tab='week'">本周待办<span class="lc-tab-count" x-text="decisions.length + conflicts.length"></span></button>
+          <button class="lc-tab" :class="{active: tab === 'week'}" @click="tab='week'">本周待办<span class="lc-tab-count" x-text="decisions.length + conflicts.length + dictionaryCandidates.length"></span></button>
+          <button class="lc-tab" :class="{active: tab === 'exemplars'}" @click="tab='exemplars'; loadExemplars()">✨ 风格示范库<span class="lc-tab-count" x-text="(exemplarCounts.title || 0) + (exemplarCounts.paragraph || 0)"></span></button>
           <button class="lc-tab" :class="{active: tab === 'active'}" @click="tab='active'">有效规则<span class="lc-tab-count" x-text="activeRules.length"></span></button>
           <button class="lc-tab" :class="{active: tab === 'observe'}" @click="tab='observe'">观察中<span class="lc-tab-count" x-text="observations.active?.length || 0"></span></button>
           <button class="lc-tab" :class="{active: tab === 'history'}" @click="tab='history'">历史<span class="lc-tab-count" x-text="history.length"></span></button>
@@ -74,6 +78,26 @@
                 </template>
               </div>
             </template>
+            <template x-if="dictionaryCandidates.length">
+              <div style="margin-top:22px">
+                <div class="lc-section-head">
+                  <h2>待审核词库候选</h2>
+                  <p>从最新定稿与翻译中自动发现，可一键采纳或前往 <a href="dict.html" style="color:#f87171;text-decoration:underline">词库工作台</a> 批量处理</p>
+                </div>
+                <template x-for="cand in dictionaryCandidates.slice(0, 15)" :key="`dict-${cand.id || cand.en}`">
+                  <article class="lc-rule-row">
+                    <div><div class="lc-rule-title" x-text="`${cand.en} → ${cand.cn}`"></div><div class="lc-rule-copy" x-text="cand.note || '自动发现候选词条'"></div></div>
+                    <div class="lc-rule-scope" x-text="cand.category || 'terms'"></div>
+                    <div class="lc-rule-meta" x-text="cand.submitted_by || 'auto'"></div>
+                    <div class="lc-rule-meta" x-text="(cand.created_at || '').slice(0,10) || '—'"></div>
+                    <div class="lc-actions" x-show="!readOnlyHistory && cand.id">
+                      <button class="lc-button primary" @click="reviewDictCandidate(cand, 'approve')">采纳入库</button>
+                      <button class="lc-button" @click="reviewDictCandidate(cand, 'reject')">驳回</button>
+                    </div>
+                  </article>
+                </template>
+              </div>
+            </template>
           </section>
 
           <aside class="lc-rail">
@@ -85,10 +109,53 @@
         </div>
       </template>
 
+      <section class="lc-view" x-show="!loading && tab === 'exemplars'">
+        <div class="lc-toolbar">
+          <div>
+            <h2>✨ Layer 4 零冗余风格示范库</h2>
+            <p>仅在点击「AI 润色」或「AI 拟标题与副标题」时按相似度动态检索 2–6 条，绝不塞进全文首译 Prompt。</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select class="lc-search" style="width:auto" x-model="exemplarKind" @change="loadExemplars()">
+              <option value="all">全部示范</option>
+              <option value="title">标题与灵魂副标题</option>
+              <option value="paragraph">段落精校示范</option>
+            </select>
+            <input class="lc-search" x-model.debounce.250ms="exemplarQuery" @input="loadExemplars()" placeholder="按关键词检索示范…">
+          </div>
+        </div>
+        <div x-show="exemplarKind !== 'paragraph'" style="margin-bottom:24px">
+          <div class="lc-section-head"><h2>🎯 标题与灵魂副标题示范</h2><p x-text="`库内共 ${exemplarCounts.title || 0} 条真实定稿标题样本`"></p></div>
+          <div class="lc-list">
+            <template x-for="(ex, i) in titleExemplars" :key="`tex-${ex.date}-${ex.article_id}-${i}`">
+              <article class="lc-simple-row" style="grid-template-columns:110px 1fr 1fr">
+                <div class="lc-rule-meta" x-text="`${ex.date || ''} #${ex.article_id || ''}`"></div>
+                <div><div class="lc-rule-meta">AI 忠实首译</div><div class="lc-rule-copy" x-text="ex.ai_title || ex.en_title"></div></div>
+                <div><div class="lc-rule-title" x-text="ex.user_title"></div><div class="lc-rule-copy" style="color:#fbbf24" x-show="ex.user_subtitle" x-text="`副标题：${ex.user_subtitle}`"></div></div>
+              </article>
+            </template>
+            <div class="lc-empty" x-show="!titleExemplars.length"><strong>暂无匹配的标题示范</strong>点击上方“立即刷新学习与示范库”或在精校台定稿即可积累。</div>
+          </div>
+        </div>
+        <div x-show="exemplarKind !== 'title'">
+          <div class="lc-section-head"><h2>✍️ 段落润色示范</h2><p x-text="`库内共 ${exemplarCounts.paragraph || 0} 条真实段落改写样本`"></p></div>
+          <div class="lc-list">
+            <template x-for="(ex, i) in paragraphExemplars" :key="`pex-${ex.date}-${ex.article_id}-${i}`">
+              <article class="lc-simple-row" style="grid-template-columns:110px 1fr 1fr">
+                <div class="lc-rule-meta" x-text="`${ex.date || ''} #${ex.article_id || ''}`"></div>
+                <div><div class="lc-rule-meta">AI 初译</div><div class="lc-rule-copy" x-text="ex.before"></div></div>
+                <div><div class="lc-rule-meta" style="color:#86efac">编辑终稿</div><div class="lc-rule-copy" x-text="ex.after"></div></div>
+              </article>
+            </template>
+            <div class="lc-empty" x-show="!paragraphExemplars.length"><strong>暂无匹配的段落示范</strong>在文章精校台点击“定稿并沉淀风格”即可实时入库。</div>
+          </div>
+        </div>
+      </section>
+
       <section class="lc-view" x-show="!loading && tab === 'active'">
-        <div class="lc-toolbar"><div><h2>当前有效规则</h2><p>这里只保留真正参与翻译的长期偏好。</p></div><input class="lc-search" x-model="query" placeholder="搜索规则、范围或分类"></div>
+        <div class="lc-toolbar"><div><h2>当前有效规则</h2><p>这里只保留精简的高价值长期偏好（不注入首译 Prompt，供润色与复核参考）。</p></div><input class="lc-search" x-model="query" placeholder="搜索规则、范围或分类"></div>
         <div class="lc-list">
-          <template x-for="rule in filtered(activeRules)" :key="rule.id"><article class="lc-simple-row"><div><div class="lc-rule-title" x-text="rule.title"></div><div class="lc-rule-meta" x-text="rule.category"></div></div><div class="lc-rule-copy" x-text="rule.rule"></div><div class="lc-rule-scope" x-text="rule.scope"></div><div class="lc-status">已确认</div></article></template>
+          <template x-for="rule in filtered(activeRules)" :key="rule.id"><article class="lc-simple-row"><div><div class="lc-rule-title" x-text="rule.title"></div><div class="lc-rule-meta" x-text="rule.category"></div></div><div class="lc-rule-copy" x-text="rule.rule"></div><div class="lc-rule-scope" x-text="rule.scope"></div><div style="display:flex;gap:8px;align-items:center"><span class="lc-status">已确认</span><button class="lc-button" @click="saveDecision(rule,'archive')">停用归档</button></div></article></template>
           <div class="lc-empty" x-show="!filtered(activeRules).length"><strong>没有匹配的有效规则</strong>修改搜索词后再试。</div>
         </div>
       </section>

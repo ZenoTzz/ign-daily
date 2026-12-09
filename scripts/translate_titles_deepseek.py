@@ -53,7 +53,9 @@ from platform_names import normalize_platform_names_in_translation
 from prompt_blocks import stable_json, validate_style_check
 from api_translation_prompt import title_user_payload, translation_system_prompt
 from usage_logger import record_deepseek_usage_safe
+from dict_candidates_store import append_dict_candidates
 from douban_terms import pending_for_translation
+from style_postprocess import apply_deterministic_style
 
 
 configure_utf8_stdio()
@@ -563,9 +565,20 @@ def translate_date(date: str, limit: int = 8) -> int:
                 raise ValueError("model returned empty cn_title or summary")
             if broken_summary(result["summary"]):
                 raise ValueError("model summary describes an IGN page-load error; kept queued")
+            result["cn_title"] = apply_deterministic_style(result["cn_title"], is_title=True)
+            result["summary"] = apply_deterministic_style(result["summary"])
             result["pending_dict"].extend(pending_for_translation(
                 article_text, result["cn_title"] + "\n" + result["summary"]
             ))
+            if result["pending_dict"]:
+                try:
+                    append_dict_candidates(
+                        result["pending_dict"],
+                        source="title_api",
+                        submitted_by=model,
+                    )
+                except Exception:
+                    pass
             with write_lock():
                 latest = load_json(index_path)
                 current = next((a for a in latest.get("articles", []) if a.get("url") == url), None)

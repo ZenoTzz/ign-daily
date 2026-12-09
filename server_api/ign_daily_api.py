@@ -2440,11 +2440,16 @@ def dispatch_workflow(payload: WorkflowRequest, user: sqlite3.Row = Depends(curr
         gh_dispatch_workflow(payload.workflow, payload.inputs)
     else:
         if payload.workflow == "nightly-style.yml":
+            result = _workbench_pro._run_learning_refresh_impl(sys.modules[__name__])
             return {
                 "ok": True,
                 "workflow": payload.workflow,
-                "mode": "codex",
-                "message": "Nightly learning is owned by Codex automation for this server.",
+                "mode": "local_refresh",
+                "message": (
+                    f"已刷新学习示范库与待审词条：标题示范 {result['title_exemplars']} 条、"
+                    f"段落示范 {result['paragraph_exemplars']} 条、待审词条 {result['pending_dict_candidates']} 条。"
+                ),
+                "result": result,
             }
         local = {
             "api-translation.yml": "/srv/ign-daily-ops/run-api-translation.sh",

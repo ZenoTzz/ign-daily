@@ -89,8 +89,8 @@ def deploy(package, app, api, ops, releases, service, maintenance_lock, write_lo
                     (api / name).chmod(0o644)
                 manifest.write_text(json.dumps(sorted(managed)) + '\n')
                 manifest.chmod(0o644)
-                # Fixed data exception is included in the rollback boundary.
-                if (package / 'data/translation-memory.json').exists():
+                # Only seed translation-memory.json when absent on server; never overwrite live runtime memory.
+                if (package / 'data/translation-memory.json').exists() and not memory.exists():
                     memory.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(package / 'data/translation-memory.json', memory)
                 if new_environment:

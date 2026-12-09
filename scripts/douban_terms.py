@@ -170,6 +170,13 @@ def lookup(en: str, *, url: str | None = None) -> list[dict]:
         return []
 
 
+NON_MOVIE_ENTITIES = {
+    "app store", "google play", "steam deck", "unreal engine", "game pass",
+    "xbox game pass", "playstation plus", "playstation store", "nintendo switch",
+    "nintendo eshop", "epic games", "epic games store", "battle net", "windows pc",
+}
+
+
 def missing_names(source: str, translated: str) -> list[str]:
     """Conservative heuristic; not an entity classifier or a source of facts."""
     known = {en.casefold() for en, _, _ in iter_dict_terms()}
@@ -177,7 +184,12 @@ def missing_names(source: str, translated: str) -> list[str]:
     found = []
     for match in re.finditer(pattern, source):
         name = match.group().strip()
-        if name.casefold() not in known and term_in_text(name, translated, case_sensitive=True) and name not in found:
+        if (
+            name.casefold() not in known
+            and name.casefold() not in NON_MOVIE_ENTITIES
+            and term_in_text(name, translated, case_sensitive=True)
+            and name not in found
+        ):
             found.append(name)
     return found
 

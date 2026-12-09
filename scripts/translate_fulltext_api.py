@@ -32,7 +32,9 @@ from currency_utils import normalize_translation_currency
 from dict_matcher import restore_dictionary_spacing_in_data, term_in_text
 from dict_matcher import matched_terms_for_article
 from dict_matcher import normalize_pending_dict
+from dict_candidates_store import append_dict_candidates
 from douban_terms import pending_for_translation
+from style_postprocess import postprocess_translation_payload
 from job_progress import set_article_step
 from normalize_currency_files import normalize_date as normalize_currency_date
 from platform_names import normalize_platform_names_in_translation
@@ -580,7 +582,7 @@ def translate_paragraph_chunks(
 
 def normalize_translation(article: dict[str, Any], result: dict[str, Any], paragraphs_en: list[str]) -> dict[str, Any]:
     normalized = normalize_paragraphs(result, paragraphs_en)
-    return normalize_translation_quotes(restore_dictionary_spacing_in_data({
+    return postprocess_translation_payload(normalize_translation_quotes(restore_dictionary_spacing_in_data({
         "id": article["id"],
         "url": article["url"],
         "en_title": article["en_title"],
@@ -590,12 +592,12 @@ def normalize_translation(article: dict[str, Any], result: dict[str, Any], parag
         "opus_summary": str(article.get("summary") or "").strip(),
         "publish_time_cn": article.get("publish_time_cn") or article.get("pub_date") or "",
         "paragraphs": normalized,
-        "pending_dict": [],
+        "pending_dict": normalize_pending_dict(result.get("pending_dict")),
         "translated_terms": result.get("translated_terms") if isinstance(result.get("translated_terms"), dict) else {},
         "cover": str(article.get("cover_image") or "").strip(),
         "images": [],
         "translation_mode": "faithful",
-    }))
+    })))
 
 
 def enforce_translation_memory(data: dict[str, Any], paragraphs_en: list[str]) -> list[str]:
@@ -821,9 +823,20 @@ def translate_date(date: str, limit: int = 2) -> int:
             set_article_step(article_id, date=date, step="parse", progress=62, message="解析模型输出")
             result = extract_json(raw)
             data = normalize_translation(article, result, paragraphs_en)
-            data["pending_dict"] = pending_for_translation(
+            extra_pending = pending_for_translation(
                 text, "\n".join(p["cn"] for p in data["paragraphs"])
             )
+            if extra_pending:
+                data["pending_dict"].extend(extra_pending)
+            if data.get("pending_dict"):
+                try:
+                    append_dict_candidates(
+                        data["pending_dict"],
+                        source="fulltext_api",
+                        submitted_by=model,
+                    )
+                except Exception:
+                    pass
             data = enforce_literal_dictionary_terms(data, paragraphs_en, terms)
             memory_errors = enforce_translation_memory(data, paragraphs_en)
             data["translator"] = "api"

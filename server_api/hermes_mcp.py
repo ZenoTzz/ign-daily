@@ -121,6 +121,19 @@ TOOL_SPECS: list[dict[str, Any]] = [
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
+        "name": "get_style_exemplars",
+        "scope": "read",
+        "description": "Retrieve top matching real editorial few-shot exemplars (title+subtitle rewrites and paragraph rewrites) from data/learning/style-exemplars.json without bloating prompts.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "kind": {"type": "string", "enum": ["all", "title", "paragraph"], "default": "all"},
+                "query": {"type": "string", "default": "", "description": "Optional English/Chinese context for relevance ranking"},
+                "limit": {"type": "integer", "default": 6, "minimum": 1, "maximum": 50},
+            },
+        },
+    },
+    {
         "name": "upsert_article_source",
         "scope": "write",
         "description": "Retry automatic FeedBurner/source fetch or write a clean English source body and cover_image for an article.",
@@ -199,6 +212,38 @@ TOOL_SPECS: list[dict[str, Any]] = [
                 "subtitle": {"type": "string", "default": ""},
                 "summary": {"type": "string", "default": ""},
                 "body": {"type": "string"},
+            },
+        },
+    },
+    {
+        "name": "import_polished_article",
+        "scope": "write",
+        "description": "Import a finalized Chinese article (e.g. from Google Docs) for a dated IGN Daily article and immediately update Layer 4 style exemplars and learning observations.",
+        "inputSchema": {
+            "type": "object",
+            "required": ["date", "article_id", "body"],
+            "properties": {
+                "date": {"type": "string"},
+                "article_id": {"type": "integer", "minimum": 1},
+                "title": {"type": "string", "default": ""},
+                "subtitle": {"type": "string", "default": ""},
+                "body": {"type": "string"},
+                "source": {"type": "string", "default": "google_docs_hermes"},
+            },
+        },
+    },
+    {
+        "name": "apply_learning_decision",
+        "scope": "write",
+        "description": "Immediately accept, limit, observe, reject, or archive a learning rule or observation in active-rules.json and weekly/latest.json.",
+        "inputSchema": {
+            "type": "object",
+            "required": ["rule_id", "decision"],
+            "properties": {
+                "rule_id": {"type": "string"},
+                "decision": {"type": "string", "enum": ["accept", "limit", "reject", "observe", "archive"]},
+                "note": {"type": "string", "default": ""},
+                "week_id": {"type": "string", "default": ""},
             },
         },
     },
@@ -375,6 +420,14 @@ def _execute_tool(name: str, args: dict[str, Any], scopes: set[str], user: Any, 
         # Invoke registered ops_health logic directly
         return workbench._ops_health_impl(core)
 
+    if name == "get_style_exemplars":
+        return workbench._learning_exemplars_impl(
+            core,
+            kind=str(args.get("kind") or "all"),
+            query=str(args.get("query") or ""),
+            limit=int(args.get("limit") or 6),
+        )
+
     if name == "upsert_article_source":
         req = _make_model(
             workbench.SourceRescueRequest,
@@ -427,6 +480,32 @@ def _execute_tool(name: str, args: dict[str, Any], scopes: set[str], user: Any, 
             body=str(args.get("body") or ""),
         )
         return core.put_article_polish(args["date"], int(args["article_id"]), req, user=user)
+
+    if name == "import_polished_article":
+        return workbench._import_polished_article_impl(
+            date=str(args["date"]),
+            article_id=int(args["article_id"]),
+            title=str(args.get("title") or ""),
+            subtitle=str(args.get("subtitle") or ""),
+            body=str(args.get("body") or ""),
+            source=str(args.get("source") or "google_docs_hermes"),
+            username=str(user.get("username") if isinstance(user, dict) else user["username"]),
+            core=core,
+        )
+
+    if name == "apply_learning_decision":
+        req = _make_model(
+            workbench.LearningDecisionRequest,
+            rule_id=str(args["rule_id"]),
+            decision=str(args["decision"]),
+            note=str(args.get("note") or ""),
+            week_id=str(args.get("week_id") or ""),
+        )
+        return workbench._apply_learning_decision_impl(
+            req,
+            str(user.get("username") if isinstance(user, dict) else user["username"]),
+            core,
+        )
 
     raise ValueError(f"Unhandled tool: {name}")
 
