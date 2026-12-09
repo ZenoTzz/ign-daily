@@ -2,7 +2,7 @@
   "_meta": {
     "description": "游戏/影视名称中英文对照词库，翻译时必须查询此词库，有匹配则直接使用",
     "source": "IGN中国 (ign.com.cn) + B站IGN中国 (space.bilibili.com/652239032) + 中国玩家圈公认译名",
-    "last_updated": "2026-12-08",
+    "last_updated": "2026-12-09",
     "source_legend": {
       "ign_cn": "IGN中国官网 ign.com.cn 确认",
       "bilibili": "B站IGN中国主页视频标题/简介确认",
@@ -286,10 +286,6 @@
     },
     "Xenoblade Chronicles": {
       "cn": "异度神剑",
-      "source": "consensus"
-    },
-    "Nintendo Switch 2": {
-      "cn": "Nintendo Switch 2",
       "source": "consensus"
     },
     "Halo": {
@@ -838,7 +834,8 @@
     },
     "Mortal Kombat II": {
       "cn": "真人快打2",
-      "source": "user"
+      "source": "user",
+      "note": "统一使用阿拉伯数字 2"
     },
     "Borderlands 4": {
       "cn": "无主之地4",
@@ -1210,7 +1207,7 @@
       "source": "user"
     },
     "MindsEye": {
-      "cn": "《心之眼》",
+      "cn": "心之眼",
       "source": "ai_guess"
     },
     "Rayman": {
@@ -1505,6 +1502,26 @@
     "Marvel's Iron Man": {
       "cn": "漫威钢铁侠",
       "source": "user"
+    },
+    "BioShock": {
+      "cn": "生化奇兵",
+      "source": "user",
+      "note": "来自 2026-12-02 标题润色对比"
+    },
+    "WoW Forever": {
+      "cn": "魔兽世界：无限",
+      "source": "user",
+      "note": "来自 2026-12-02 正文润色对比"
+    },
+    "Kirby and the World Beyond": {
+      "cn": "星之卡比 跃然世界",
+      "source": "user",
+      "note": "来自 2026-12-04 正文润色对比"
+    },
+    "Assassin's Creed Odyssey": {
+      "cn": "刺客信条：奥德赛",
+      "source": "user",
+      "note": "来自 2026-11-21 标题润色对比"
     }
   },
   "movies_tv": {
@@ -1629,14 +1646,6 @@
       "cn": "火星救援",
       "source": "consensus"
     },
-    "Mortal Kombat II": {
-      "cn": "真人快打II",
-      "source": "consensus"
-    },
-    "Mortal Kombat": {
-      "cn": "真人快打",
-      "source": "consensus"
-    },
     "The Devil Wears Prada 2": {
       "cn": "穿普拉达的女王2",
       "source": "consensus"
@@ -1676,7 +1685,7 @@
       "source": "consensus"
     },
     "Sisu": {
-      "cn": "《狙击手》",
+      "cn": "狙击手",
       "source": "ai_guess"
     },
     "A Minecraft Movie": {
@@ -1951,10 +1960,6 @@
       "cn": "PlayStation",
       "source": "consensus"
     },
-    "Bloomberg": {
-      "cn": "彭博社",
-      "source": "consensus"
-    },
     "Kotaku": {
       "cn": "Kotaku",
       "source": "consensus"
@@ -2182,10 +2187,6 @@
     },
     "Birkenhead Tunnel": {
       "cn": "伯肯黑德隧道",
-      "source": "consensus"
-    },
-    "BBC": {
-      "cn": "BBC",
       "source": "consensus"
     },
     "Deadline": {
@@ -2804,10 +2805,6 @@
       "cn": "XBOX",
       "source": "user"
     },
-    "XBOX": {
-      "cn": "XBOX",
-      "source": "user"
-    },
     "Xbox Series X/S": {
       "cn": "XBOX Series",
       "source": "user"
@@ -2826,7 +2823,8 @@
     },
     "Nintendo Switch 2": {
       "cn": "Switch 2",
-      "source": "user"
+      "source": "user",
+      "note": "统一简写为 Switch 2"
     },
     "Twitter": {
       "cn": "X",
