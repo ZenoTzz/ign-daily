@@ -2,7 +2,7 @@
 
 IGN Daily 是一个个人化的 IGN 新闻采集、翻译、校验和编辑协作系统。
 
-- 生产主站：[igndaily.site](https://igndaily.site)
+- 生产主站：[igndaily.zenohy.uk](https://igndaily.zenohy.uk)
 - GitHub：代码与已提交内容快照
 - Google Docs：完成译文的编辑与润色副本
 
@@ -74,6 +74,7 @@ server_api/      私有 FastAPI 与服务器部署/备份工具
 | RSS 网络故障 | [docs/rss-network-fallback.md](docs/rss-network-fallback.md) |
 | 小程序 | [miniprogram/README.md](miniprogram/README.md) |
 | iPhone 原生应用 | [ios/README.md](ios/README.md) |
+| Hermes Agent MCP 与 Skills | [hermes/README.md](hermes/README.md) |
 
 点时审计报告只记录当时发现，不是当前操作手册。
 

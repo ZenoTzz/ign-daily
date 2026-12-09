@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 def included(name):
-    if name == 'data/translation-memory.json': return True
+    if name in ('data/translation-memory.json', 'ios/README.md'): return True
     return not (name.startswith(('data/', 'ios/', '.git/')) or name in ('exchange_rates.json', 'ign_rss_new.json', '.env', 'server_api/.env'))
 
 def main():

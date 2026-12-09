@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ign-daily-v15';
+const CACHE_NAME = 'ign-daily-v16';
 const BASE_PATH = self.location.pathname.replace(/sw\.js$/, '');
 const STATIC_ASSETS = [
   '',
@@ -13,6 +13,10 @@ const STATIC_ASSETS = [
   'assets/article-fidelity.css',
   'assets/session-ui.js',
   'assets/session-ui.css',
+  'assets/workbench-pro.css',
+  'assets/workbench-pro.js',
+  'assets/article-pro.css',
+  'assets/article-pro.js',
 ].map((path) => `${BASE_PATH}${path}`);
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };

@@ -7,7 +7,7 @@
     // Older iOS home-screen installs used the former GitHub Pages start URL
     // (/ign-daily/). On the custom domain, resolve that legacy launch back to
     // the site root before any relative CSS, JS, manifest, or data URL loads.
-    if (location.hostname === 'igndaily.site' && location.pathname.startsWith('/ign-daily/')) {
+    if ((location.hostname === 'igndaily.zenohy.uk' || location.hostname === 'igndaily.site') && location.pathname.startsWith('/ign-daily/')) {
       const base = document.createElement('base');
       base.href = '/';
       document.head.appendChild(base);
@@ -21,10 +21,6 @@
   <link rel="manifest" href="manifest.json?v=20260711pwa1">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <title>IGN Daily News</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#08080f;color:#f2f2f7;line-height:1.55}
@@ -54,6 +50,8 @@
   <script defer src="assets/compliance.js?v=20260709beian1"></script>
 <link rel="stylesheet" href="assets/session-ui.css?v=20260906ui2">
 <script defer src="assets/session-ui.js?v=20260906webfix1"></script>
+<link rel="stylesheet" href="assets/workbench-pro.css?v=20261209pro1">
+<script defer src="assets/workbench-pro.js?v=20261209pro1"></script>
 </head>
 <body class="home-page">
   <!-- SVG Icon Definitions -->

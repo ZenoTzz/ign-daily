@@ -12,10 +12,6 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <title>译文 — IGN Daily</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="assets/alpine.min.js"></script>
   <link rel="stylesheet" href="assets/style.css?v=20260616theme2">
@@ -36,6 +32,8 @@
   <script defer src="assets/compliance.js?v=20260709beian1"></script>
 <link rel="stylesheet" href="assets/session-ui.css?v=20260906ui2">
 <script defer src="assets/session-ui.js?v=20260906webfix1"></script>
+<link rel="stylesheet" href="assets/article-pro.css?v=20261209pro1">
+<script defer src="assets/article-pro.js?v=20261209pro1"></script>
 </head>
 <body class="workspace-page antialiased">
   <div x-data="articleData()" :class="{'paragraph-editing': paragraphEditing}" class="min-h-screen flex flex-col">
@@ -691,7 +689,7 @@
           if (typeof ServerAPI !== 'undefined' && ServerAPI.enabledByHost && ServerAPI.enabledByHost()) {
             return '请先在首页登录服务器账号';
           }
-          return '请在 igndaily.site 登录服务器账号后操作';
+          return '请登录服务器账号后操作';
         },
 
         // 待入库候选词——本地立即移除 + 后台异步保存

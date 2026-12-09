@@ -36,8 +36,14 @@ IGN_DAILY = Path(REPO_ROOT)
 DATA_DIR = IGN_DAILY / "data"
 
 RSS_PAGES = [
-    "https://www.ign.com/rss/articles/feed?start=0&count=20",
     "https://feeds.feedburner.com/ign/all",
+    "https://feeds.feedburner.com/ign/news",
+    "https://feeds.feedburner.com/ign/games-articles",
+    "https://feeds.feedburner.com/ign/movies-articles",
+    "https://feeds.feedburner.com/ign/tv-articles",
+    "https://feeds.feedburner.com/ign/reviews",
+    "https://feeds.feedburner.com/ign/tech-articles",
+    "https://www.ign.com/rss/articles/feed?start=0&count=20",
     "https://www.ign.com/rss/articles/feed?start=20&count=20",
     "https://www.ign.com/rss/articles/feed?start=40&count=20",
     "https://www.ign.com/rss/v2/articles/feed?vertical=games&start=0&count=20",
@@ -335,6 +341,15 @@ def fetch_rss_items() -> list[dict]:
                     continue
 
                 seen_feed_urls.add(link)
+                cover_image = ""
+                for tag in ("{http://search.yahoo.com/mrss/}content", "{http://search.yahoo.com/mrss/}thumbnail"):
+                    for node in item.iter(tag):
+                        cand = (node.get("url") or node.text or "").strip()
+                        if cand.startswith("https://") and "ignimgs.com" in cand:
+                            cover_image = cand
+                            break
+                    if cover_image:
+                        break
                 rows.append(
                     {
                         "title": title,
@@ -343,6 +358,7 @@ def fetch_rss_items() -> list[dict]:
                         "description": description,
                         "categories": categories,
                         "rss_url": source_label,
+                        "cover_image": cover_image,
                     }
                 )
         except Exception as e:
@@ -506,6 +522,7 @@ def process_target_date(target_date: str, now: datetime, filter_config: dict, rs
                 "category": category,
                 "emoji": emoji,
                 "source_type": item.get("source_type", "rss"),
+                "cover_image": item.get("cover_image", ""),
             }
         )
 
@@ -536,7 +553,7 @@ def process_target_date(target_date: str, now: datetime, filter_config: dict, rs
                     "url": article["url"],
                     "publish_time_cn": article["pubDate_cst"],
                     "pub_date": article["pubDate_cst"],
-                    "cover_image": "",
+                    "cover_image": article.get("cover_image") or "",
                     "translation_status": "none",
                 }
             )

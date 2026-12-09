@@ -38,6 +38,15 @@ CST = timezone(timedelta(hours=8))
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
 RETRY_DELAY = timedelta(minutes=30)
 IGN_PUBLIC_FEED = "https://feeds.feedburner.com/ign/all"
+IGN_PUBLIC_FEEDS = (
+    "https://feeds.feedburner.com/ign/all",
+    "https://feeds.feedburner.com/ign/news",
+    "https://feeds.feedburner.com/ign/games-articles",
+    "https://feeds.feedburner.com/ign/movies-articles",
+    "https://feeds.feedburner.com/ign/tv-articles",
+    "https://feeds.feedburner.com/ign/reviews",
+    "https://feeds.feedburner.com/ign/tech-articles",
+)
 RSS_CONTENT = "{http://purl.org/rss/1.0/modules/content/}encoded"
 RSS_MEDIA = "{http://search.yahoo.com/mrss/}"
 MAX_FEED_BYTES = 8 * 1024 * 1024
@@ -163,21 +172,30 @@ def parse_feed_items(xml: bytes) -> dict[str, ET.Element]:
 
 
 class PublicFeed:
-    """Fetch the public syndicated article feed at most once per cache run."""
+    """Fetch official IGN syndicated article feeds at most once per cache run."""
     items: dict[str, ET.Element] | None = None
 
-    def get(self, url: str, timeout: float = 5) -> ET.Element | None:
+    def get(self, url: str, timeout: float = 8) -> ET.Element | None:
         if self.items is None:
-            self.items = {}
-            try:
-                req = urllib.request.Request(IGN_PUBLIC_FEED, headers={"User-Agent": USER_AGENT})
-                with urllib.request.urlopen(req, timeout=timeout) as resp:
-                    raw = resp.read(MAX_FEED_BYTES + 1)
-                if len(raw) > MAX_FEED_BYTES:
-                    raise ValueError("IGN feed exceeds size limit")
-                self.items = parse_feed_items(raw)
-            except (OSError, ValueError, ET.ParseError) as exc:
-                print(f"[KEEP] IGN public RSS unavailable: {type(exc).__name__}")
+            merged: dict[str, ET.Element] = {}
+            failed = 0
+            feeds = list(IGN_PUBLIC_FEEDS)
+            if IGN_PUBLIC_FEED not in feeds:
+                feeds.insert(0, IGN_PUBLIC_FEED)
+            for feed_url in feeds:
+                try:
+                    req = urllib.request.Request(feed_url, headers={"User-Agent": USER_AGENT})
+                    with urllib.request.urlopen(req, timeout=timeout) as resp:
+                        raw = resp.read(MAX_FEED_BYTES + 1)
+                    if len(raw) > MAX_FEED_BYTES:
+                        raise ValueError("IGN feed exceeds size limit")
+                    for item_url, item_el in parse_feed_items(raw).items():
+                        merged.setdefault(item_url, item_el)
+                except (OSError, ValueError, ET.ParseError) as exc:
+                    failed += 1
+                    if failed == len(feeds):
+                        print(f"[KEEP] IGN public RSS unavailable: {type(exc).__name__}")
+            self.items = merged
         return self.items.get(url)
 
 
@@ -240,19 +258,18 @@ def source_record(
 
 def fetch_source(date: str, article: dict[str, Any], *, timeout: float = 30,
                  feed: PublicFeed | None = None, fallback_timeout: float | None = None) -> dict[str, Any]:
-    try:
-        html = fetch_html(article["url"], timeout=timeout)
-        body = validated_article_text(extract_article_text(html, 22000))
-    except (HTTPError, URLError, TimeoutError, ValueError) as exc:
-        item = feed.get(article["url"], timeout=min(5, fallback_timeout or timeout)) if feed else None
-        if item is None:
-            raise
-        try:
-            result = rss_source(article, item)
-        except ValueError:
-            raise exc
-        print(f"[RSS_FALLBACK] {date} #{article['id']} direct source: {type(exc).__name__}")
-        return result
+    if feed is not None:
+        item = feed.get(article["url"], timeout=min(10, fallback_timeout or timeout))
+        if item is not None:
+            try:
+                result = rss_source(article, item)
+            except ValueError:
+                pass
+            else:
+                print(f"[RSS_PRIMARY] {date} #{article['id']} syndicated feed source")
+                return result
+    html = fetch_html(article["url"], timeout=timeout)
+    body = validated_article_text(extract_article_text(html, 22000))
     cover, images = extract_images(html)
     title = meta_content(html, "og:title") or article.get("en_title") or ""
     description = meta_content(html, "og:description") or meta_content(html, "description")
@@ -344,6 +361,7 @@ def cache_date(
     deadline: float | None = None,
     feed: PublicFeed | None = None,
     feed_snapshot: bool = False,
+    ignore_backoff: bool = False,
 ) -> int:
     day_dir = DATA_DIR / date
     index_path = day_dir / "index.json"
@@ -371,7 +389,7 @@ def cache_date(
             continue
         if queued_only and int(article["id"]) not in keep_ids and article["url"] not in keep_urls:
             continue
-        if backfill and not feed_snapshot and not retry_is_due(article):
+        if backfill and not feed_snapshot and not ignore_backoff and not retry_is_due(article):
             continue
         path = source_path(date, article)
         if missing_only and path.exists():
@@ -459,6 +477,7 @@ def main() -> int:
     parser.add_argument("--queued", action="store_true")
     parser.add_argument("--missing", action="store_true")
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--ignore-backoff", action="store_true", help="Ignore source_retry_after cooldown during backfill")
     parser.add_argument("--limit", type=int, default=20)
     parser.add_argument("--max-seconds", type=int)
     parser.add_argument("--id", type=int, action="append")
@@ -507,7 +526,7 @@ def main() -> int:
     for date in dates:
         total += cache_date(date, missing_only=not args.force, limit=args.limit, queued_only=args.queued,
                             target_ids=target_ids, backfill=backfill, deadline=deadline, feed=feed,
-                            feed_snapshot=bool(args.public_feed_file))
+                            feed_snapshot=bool(args.public_feed_file), ignore_backoff=bool(args.ignore_backoff))
     if args.all or args.recent:
         print(f"ARTICLE_CACHE_ALL_DONE: cached={total}")
     return 0

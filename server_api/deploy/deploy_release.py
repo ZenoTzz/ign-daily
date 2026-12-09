@@ -78,6 +78,10 @@ def deploy(package, app, api, ops, releases, service, maintenance_lock, write_lo
             try:
                 service.stop()
                 sync(package, app, SITE_EXCLUDES)
+                deploy_dir = app / 'server_api/deploy'
+                if deploy_dir.is_dir():
+                    for script in deploy_dir.glob('*.sh'):
+                        script.chmod(0o755)
                 for name in previous_managed - managed:
                     (api / name).unlink(missing_ok=True)
                 for name in managed:

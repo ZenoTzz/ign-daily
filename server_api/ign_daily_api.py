@@ -2454,3 +2454,15 @@ def dispatch_workflow(payload: WorkflowRequest, user: sqlite3.Row = Depends(curr
         }
         run_local_job([local[payload.workflow]])
     return {"ok": True, "workflow": payload.workflow}
+
+
+# Mount pro workbench extensions and Hermes Agent native MCP v2 routes
+try:
+    from . import workbench_pro as _workbench_pro
+    from . import hermes_mcp as _hermes_mcp
+except ImportError:  # Deployed as top-level modules in /srv/ign-daily-api
+    import workbench_pro as _workbench_pro
+    import hermes_mcp as _hermes_mcp
+
+_workbench_pro.register_workbench_pro_routes(app, sys.modules[__name__])
+_hermes_mcp.register_hermes_mcp_routes(app, sys.modules[__name__], _workbench_pro)

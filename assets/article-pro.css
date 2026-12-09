@@ -1,0 +1,165 @@
+/* IGN Daily Article Studio Pro — Row-Aligned Bilingual Editor & One-Click Publishing */
+.art-pro-studio-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(160, 22, 32, 0.14), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.art-pro-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.art-pro-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.art-pro-btn:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.28); }
+.art-pro-btn.primary { background: #c81e2b; border-color: #ef4444; color: #fff; }
+.art-pro-btn.primary:hover { background: #dc2626; }
+.art-pro-btn.success { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.55); color: #bbf7d0; }
+.art-pro-btn.success:hover { background: rgba(34, 197, 94, 0.28); }
+
+/* Full-screen Row-Aligned Bilingual Studio */
+.art-aligned-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 980;
+  background: #0b0d14;
+  color: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+}
+.art-aligned-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px;
+  background: #121521;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.art-aligned-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px 60px;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.art-aligned-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.art-aligned-input {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.art-aligned-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  align-items: stretch;
+}
+.art-aligned-row.edited {
+  border-color: rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.05);
+}
+.art-aligned-en {
+  font-size: 14px;
+  line-height: 1.72;
+  color: #cbd5e1;
+  padding-right: 10px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.art-aligned-cn {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.art-aligned-textarea {
+  width: 100%;
+  min-height: 92px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(15, 23, 42, 0.65);
+  color: #f8fafc;
+  font-size: 15px;
+  line-height: 1.75;
+  resize: vertical;
+}
+.art-aligned-textarea:focus {
+  outline: none;
+  border-color: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+}
+.art-row-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+.art-ai-candidates {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(99, 102, 241, 0.1);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+}
+.art-ai-cand {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.art-ai-cand p { margin: 4px 0 6px; font-size: 13px; line-height: 1.65; color: #f1f5f9; }
+@media (max-width: 860px) {
+  .art-aligned-row, .art-aligned-meta { grid-template-columns: 1fr; }
+  .art-aligned-en { border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-right: 0; padding-bottom: 10px; }
+}
