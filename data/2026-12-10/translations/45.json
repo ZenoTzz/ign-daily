@@ -1,0 +1,83 @@
+{
+  "id": 45,
+  "url": "https://www.ign.com/articles/the-elder-scrolls-3-morrowind-joins-several-other-original-xbox-games-in-getting-achievements",
+  "en_title": "The Elder Scrolls 3: Morrowind Joins Several Other Original Xbox Games in Getting Achievements",
+  "cn_title": "《上古卷轴3：晨风》加入多款初代XBOX游戏行列，获得成就",
+  "subtitle": "",
+  "opus_summary": "《The Elder Scrolls 3: Morrowind》与其他几款初代XBOX游戏一样加入成就系统，玩家可通过升级、完成特定任务及其他活动获得玩家分数。XBOX今年也开始在PC上提供部分初代XBOX游戏。代号Project Helix的新主机据报道计划于2028年推出，XBOX是否会继续扩展游戏的可访问性与保存工作仍值得关注。",
+  "publish_time_cn": "2026-12-10 07:25",
+  "paragraphs": [
+    {
+      "en": "The Elder Scrolls 3: Morrowind has joined a handful of other original Xbox games in getting achievements.",
+      "cn": "《The Elder Scrolls 3: Morrowind》加入了少数几款获得成就的初代XBOX游戏行列。"
+    },
+    {
+      "en": "Fans spotted an expansive achievements list for Morrowind on Xbox earlier today, just weeks after games like Star Wars: Knights of the Old Republic got the same treatment. The list is what you'd expect for an Elder Scrolls game, giving you Gamerscore for leveling up, completing certain quests, and other miscellaneous tasks. There's nothing in here that's terribly crazy or challenging, so long as you have a lot of time to invest in the RPG, but it's still a nice touch.",
+      "cn": "今天早些时候，粉丝发现XBOX上的《Morrowind》有一份内容丰富的成就列表；就在几周前，《Star Wars: Knights of the Old Republic》等游戏也获得了同样的待遇。这份列表符合人们对《Elder Scrolls》游戏的预期：玩家升级、完成特定任务以及其他杂项任务都能获得玩家分数。只要你有充足的时间投入这款角色扮演游戏，这些成就都算不上特别疯狂或有挑战性，但仍是个不错的细节。"
+    },
+    {
+      "en": "Xbox's efforts preserving and supporting its entire library of titles, across every generation, can't be understated; it's is one of the only consol brands that lets playres experience games natively from each generation, and now earn achievements on games that didn't previously support them. Xbox also began making select original Xbox titles available on PC earlier this year, making them more accessible than ever before.",
+      "cn": "XBOX在保存和支持各世代全部游戏库方面所做的努力不容低估；它是少数几个能让玩家原生体验各世代游戏的主机品牌之一，如今还让玩家能在此前不支持成就的游戏中获得成就。今年早些时候，XBOX也开始让部分初代XBOX游戏登陆PC，使它们比以往更容易接触到。"
+    },
+    {
+      "en": "It'll be interesting to see if Xbox continues to expand game accessibility and preservation, especially with its new console on the horizon. The next Xbox was once rumored to be a hybrid of a console and a PC. That appears to still be at least part of the vision , but it may not feature other storefronts like Steam, as was originally reported. Xbox CEO Asha Sharma has been making sweeping changes to the company since coming aboard in the spring, and the direction of the next-generation Xbox will be crucial in determining the brand's future.",
+      "cn": "XBOX是否会继续扩大游戏的可访问性并推进游戏保存，将会很值得关注，尤其是在新主机即将推出之际。此前曾有传闻称，下一代XBOX将是主机与PC的混合设备。至少这似乎仍是其构想的一部分，但它可能不会包含Steam之类的其他游戏平台商店，与最初的报道所说不同。XBOX首席执行官Asha Sharma自春季上任以来一直在对公司进行大刀阔斧的调整，而下一代XBOX的发展方向将对决定这个品牌的未来至关重要。"
+    },
+    {
+      "en": "The new console, which is codenamed Project Helix, is reportedly slated to release in 2028 , with a handheld preceding it in 2027. Microsoft hasn't outlined any concrete details regarding these machines, but presumably, they will continue the trend of allowing you to take your existing library forward.",
+      "cn": "这款代号为Project Helix的新主机据称计划于2028年推出，掌机则会先于它在2027年问世。微软尚未公布有关这些设备的任何具体信息，但可以推测，它们将延续让玩家能够带着现有游戏库迈向新一代的做法。"
+    }
+  ],
+  "pending_dict": [],
+  "translated_terms": {
+    "Project Helix": "Project Helix",
+    "Asha Sharma": "Asha Sharma",
+    "Star Wars": "Star Wars",
+    "Microsoft": "微软",
+    "Xbox": "XBOX"
+  },
+  "cover": "https://assets-prd.ignimgs.com/2026/12/09/elderscrollsmorrowind-1796858398207.webp",
+  "images": [
+    {
+      "url": "https://assets-prd.ignimgs.com/2026/12/09/elderscrollsmorrowind-1796858398207.webp?width=1280&format=jpg&auto=webp&quality=80",
+      "caption": ""
+    },
+    {
+      "url": "https://kraken.ignimgs.com/apple-touch-icon.png",
+      "caption": ""
+    },
+    {
+      "url": "https://assets-prd.ignimgs.com/2022/01/20/elder-scrolls-iii-morrowind-button-crop-1642643969450.jpg",
+      "caption": ""
+    }
+  ],
+  "translation_mode": "faithful",
+  "translator": "api",
+  "translator_provider": "openai-compatible",
+  "translator_model": "gpt-6.1-terra",
+  "reasoning_effort": "medium",
+  "prompt_version": "api-faithful-v4",
+  "quality_gate_version": 1,
+  "quality_status": "pending_human_review",
+  "quality_review": {
+    "mode": "human",
+    "status": "pending",
+    "checks": {
+      "source_coverage": true
+    },
+    "warnings": [
+      {
+        "type": "summary_length",
+        "detail": "opus_summary targets 70-80 non-space characters and must stay within 60-110, got 163"
+      },
+      {
+        "type": "format",
+        "detail": "🚨 MISSING subtitle (2-15字创意短句，必须手动写入)"
+      },
+      {
+        "type": "format",
+        "detail": "opus_summary LENGTH 163, target 70-80, allowed 60-110"
+      }
+    ]
+  }
+}

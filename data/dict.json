@@ -2,7 +2,7 @@
   "_meta": {
     "description": "游戏/影视名称中英文对照词库，翻译时必须查询此词库，有匹配则直接使用",
     "source": "IGN中国 (ign.com.cn) + B站IGN中国 (space.bilibili.com/652239032) + 中国玩家圈公认译名",
-    "last_updated": "2026-12-09",
+    "last_updated": "2026-12-10",
     "source_legend": {
       "ign_cn": "IGN中国官网 ign.com.cn 确认",
       "bilibili": "B站IGN中国主页视频标题/简介确认",
@@ -1522,6 +1522,10 @@
       "cn": "刺客信条：奥德赛",
       "source": "user",
       "note": "来自 2026-11-21 标题润色对比"
+    },
+    "Phantom Liberty": {
+      "cn": "往日之影",
+      "source": "user"
     }
   },
   "movies_tv": {
@@ -1772,6 +1776,22 @@
     },
     "The Further Mis-Adventures of Cliff": {
       "cn": "克里夫·布斯的惊险再冒险",
+      "source": "user"
+    },
+    "Harry Potter": {
+      "cn": "哈利·波特",
+      "source": "user"
+    },
+    "Harry Potter and the Philosopher’s Stone": {
+      "cn": "哈利·波特与魔法石",
+      "source": "user"
+    },
+    "Harry Potter and the Goblet of Fire": {
+      "cn": "哈利·波特与火焰杯",
+      "source": "user"
+    },
+    "The Social Network": {
+      "cn": "社交网络",
       "source": "user"
     }
   },
@@ -2145,6 +2165,22 @@
     },
     "Hideki Kamiya": {
       "cn": "神谷英树",
+      "source": "user"
+    },
+    "Andrew Garfield": {
+      "cn": "安德鲁·加菲尔德",
+      "source": "user"
+    },
+    "Jesse Eisenberg": {
+      "cn": "杰西·艾森伯格",
+      "source": "user"
+    },
+    "Zack Snyder": {
+      "cn": "扎克·施奈德",
+      "source": "user"
+    },
+    "James Gunn": {
+      "cn": "詹姆斯·古恩",
       "source": "user"
     }
   },
