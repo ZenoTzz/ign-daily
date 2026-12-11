@@ -1,0 +1,106 @@
+{
+  "id": 35,
+  "url": "https://www.ign.com/articles/secret-level-season-2-trailer-reveals-episodes-based-on-halo-warcraft-slay-the-spire-and-many-more",
+  "en_title": "Secret Level Season 2 Trailer Reveals Episodes Based on Halo, Warcraft, Slay the Spire, and Many More",
+  "cn_title": "《秘密关卡》第二季预告片揭晓基于《光环》《魔兽》《杀戮尖塔》等游戏改编的剧集",
+  "subtitle": "",
+  "opus_summary": "《秘密关卡》第二季首支预告公布，将推出基于《光环》《魔兽》《杀戮尖塔》等游戏的剧集。这部亚马逊游戏选集剧早在2024年就确认回归，此后一直处于开发阶段，现于《The Game Awards 2026》亮相，计划于2027年夏季上线。",
+  "publish_time_cn": "2026-12-11 11:58",
+  "paragraphs": [
+    {
+      "en": "The first trailer for Secret Level Season 2 is here and has revealed it will feature episodes based on Halo, Warcraft, Slay the Spire, and more.",
+      "cn": "《秘密关卡》第二季首支预告片现已发布，揭晓了本季将推出基于《光环》《Warcraft》《Slay the Spire》等游戏改编的剧集。"
+    },
+    {
+      "en": "The Amazon streamer’s video game anthology show confirmed it would return for Season 2 all the way back in 2024. It’s been in development since then before finally showing up for The Game Awards 2026 tonight, and it's set to release summer 2027.",
+      "cn": "亚马逊流媒体平台的这部电子游戏选集剧早在2024年就确认将回归推出第二季。此后该剧一直处于开发阶段，今晚终于在《The Game Awards 2026》亮相，并计划于2027年夏季推出。"
+    },
+    {
+      "en": "You can see the full list of games shown off in this first trailer below:",
+      "cn": "以下是这支首支预告片中展示的全部游戏："
+    },
+    {
+      "en": "Warning: this teaser may induce chills 💥",
+      "cn": "警告：这支预告片可能会让你起鸡皮疙瘩 💥"
+    },
+    {
+      "en": "Azeroth and other iconic game worlds come to life summer 2027 in Season 2 of @SecretLevelonPV https://t.co/YxC4WH7Bz9",
+      "cn": "艾泽拉斯和其他标志性的游戏世界将于2027年夏季在 @SecretLevelonPV第二季中栩栩如生https://t.co/YxC4WH7Bz9"
+    },
+    {
+      "en": "For more while we wait, you can see everything announced at The Game Awards 2026 here .",
+      "cn": "等待期间，点击此处查看《The Game Awards 2026》公布的所有消息。"
+    }
+  ],
+  "pending_dict": [
+    {
+      "en": "Warcraft",
+      "cn": "魔兽",
+      "cat": "games",
+      "source": "ai_guess"
+    },
+    {
+      "en": "Slay the Spire",
+      "cn": "杀戮尖塔",
+      "cat": "games",
+      "source": "ai_guess"
+    },
+    {
+      "en": "The Game Awards",
+      "cn": "游戏大奖",
+      "cat": "terms",
+      "source": "ai_guess"
+    }
+  ],
+  "translated_terms": {
+    "Secret Level": "秘密关卡",
+    "Halo": "光环",
+    "Warcraft": "魔兽",
+    "Slay the Spire": "杀戮尖塔",
+    "The Game Awards": "The Game Awards"
+  },
+  "cover": "https://assets-prd.ignimgs.com/2026/12/11/secret-level-season-2-1796961457795.png",
+  "images": [
+    {
+      "url": "https://assets-prd.ignimgs.com/2026/12/11/secret-level-season-2-1796961457795.png?width=1280&format=jpg&auto=webp&quality=80",
+      "caption": ""
+    },
+    {
+      "url": "https://kraken.ignimgs.com/apple-touch-icon.png",
+      "caption": ""
+    },
+    {
+      "url": "https://assets-prd.ignimgs.com/2021/12/06/halo1-1638834266884.jpg",
+      "caption": ""
+    }
+  ],
+  "translation_mode": "faithful",
+  "translator": "api",
+  "translator_provider": "openai-compatible",
+  "translator_model": "gpt-6.1-terra",
+  "reasoning_effort": "medium",
+  "prompt_version": "api-faithful-v4",
+  "quality_gate_version": 1,
+  "quality_status": "pending_human_review",
+  "quality_review": {
+    "mode": "human",
+    "status": "pending",
+    "checks": {
+      "source_coverage": true
+    },
+    "warnings": [
+      {
+        "type": "summary_length",
+        "detail": "opus_summary targets 70-80 non-space characters and must stay within 60-110, got 113"
+      },
+      {
+        "type": "format",
+        "detail": "🚨 MISSING subtitle (2-15字创意短句，必须手动写入)"
+      },
+      {
+        "type": "format",
+        "detail": "opus_summary LENGTH 113, target 70-80, allowed 60-110"
+      }
+    ]
+  }
+}
