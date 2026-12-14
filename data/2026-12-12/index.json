@@ -244,12 +244,21 @@
       "publish_time_cn": "2026-12-12 01:11",
       "pub_date": "2026-12-12 01:11",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/11/the-witcher-4-official-story-trailer-the-game-awards-2026-3-27-screenshot-1797001608181.png",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/11/the-witcher-4-official-story-trailer-the-game-awards-2026-3-27-screenshot-1797001608181.png"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-12T01:45:31+08:00"
+      "source_fetched_at": "2026-12-12T01:45:31+08:00",
+      "translation_path": "translations/72.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 67,
@@ -336,7 +345,7 @@
       "publish_time_cn": "2026-12-12 00:37",
       "pub_date": "2026-12-12 00:37",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/11/bioshock-remake-1797006881654.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/11/bioshock-remake-1797006881654.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/11/bioshock-remake-1797006881654.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -347,7 +356,16 @@
         "https://assets-prd.ignimgs.com/2026/12/11/bio-shock-1796971769724.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-12T01:15:37+08:00"
+      "source_fetched_at": "2026-12-12T01:15:37+08:00",
+      "translation_path": "translations/69.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 71,
@@ -385,7 +403,7 @@
       "publish_time_cn": "2026-12-12 00:33",
       "pub_date": "2026-12-12 00:33",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/11/ss-0149670bba93bb0530274bcf61ced5ef11ea3cbe-1920x1080-1797006633262.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/11/ss-0149670bba93bb0530274bcf61ced5ef11ea3cbe-1920x1080-1797006633262.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/11/ss-0149670bba93bb0530274bcf61ced5ef11ea3cbe-1920x1080-1797006633262.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -396,7 +414,16 @@
         "https://assets-prd.ignimgs.com/2026/12/11/starwars-1796969927852.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-12T00:45:40+08:00"
+      "source_fetched_at": "2026-12-12T00:45:40+08:00",
+      "translation_path": "translations/66.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 62,
@@ -436,7 +463,7 @@
       "publish_time_cn": "2026-12-12 00:00",
       "pub_date": "2026-12-12 00:00",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/11/bioshockmementothuumb-1796952020526.png",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/11/bioshockmementothuumb-1796952020526.png?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/11/bioshockmementothuumb-1796952020526.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -447,7 +474,16 @@
         "https://assets-prd.ignimgs.com/2026/12/11/bioshock-1796970547660.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-12T00:15:36+08:00"
+      "source_fetched_at": "2026-12-12T00:15:36+08:00",
+      "translation_path": "translations/63.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 64,
@@ -613,7 +649,7 @@
       "publish_time_cn": "2026-12-11 21:30",
       "pub_date": "2026-12-11 21:30",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/11/the-witcher-4-cintra-wide-1796991006727.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/11/the-witcher-4-cintra-wide-1796991006727.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/11/the-witcher-4-cintra-wide-1796991006727.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -627,7 +663,16 @@
         "https://assets-prd.ignimgs.com/2026/12/11/the-witcher-4-lan-exeter-1796990722785.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-11T21:45:47+08:00"
+      "source_fetched_at": "2026-12-11T21:45:47+08:00",
+      "translation_path": "translations/56.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 57,

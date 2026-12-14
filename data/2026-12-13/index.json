@@ -30,7 +30,7 @@
       "publish_time_cn": "2026-12-13 03:15",
       "pub_date": "2026-12-13 03:15",
       "cover_image": "https://assets-prd.ignimgs.com/2026/04/28/daredevil-episode-7-thumb-1777406647281.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/04/28/daredevil-episode-7-thumb-1777406647281.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/04/28/daredevil-episode-7-thumb-1777406647281.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -41,7 +41,16 @@
         "https://assets-prd.ignimgs.com/2025/01/15/daredevil-born-again-button-replacement-1736977283191.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-13T03:45:31+08:00"
+      "source_fetched_at": "2026-12-13T03:45:31+08:00",
+      "translation_path": "translations/09.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 8,
@@ -108,7 +117,7 @@
       "publish_time_cn": "2026-12-13 00:15",
       "pub_date": "2026-12-13 00:15",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/10/harrypotter-cast-blogroll-1796939419846.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/10/harrypotter-cast-blogroll-1796939419846.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/10/harrypotter-cast-blogroll-1796939419846.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -124,7 +133,16 @@
         "https://assets-prd.ignimgs.com/2026/12/10/janet-mcteer-0-1796939700403.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-13T00:45:32+08:00"
+      "source_fetched_at": "2026-12-13T00:45:32+08:00",
+      "translation_path": "translations/06.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 5,

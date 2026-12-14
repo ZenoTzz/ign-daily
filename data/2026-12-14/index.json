@@ -2,6 +2,57 @@
   "date": "2026-12-14",
   "articles": [
     {
+      "id": 5,
+      "category": "游戏新闻",
+      "emoji": "🎮",
+      "en_title": "Fortnite Dev Calls Ali-A Infinite Token Video 'Misleading,' Confirms It Has Been Taken Down",
+      "cn_title": "《堡垒之夜》开发商称 Ali-A 的 Infinite Token 视频“误导玩家”，确认视频已下架",
+      "summary": "Epic Games 称油管主 Ali-A 关于传闻中 Infinite Token 的视频误导玩家，并确认视频已下架。玩家质疑他引导观众使用能让自己获益的创作者代码，以寻找尚未得到官方确认的收藏品。Epic 表示，误导玩家有关 Support-A-Creator 代码收益的信息不可接受；目前官方尚未确认 Infinite Token 是否会回归。",
+      "url": "https://www.ign.com/articles/fortnite-dev-calls-ali-a-infinite-token-video-misleading-confirms-it-has-been-taken-down",
+      "publish_time_cn": "2026-12-14 07:16",
+      "pub_date": "2026-12-14 07:16",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/05/fortinfi-vcms-1796483595082.jpg",
+      "translation_status": "none",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/05/fortinfi-vcms-1796483595082.jpg?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/05/fortinfi-vcms-1796483595082.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/05/fortinfi-vcms-1796483595082.jpg?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/05/fortinfi-vcms-1796483595082.jpg?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/05/fortinfi-vcms-1796483595082.jpg",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2025/04/02/nintendoswitch2-fortnite-keyart-square-1743635675429.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-14T07:45:29+08:00"
+    },
+    {
+      "id": 4,
+      "category": "影视资讯",
+      "emoji": "🎬",
+      "en_title": "Robert Downey Jr. Reveals Avengers: Doomsday Teaser Featuring Extended Magneto Fight, Dubs Doctor Doom 'Sorcerer Supreme'",
+      "cn_title": "小罗伯特·唐尼透露《复仇者联盟：毁灭之日》预告：Magneto大战加长，并称毁灭博士为“至尊法师”",
+      "summary": "小罗伯特·唐尼在《复仇者联盟：毁灭之日》最新预告中称毁灭博士为“至尊法师”，并展示了伊恩·麦克莱恩饰演的Magneto与毁灭博士交锋的加长片段。预告还宣布毁灭博士将于12月17日加入《堡垒之夜》Reload，并带来新的漫威地图；影片将于2026年12月18日上映。",
+      "url": "https://www.ign.com/articles/robert-downey-jr-reveals-avengers-doomsday-teaser-featuring-extended-magneto-fight-dubs-doctor-doom-sorcerer-supreme",
+      "publish_time_cn": "2026-12-14 05:21",
+      "pub_date": "2026-12-14 05:21",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/13/avengers-doomsday-magneto-1797196638696.png",
+      "translation_status": "done",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/13/avengers-doomsday-magneto-1797196638696.png"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-14T05:45:30+08:00",
+      "translation_path": "translations/04.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.1-terra",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
+    },
+    {
       "id": 3,
       "category": "影视资讯",
       "emoji": "🎬",
@@ -75,5 +126,5 @@
       "source_fetched_at": "2026-12-13T20:45:32+08:00"
     }
   ],
-  "total": 3
+  "total": 5
 }
