@@ -1,0 +1,84 @@
+{
+  "id": 33,
+  "url": "https://www.ign.com/articles/new-star-trek-series-in-development-for-hbo",
+  "en_title": "New Star Trek Series in Development for HBO",
+  "cn_title": "HBO版《星际迷航》新剧正在开发中",
+  "subtitle": "",
+  "opus_summary": "据Deadline 12月14日报道，HBO剧情类剧集与电影部门总裁Francesca Orsi正在与编剧就新剧举行会谈。Paramount+原创内容执行副总裁据称“非常积极地参与”该剧开发。负责《Star Trek》电视版权并制作迄今所有该系列电视作品的CBS Studios尚未参与会谈，但预计之后会加入。HBO正在寻找对这一科幻IP的全新演绎，并接触了不同背景的编剧。",
+  "publish_time_cn": "2026-12-15 07:33",
+  "paragraphs": [
+    {
+      "en": "Star Trek is getting the prestige TV treatment with a new series in development for HBO.",
+      "cn": "《星际迷航》将以精品剧的规格打造一部新剧，目前正在为HBO开发。"
+    },
+    {
+      "en": "As told by a December 14 report from Deadline , president of HBO drama series and films Francesca Orsi has been conducting meetings with writers about the show. We already know some of the names bringing this project to life; Paramount+'s executive vice president of originals, who Deadline describes as a \"known Star Trek aficinado,\" is reportedly \"very involved\" in HBO's new show.",
+      "cn": "据Deadline 12月14日报道，HBO剧情类剧集及电影部门总裁Francesca Orsi一直在与编剧会面，商讨这部剧集。我们已经知道了参与打造这一项目的部分人选；据报道，被Deadline称为“出了名的《星际迷航》迷”的Paramount+原创内容执行副总裁“深度参与”了HBO的这部新剧。"
+    },
+    {
+      "en": "CBS Studios, keeper of the Star Trek IP for TV and producer of all the franchise's television series thus far, has not yet been in these meetings, but is expected to hop aboard at some point.",
+      "cn": "负责管理《星际迷航》电视领域IP、并制作了该系列迄今为止所有电视剧集的CBS Studios尚未参加这些会议，但预计会在某个时候加入。"
+    },
+    {
+      "en": "Sources tell Deadline that HBO is looking for a \"fresh new take\" on the legacy sci-fi IP. Established writers with film and TV credits are being considered, though the company is open to pitches from agents. Both writers with sci-fi credentials and those outside of the genre have reportedly been approached for the task.",
+      "cn": "消息人士告诉Deadline，HBO正在为这一老牌科幻IP寻求“全新的诠释”。HBO正在考虑有影视作品履历的知名编剧，不过也愿意听取经纪人的提案。据报道，HBO已就这项工作接洽了既有科幻创作履历的编剧，也接洽了这一类型之外的编剧。"
+    }
+  ],
+  "pending_dict": [
+    {
+      "en": "Star Trek",
+      "cn": "星际迷航",
+      "cat": "movies_tv",
+      "source": "ai_guess"
+    }
+  ],
+  "translated_terms": {
+    "Deadline": "Deadline",
+    "HBO": "HBO",
+    "Star Trek": "星际迷航"
+  },
+  "cover": "https://assets-prd.ignimgs.com/2026/07/16/startrek-thumb-1784236036345.jpg",
+  "images": [
+    {
+      "url": "https://assets-prd.ignimgs.com/2026/07/16/startrek-thumb-1784236036345.jpg?width=1280&format=jpg&auto=webp&quality=80",
+      "caption": ""
+    },
+    {
+      "url": "https://kraken.ignimgs.com/apple-touch-icon.png",
+      "caption": ""
+    },
+    {
+      "url": "https://assets-prd.ignimgs.com/2022/07/07/startrek-tos-1657226036642.jpg",
+      "caption": ""
+    }
+  ],
+  "translation_mode": "faithful",
+  "translator": "api",
+  "translator_provider": "openai-compatible",
+  "translator_model": "gpt-6.3-astra",
+  "reasoning_effort": "low",
+  "prompt_version": "api-faithful-v4",
+  "quality_gate_version": 1,
+  "quality_status": "pending_human_review",
+  "quality_review": {
+    "mode": "human",
+    "status": "pending",
+    "checks": {
+      "source_coverage": true
+    },
+    "warnings": [
+      {
+        "type": "summary_length",
+        "detail": "opus_summary targets 70-80 non-space characters and must stay within 60-110, got 183"
+      },
+      {
+        "type": "format",
+        "detail": "🚨 MISSING subtitle (2-15字创意短句，必须手动写入)"
+      },
+      {
+        "type": "format",
+        "detail": "opus_summary LENGTH 183, target 70-80, allowed 60-110"
+      }
+    ]
+  }
+}
