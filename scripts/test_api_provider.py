@@ -130,6 +130,29 @@ class ApiProviderTests(unittest.TestCase):
         self.assertNotIn("temperature", payload)
         self.assertNotIn("thinking", payload)
 
+    def test_gpt63_astra_low_uses_reasoning_request_shape(self):
+        captured = {}
+
+        def fake_request(request, **kwargs):
+            captured.update(payload=json.loads(request.data), url=request.full_url)
+            return _Response()
+
+        self.assertTrue(is_openai_reasoning_model("gpt-6.2-astra"))
+        self.assertTrue(is_openai_reasoning_model("gpt-6.3-astra"))
+        with _env(TRANSLATOR_REASONING_EFFORT="low", TRANSLATOR_THINKING_MODE=None):
+            with patch("translate_titles_deepseek.urllib.request.urlopen", side_effect=fake_request):
+                call_deepseek_response(
+                    "test-key", "gpt-6.3-astra", "https://api.apikey.fan/v1",
+                    [{"role": "user", "content": "{}"}], max_tokens=321,
+                )
+        payload = captured["payload"]
+        self.assertEqual(payload["model"], "gpt-6.3-astra")
+        self.assertEqual(payload["reasoning_effort"], "low")
+        self.assertEqual(payload["max_completion_tokens"], 321)
+        self.assertNotIn("max_tokens", payload)
+        self.assertNotIn("temperature", payload)
+        self.assertNotIn("thinking", payload)
+
     def test_deepseek_payload_unchanged_shape(self):
         captured = {}
 

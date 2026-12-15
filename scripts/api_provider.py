@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import os
+import re
 from urllib.parse import urlsplit, urlunsplit
 
 
 GENERIC_REASONING_EFFORTS = frozenset({"none", "low", "medium", "high", "xhigh", "max"})
+OPENAI_REASONING_MODEL_RE = re.compile(r"^gpt-(?:5\.6|6(?:\.\d+)?)(?:-|$)")
 
 
 def provider_from_base_url(base_url: str) -> str:
@@ -40,7 +42,7 @@ def chat_completions_endpoint(base_url: str) -> str:
 def is_openai_reasoning_model(model: str) -> bool:
     """Whether the configured GPT model uses reasoning Chat Completions fields."""
     value = (model or "").strip().casefold()
-    return any(value == family or value.startswith(family + "-") for family in ("gpt-5.6", "gpt-6", "gpt-6.1"))
+    return bool(OPENAI_REASONING_MODEL_RE.match(value))
 
 
 def normalize_reasoning_effort(value: str | None = None) -> str | None:

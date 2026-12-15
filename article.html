@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="assets/workspace-ui.css?v=20260711refactor1">
   <link rel="stylesheet" href="assets/article-workbench.css?v=20260713article1">
   <link rel="stylesheet" href="assets/article-fidelity.css?v=20260906ui2">
-  <script src="assets/app.js?v=20261208quotes"></script>
+  <script src="assets/app.js?v=20261215astra"></script>
   <script src="assets/article-editor.js?v=20260906webfix1"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script>
@@ -1251,6 +1251,12 @@
           const raw = String(model || '').trim();
           if (!raw) return '';
           const lower = raw.toLowerCase();
+          if (lower.includes('gpt-6.3-astra')) return 'GPT-6.3 Astra';
+          if (lower.includes('gpt-6.2-astra')) return 'GPT-6.2 Astra';
+          if (lower.includes('gpt-6.2-sol')) return 'GPT-6.2 Sol';
+          if (lower.includes('gpt-6.1-terra')) return 'GPT-6.1 Terra';
+          if (lower.includes('gpt-6.1-sol')) return 'GPT-6.1 Sol';
+          if (lower.includes('gpt-6-sol')) return 'GPT-6 Sol';
           if (lower.includes('gpt-5.6-terra')) return 'GPT-5.6 Terra';
           if (lower.includes('deepseek') && lower.includes('v4') && lower.includes('pro')) return 'DeepSeek V4 Pro';
           if (lower.includes('deepseek') && lower.includes('v4') && lower.includes('flash')) return 'DeepSeek V4 Flash';

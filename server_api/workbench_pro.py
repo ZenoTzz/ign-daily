@@ -246,12 +246,17 @@ def _match_dict_terms_for_text(app_dir: Path, text: str, limit: int = 25) -> lis
 
 def _call_chat_completions(base_url: str, model: str, api_key: str, messages: list[dict[str, str]], timeout: float = 60.0) -> str:
     endpoint = base_url if base_url.endswith("/chat/completions") else f"{base_url}/chat/completions"
-    body = json.dumps({
+    req_payload: dict[str, Any] = {
         "model": model,
         "messages": messages,
-        "temperature": 0.4,
-        "max_tokens": 1600,
-    }).encode("utf-8")
+    }
+    if re.match(r"^gpt-(?:5\.6|6(?:\.\d+)?)(?:-|$)", (model or "").strip().casefold()):
+        req_payload["max_completion_tokens"] = 2400
+        req_payload["reasoning_effort"] = "low"
+    else:
+        req_payload["temperature"] = 0.4
+        req_payload["max_tokens"] = 1600
+    body = json.dumps(req_payload).encode("utf-8")
     req = urllib.request.Request(
         endpoint,
         data=body,
