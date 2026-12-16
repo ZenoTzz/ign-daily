@@ -2,6 +2,392 @@
   "date": "2026-12-16",
   "articles": [
     {
+      "id": 39,
+      "category": "科技新闻",
+      "emoji": "👓",
+      "en_title": "Snap’s SPECS AR Glasses Have Landed: Here’s What You Should Know",
+      "cn_title": "Snap 的 SPECS AR 眼镜已开放预订，2027 年初发货",
+      "summary": "Snap 的 SPECS AR 眼镜可将数字信息叠加在现实场景上，支持实时导航、拍照等功能。眼镜内置计算组件和电池，混合使用续航为4小时，搭配随附的充电盒可达20小时。Wi-Fi 版售价为2,195美元(约合人民币1万元)，蜂窝网络版售价为2,395美元(约合人民币2万元)。",
+      "url": "https://www.ign.com/articles/snaps-specs-ar-glasses-have-landed-heres-what-you-should-know",
+      "publish_time_cn": "2026-12-16 07:15",
+      "pub_date": "2026-12-16 07:15",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/15/specsjackharlow-1797369000763.jpg",
+      "translation_status": "none",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/15/specsjackharlow-1797369000763.jpg?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/specsjackharlow-1797369000763.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/specsjackharlow-1797369000763.jpg?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/specsjackharlow-1797369000763.jpg?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/specsjackharlow-1797369000763.jpg",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2026/09/02/specs-kaia-1788364311568.webp"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-16T07:45:30+08:00"
+    },
+    {
+      "id": 40,
+      "category": "影视资讯",
+      "emoji": "🎬",
+      "en_title": "MCU Fans Have Streamed More Than 1 Billion Hours of Marvel Movies in the Run Up to Avengers: Doomsday",
+      "cn_title": "《复仇者联盟：毁灭之日》上映前，漫威粉丝流媒体观看漫威电影宇宙影片超10亿小时",
+      "summary": "据迪士尼分享的尼尔森数据，自2025年1月以来，粉丝在流媒体平台观看漫威电影宇宙影片的总时长已超过10亿小时。2026年10月，观看量跃升42%，观看时长达22亿分钟。《复仇者联盟》系列电影最受关注，2026年月均观众达430万人，较去年增长33%。",
+      "url": "https://www.ign.com/articles/mcu-fans-have-streamed-more-than-1-billion-hours-of-marvel-movies-in-the-run-up-to-avengers-doomsday",
+      "publish_time_cn": "2026-12-16 07:07",
+      "pub_date": "2026-12-16 07:07",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/10/03/avengers-doomsday-poster-witches-1791064594819.png",
+      "translation_status": "done",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/10/03/avengers-doomsday-poster-witches-1791064594819.png?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/10/03/avengers-doomsday-poster-witches-1791064594819.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/10/03/avengers-doomsday-poster-witches-1791064594819.png?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/10/03/avengers-doomsday-poster-witches-1791064594819.png?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/10/03/avengers-doomsday-poster-witches-1791064594819.png",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2026/07/26/doomsday-button-update1-1785072206433.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-16T07:45:31+08:00",
+      "pending_dict": [
+        {
+          "en": "MCU",
+          "cn": "漫威电影宇宙",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Nielsen",
+          "cn": "尼尔森",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Disney",
+          "cn": "迪士尼",
+          "cat": "terms",
+          "source": "ai_guess"
+        }
+      ],
+      "translation_path": "translations/40.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.3-astra",
+      "reasoning_effort": "low",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
+    },
+    {
+      "id": 37,
+      "category": "评测评分",
+      "emoji": "🎬",
+      "en_title": "Avengers: Doomsday Review",
+      "cn_title": "《复仇者联盟：毁灭之日》影评",
+      "summary": "影评认为，《复仇者联盟：毁灭之日》开场惊心动魄，毁灭博士与英雄们的智识交锋也颇具张力。但影片野心过大，角色众多却大多缺乏辨识度，动作场面也显得仓促粗糙，难以真正接过《复仇者联盟3：无限战争》和《复仇者联盟4：终局之战》的接力棒。",
+      "url": "https://www.ign.com/articles/avengers-doomsday-review",
+      "publish_time_cn": "2026-12-16 07:00",
+      "pub_date": "2026-12-16 07:00",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/15/avengersdoomsday-blogroll-06-1797360227777.jpg",
+      "translation_status": "none",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/15/avengersdoomsday-blogroll-06-1797360227777.jpg?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/avengersdoomsday-blogroll-06-1797360227777.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/avengersdoomsday-blogroll-06-1797360227777.jpg?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/avengersdoomsday-blogroll-06-1797360227777.jpg?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/07/26/doomsday-button-update1-1785072206433.jpg",
+        "https://assets-prd.ignimgs.com/2026/12/15/avengersdoomsday-blogroll-06-1797360227777.jpg",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2026/12/15/xft2760-comp-ilm-v0008-1027-resized-1797361034463.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-16T07:00:31+08:00",
+      "pending_dict": [
+        {
+          "en": "Doctor Doom",
+          "cn": "毁灭博士",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Avengers: Infinity War",
+          "cn": "复仇者联盟3：无限战争",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Avengers: Endgame",
+          "cn": "复仇者联盟4：终局之战",
+          "cat": "terms",
+          "source": "ai_guess"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "category": "影视资讯",
+      "emoji": "🃏",
+      "en_title": "Channing Tatum Says Marvel Turned Down Gambit's Black and Red Eyes Because They Were 'Not Relatable' Enough for Audiences",
+      "cn_title": "查宁·塔图姆称漫威否决了牌皇的黑红双眼造型，认为观众难以产生共鸣",
+      "summary": "查宁·塔图姆透露，他曾极力争取在《死侍与金刚狼》和《复仇者联盟5：毁灭之日》中还原牌皇在漫画里标志性的黑红双眼，但漫威担心这种造型会让观众难以看出角色的情绪。他还表示，希望未来能在漫威的其他作品中继续饰演目前这个版本的牌皇。",
+      "url": "https://www.ign.com/articles/channing-tatum-says-marvel-turned-down-gambits-black-and-red-eyes-because-they-were-not-relatable-enough-for-audiences",
+      "publish_time_cn": "2026-12-16 06:54",
+      "pub_date": "2026-12-16 06:54",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/11/28/channing-tatum-gambit-1795905206504.png",
+      "translation_status": "done",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/11/28/channing-tatum-gambit-1795905206504.png?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/11/28/channing-tatum-gambit-1795905206504.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/11/28/channing-tatum-gambit-1795905206504.png?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/11/28/channing-tatum-gambit-1795905206504.png?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/11/28/channing-tatum-gambit-1795905206504.png",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2026/07/26/doomsday-button-update1-1785072206433.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-16T07:00:33+08:00",
+      "pending_dict": [
+        {
+          "en": "Channing Tatum",
+          "cn": "查宁·塔图姆",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Gambit",
+          "cn": "牌皇",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Deadpool & Wolverine",
+          "cn": "死侍与金刚狼",
+          "cat": "terms",
+          "source": "ai_guess"
+        }
+      ],
+      "translation_path": "translations/38.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.3-astra",
+      "reasoning_effort": "low",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
+    },
+    {
+      "id": 35,
+      "category": "影视资讯",
+      "emoji": "🪄",
+      "en_title": "HBO's Harry Potter Series Could Repeat One of the Films' Most Controversial Gimmicks",
+      "cn_title": "HBO剧版《哈利·波特》或沿用电影版备受争议的做法，将《哈利·波特与死亡圣器》拆分为多季",
+      "summary": "HBO负责人Casey Bloys向综艺表示，如果制片人认为有必要，且HBO也认为合理，不排除将一部原著拆成两季改编，让《哈利·波特》剧集超过七季。《哈利·波特与死亡圣器》电影版曾因拆成上下两部引发争议。剧版第二季目前正在拍摄，第一季将于圣诞节当天首播。",
+      "url": "https://www.ign.com/articles/hbos-harry-potter-series-could-repeat-one-of-the-films-most-controversial-gimmicks",
+      "publish_time_cn": "2026-12-16 05:54",
+      "pub_date": "2026-12-16 05:54",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/08/dominic-mclaughlin-copy-1796764175068.jpg",
+      "translation_status": "done",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/08/dominic-mclaughlin-copy-1796764175068.jpg?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/08/dominic-mclaughlin-copy-1796764175068.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/08/dominic-mclaughlin-copy-1796764175068.jpg?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/08/dominic-mclaughlin-copy-1796764175068.jpg?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/08/dominic-mclaughlin-copy-1796764175068.jpg",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2025/10/09/potter-1760031098811.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-16T06:00:33+08:00",
+      "pending_dict": [
+        {
+          "en": "The Deathly Hallows",
+          "cn": "哈利·波特与死亡圣器",
+          "cat": "terms",
+          "source": "ai_guess"
+        }
+      ],
+      "translation_path": "translations/35.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.3-astra",
+      "reasoning_effort": "low",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
+    },
+    {
+      "id": 36,
+      "category": "人物新闻",
+      "emoji": "🎾",
+      "en_title": "WoW Forever May Have Helped Tennis Player Taylor Fritz Win a Huge Tournament",
+      "cn_title": "《魔兽世界：无限》或许帮网球选手泰勒·弗里茨赢得了斯德哥尔摩公开赛冠军",
+      "summary": "泰勒·弗里茨在Twitch直播中透露，斯德哥尔摩公开赛期间，他大多数日子都是赢下比赛后回去玩《魔兽世界：无限》，然后睡觉，第二天再赢下比赛。他最终夺得单打冠军。尚不清楚玩这款游戏是否真的对夺冠有所帮助，但它或许让弗里茨在赛余得以放松。",
+      "url": "https://www.ign.com/articles/wow-forever-may-have-helped-tennis-player-taylor-fritz-win-a-huge-tournament",
+      "publish_time_cn": "2026-12-16 05:47",
+      "pub_date": "2026-12-16 05:47",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/15/gettyimages-2305095326-1797370659256.jpg",
+      "translation_status": "none",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/15/gettyimages-2305095326-1797370659256.jpg?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/gettyimages-2305095326-1797370659256.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/gettyimages-2305095326-1797370659256.jpg?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/gettyimages-2305095326-1797370659256.jpg?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/gettyimages-2305095326-1797370659256.jpg",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2026/12/15/gettyimages-2305095326-1797370691954.jpg",
+        "https://assets-prd.ignimgs.com/2026/09/13/wowforever-1789267702964.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-16T06:00:34+08:00",
+      "pending_dict": [
+        {
+          "en": "Taylor Fritz",
+          "cn": "泰勒·弗里茨",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Stockholm Open",
+          "cn": "斯德哥尔摩公开赛",
+          "cat": "terms",
+          "source": "ai_guess"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "category": "影视资讯",
+      "emoji": "🎬",
+      "en_title": "Avengers: Doomsday Liveblog - Counting Down to 2026's Most Anticipated Movie Review",
+      "cn_title": "IGN《复仇者联盟：毁灭之日》图文直播：2026年最受期待的影评发布倒计时",
+      "summary": "IGN将于今天美国东部时间下午6点、太平洋时间下午3点发布《复仇者联盟：毁灭之日》影评。解禁前，IGN电影编辑将在图文直播中无剧透畅聊复仇者联盟的回归、对影片的期待等话题。影片将于12月16日在英国上映，12月18日在美国正式上映。",
+      "url": "https://www.ign.com/articles/avengers-doomsday-liveblog-counting-down-to-2026s-most-anticipated-movie-review",
+      "publish_time_cn": "2026-12-16 05:30",
+      "pub_date": "2026-12-16 05:30",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/15/doomsday-blog-live-2-1797363257280.png",
+      "translation_status": "none",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/15/doomsday-blog-live-2-1797363257280.png?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/doomsday-blog-live-2-1797363257280.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/doomsday-blog-live-2-1797363257280.png?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/doomsday-blog-live-2-1797363257280.png?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assetsio.gnwcdn.com/scarlett-johansson-black-widow.gif?width=1200&fit=bounds&quality=85&format=jpg&auto=webp",
+        "https://assets-prd.ignimgs.com/2026/12/15/doomsday-blog-live-2-1797363257280.png",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2026/07/26/doomsday-button-update1-1785072206433.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-16T05:45:33+08:00"
+    },
+    {
+      "id": 33,
+      "category": "行业动态",
+      "emoji": "🧱",
+      "en_title": "LEGO's Marvel x Star Wars Crossover Challenge Is Now Open for Fan Voting — Here's the Full Lineup of Sets and How to Vote for Your Favorite",
+      "cn_title": "乐高漫威×《星球大战》跨界挑战赛现已开放粉丝投票，入围套装全名单及投票方式一览",
+      "summary": "乐高Ideas“Hope Assembles”跨界挑战赛要求参赛者将《星球大战》与漫威漫画的元素融入同一套积木。角色、载具和场景三个组别各有5件作品入围。粉丝可登录乐高账号投票，投票截至1月4日。乐高计划于4月初公布获胜作品，届时将直接对其进行评审。",
+      "url": "https://www.ign.com/articles/lego-ideas-marvel-x-star-wars-hope-assembles-crossover-challenge-now-open-for-fan-voting-set-lineup",
+      "publish_time_cn": "2026-12-16 05:22",
+      "pub_date": "2026-12-16 05:22",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/15/legohopeassembles-1797369027138.png",
+      "translation_status": "none",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/15/legohopeassembles-1797369027138.png?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/legohopeassembles-1797369027138.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/legohopeassembles-1797369027138.png?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/legohopeassembles-1797369027138.png?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/15/legohopeassembles-1797369027138.png",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2022/08/24/lego-button-2-1661351794140.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-16T05:45:34+08:00",
+      "pending_dict": [
+        {
+          "en": "LEGO",
+          "cn": "乐高",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Marvel",
+          "cn": "漫威",
+          "cat": "terms",
+          "source": "ai_guess"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "category": "人物新闻",
+      "emoji": "🏆",
+      "en_title": "Manni L. Perez’s Game Awards Win Has Fans Going Down the Rabbit Hole of Her Past Roles",
+      "cn_title": "Manni L. Perez凭《GTA 6》斩获游戏大奖最佳表演奖，粉丝纷纷深挖她的过往角色",
+      "summary": "Manni L. Perez凭借在《GTA 6》中饰演Lucia Caminos获得2026年游戏大奖最佳表演奖。粉丝纷纷在网上分享她过去的表演片段，惊讶地发现她曾出演《杰西卡·琼斯》《法律与秩序：特殊受害者》等剧集。她还曾在《GTA 5》中饰演一个角色。",
+      "url": "https://www.ign.com/articles/manni-l-perezs-game-awards-win-has-fans-going-down-the-rabbit-hole-of-her-past-roles",
+      "publish_time_cn": "2026-12-16 05:13",
+      "pub_date": "2026-12-16 05:13",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/11/manni-perez-1280-1796952010720.jpg",
+      "translation_status": "none",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/11/manni-perez-1280-1796952010720.jpg?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/11/manni-perez-1280-1796952010720.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/11/manni-perez-1280-1796952010720.jpg?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/11/manni-perez-1280-1796952010720.jpg?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/11/manni-perez-1280-1796952010720.jpg",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2026/07/20/9f51f0ccdb65bd29c36a0907a738c2902a712f03e2fd6470-1784587649326.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-16T05:45:35+08:00",
+      "pending_dict": [
+        {
+          "en": "Jessica Jones",
+          "cn": "杰西卡·琼斯",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Law and Order: SVU",
+          "cn": "法律与秩序：特殊受害者",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "The Game Awards",
+          "cn": "游戏大奖",
+          "cat": "terms",
+          "source": "ai_guess"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "category": "游戏新闻",
+      "emoji": "🎮",
+      "en_title": "An AI Mod Fixed Oblivion Remastered's PC Performance. Why Didn't Bethesda?",
+      "cn_title": "玩家用AI制作的模组解决了《上古卷轴4：湮灭 复刻版》PC版性能问题，贝塞斯达为何没做到？",
+      "summary": "Digital Foundry测试发现，玩家LTSharpe用Claude制作的性能模组让《上古卷轴4：湮灭 复刻版》PC版在使用Lumen时帧率最高提升25%，还显著减少了卡顿和帧时间波动。该作自2025年7月以来未获官方更新，尚不清楚官方是否会再推出性能补丁。",
+      "url": "https://www.ign.com/articles/an-ai-mod-fixed-oblivion-remastereds-pc-performance-why-didnt-bethesda",
+      "publish_time_cn": "2026-12-16 04:20",
+      "pub_date": "2026-12-16 04:20",
+      "cover_image": "https://assets-prd.ignimgs.com/2025/04/25/oblivion-remastered-op-ed-blogroll-1745589159142.jpg",
+      "translation_status": "none",
+      "images": [
+        "https://assets-prd.ignimgs.com/2025/04/25/oblivion-remastered-op-ed-blogroll-1745589159142.jpg?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2025/04/25/oblivion-remastered-op-ed-blogroll-1745589159142.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2025/04/25/oblivion-remastered-op-ed-blogroll-1745589159142.jpg?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2025/04/25/oblivion-remastered-op-ed-blogroll-1745589159142.jpg?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2025/04/25/oblivion-remastered-op-ed-blogroll-1745589159142.jpg",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2025/04/22/elderscrolls-1745339694084.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-16T04:45:30+08:00"
+    },
+    {
       "id": 29,
       "category": "影视资讯",
       "emoji": "👽",
@@ -12,7 +398,7 @@
       "publish_time_cn": "2026-12-16 03:54",
       "pub_date": "2026-12-16 03:54",
       "cover_image": "https://assets-prd.ignimgs.com/2024/08/14/alien-r-blogroll-1723659211766.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2024/08/14/alien-r-blogroll-1723659211766.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2024/08/14/alien-r-blogroll-1723659211766.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -43,7 +429,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/29.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.3-astra",
+      "reasoning_effort": "low",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 30,
@@ -104,7 +499,7 @@
       "publish_time_cn": "2026-12-16 02:42",
       "pub_date": "2026-12-16 02:42",
       "cover_image": "https://assets-prd.ignimgs.com/2026/09/25/halooo-1790360640056.jpeg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/09/25/halooo-1790360640056.jpeg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/09/25/halooo-1790360640056.jpeg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -123,7 +518,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/27.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.3-astra",
+      "reasoning_effort": "low",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 25,
@@ -136,7 +540,7 @@
       "publish_time_cn": "2026-12-16 02:32",
       "pub_date": "2026-12-16 02:32",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/01/dominic-mclaughlin-1796136078521.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/01/dominic-mclaughlin-1796136078521.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/01/dominic-mclaughlin-1796136078521.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -155,7 +559,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/25.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.3-astra",
+      "reasoning_effort": "low",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 24,
@@ -299,7 +712,7 @@
       "publish_time_cn": "2026-12-16 00:23",
       "pub_date": "2026-12-16 00:23",
       "cover_image": "https://assets-prd.ignimgs.com/2026/09/03/untildawnthumb-1788445875392.png",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/09/03/untildawnthumb-1788445875392.png?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/09/03/untildawnthumb-1788445875392.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -318,7 +731,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/19.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.3-astra",
+      "reasoning_effort": "low",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 20,
@@ -472,7 +894,7 @@
       "publish_time_cn": "2026-12-15 23:03",
       "pub_date": "2026-12-15 23:03",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/14/crossfire-1797270803475.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/14/crossfire-1797270803475.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/14/crossfire-1797270803475.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -503,7 +925,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/12.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.3-astra",
+      "reasoning_effort": "low",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 13,
@@ -662,7 +1093,7 @@
       "publish_time_cn": "2026-12-15 21:19",
       "pub_date": "2026-12-15 21:19",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/15/divinity-community-update-screenshot-1797339843532.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/15/divinity-community-update-screenshot-1797339843532.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/15/divinity-community-update-screenshot-1797339843532.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -687,7 +1118,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/08.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.3-astra",
+      "reasoning_effort": "low",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 9,
@@ -807,7 +1247,7 @@
       "publish_time_cn": "2026-12-15 19:47",
       "pub_date": "2026-12-15 19:47",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/15/chris-pratt-1797335153611.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/15/chris-pratt-1797335153611.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/15/chris-pratt-1797335153611.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -839,7 +1279,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/06.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gpt-6.3-astra",
+      "reasoning_effort": "low",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 5,
@@ -987,5 +1436,5 @@
       "source_fetched_at": "2026-12-15T08:45:31+08:00"
     }
   ],
-  "total": 30
+  "total": 40
 }
