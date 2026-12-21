@@ -571,11 +571,11 @@ def parse_candidate_json_with_repair(
 def run(date: str) -> int:
     load_env_file()
     base_url = (os.environ.get("TRANSLATOR_BASE_URL") or os.environ.get("DEEPSEEK_BASE_URL") or "").strip() or DEFAULT_BASE_URL
-    api_key = resolve_api_key(base_url)
-    if not api_key:
-        print(f"NIGHTLY_STYLE_API_SKIP: {api_key_help(base_url)}")
-        return 0
     model = (os.environ.get("NIGHTLY_STYLE_MODEL") or os.environ.get("TRANSLATOR_MODEL") or "").strip() or DEFAULT_MODEL
+    api_key = resolve_api_key(base_url, model=model)
+    if not api_key:
+        print(f"NIGHTLY_STYLE_API_SKIP: {api_key_help(base_url, model=model)}")
+        return 0
 
     profile_path = REPO_ROOT / "STYLE_PROFILE.md"
     current_profile = read_text(profile_path, 30000)

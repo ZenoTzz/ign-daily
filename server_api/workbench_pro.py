@@ -107,6 +107,14 @@ class SuggestTitleRequest(BaseModel):
     category: str = Field(default="游戏新闻", max_length=64)
 
 
+class ModelTestRequest(BaseModel):
+    preset_id: str = Field(default="", max_length=160)
+    model: str = Field(default="", max_length=160)
+    base_url: str = Field(default="", max_length=400)
+    api_key_env: str = Field(default="", max_length=80)
+    thinking: str = Field(default="", max_length=32)
+
+
 def is_allowed_media_url(raw_url: str) -> bool:
     try:
         parsed = urlsplit(str(raw_url or "").strip())
@@ -200,27 +208,46 @@ def _load_env_map(app_dir: Path) -> dict[str, str]:
     return values
 
 
-def _resolve_translator_config(app_dir: Path) -> tuple[str, str, str]:
+def _load_merged_env(app_dir: Path) -> dict[str, str]:
+    merged = _load_env_map(app_dir)
+    for k, v in os.environ.items():
+        if v:
+            merged[k] = v
+    return merged
+
+
+def _resolve_translator_config(
+    app_dir: Path,
+    role: str = "fulltext",
+    override: dict[str, str] | None = None,
+) -> tuple[str, str, str, str]:
+    import api_provider as ap
+
     cfg_path = app_dir / "data" / "automation-config.json"
     cfg = json.loads(cfg_path.read_text(encoding="utf-8-sig")) if cfg_path.is_file() else {}
-    env_map = _load_env_map(app_dir)
-    base_url = (cfg.get("api_base_url") or os.environ.get("TRANSLATOR_BASE_URL") or env_map.get("TRANSLATOR_BASE_URL") or "https://api.deepseek.com").rstrip("/")
-    model = cfg.get("api_fulltext_model") or cfg.get("api_model") or env_map.get("TRANSLATOR_MODEL") or "deepseek-v4-pro"
-    low = base_url.lower()
-    if "deepseek" in low:
-        candidates = ("TRANSLATOR_API_KEY", "DEEPSEEK_API_KEY")
-    elif "googleapis.com" in low:
-        candidates = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TRANSLATOR_API_KEY")
-    else:
-        candidates = ("TRANSLATOR_API_KEY", "DEEPSEEK_API_KEY")
-    api_key = ""
-    for k in candidates:
-        api_key = os.environ.get(k) or env_map.get(k) or ""
-        if api_key:
-            break
+    resolved = ap.resolve_role_config(cfg, role=role)
+    if override:
+        preset_id = str(override.get("preset_id") or "").strip()
+        if preset_id:
+            fake_cfg = dict(cfg) if isinstance(cfg, dict) else {}
+            fake_cfg[f"api_{role}_preset"] = preset_id
+            fake_cfg.pop(f"api_{role}_model", None)
+            fake_cfg.pop(f"api_{role}_base_url", None)
+            fake_cfg.pop(f"api_{role}_key_env", None)
+            resolved = ap.resolve_role_config(fake_cfg, role=role)
+        for field in ("model", "base_url", "api_key_env", "thinking"):
+            val = str(override.get(field) or "").strip()
+            if val:
+                resolved[field] = val.rstrip("/") if field == "base_url" else val
+    base_url = resolved["base_url"]
+    model = resolved["model"]
+    key_env = resolved["api_key_env"]
+    thinking = resolved["thinking"]
+    env_map = _load_merged_env(app_dir)
+    api_key = ap.resolve_api_key(base_url, model=model, key_env=key_env, env_map=env_map)
     if not api_key:
-        raise HTTPException(status_code=503, detail="Translator API key is not configured on server")
-    return base_url, model, api_key
+        raise HTTPException(status_code=503, detail=ap.api_key_help(base_url, model=model, key_env=key_env))
+    return base_url, model, api_key, thinking
 
 
 def _match_dict_terms_for_text(app_dir: Path, text: str, limit: int = 25) -> list[tuple[str, str]]:
@@ -244,47 +271,103 @@ def _match_dict_terms_for_text(app_dir: Path, text: str, limit: int = 25) -> lis
     return hits
 
 
-def _call_chat_completions(base_url: str, model: str, api_key: str, messages: list[dict[str, str]], timeout: float = 60.0) -> str:
-    endpoint = base_url if base_url.endswith("/chat/completions") else f"{base_url}/chat/completions"
-    req_payload: dict[str, Any] = {
-        "model": model,
-        "messages": messages,
-    }
-    model_low = (model or "").strip().casefold()
-    if re.match(r"^gpt-(?:5\.6|6(?:\.\d+)?)(?:-|$)", model_low):
-        req_payload["max_completion_tokens"] = 2400
-        req_payload["reasoning_effort"] = "low"
-    elif re.match(r"^gemini(?:-|$)", model_low):
-        req_payload["temperature"] = 0.4
-        req_payload["max_tokens"] = 4096
-        req_payload["reasoning_effort"] = "medium"
+def _call_chat_completions_with_meta(
+    base_url: str,
+    model: str,
+    api_key: str,
+    messages: list[dict[str, str]],
+    timeout: float = 60.0,
+    thinking: str | None = None,
+    max_tokens: int | None = None,
+) -> tuple[str, dict[str, Any]]:
+    import api_provider as ap
+
+    effort = ap.normalize_reasoning_effort(thinking) if thinking is not None else None
+    claude_model = ap.is_claude_model(model)
+    openai_reasoning = ap.provider_from_base_url(base_url) == "generic" and ap.is_openai_reasoning_model(model)
+    gemini_model = ap.provider_from_base_url(base_url) == "gemini" or ap.is_gemini_model(model)
+    deepseek_model = ap.provider_from_base_url(base_url) == "deepseek" or ap.is_deepseek_model(model)
+    if claude_model:
+        endpoint = ap.anthropic_messages_endpoint(base_url)
+        req_payload = ap.build_anthropic_payload(
+            model=model,
+            messages=messages,
+            max_tokens=max_tokens or 1600,
+            effort=effort,
+            temperature=0.4,
+        )
+        headers = {
+            "Content-Type": "application/json",
+            "x-api-key": api_key,
+            "anthropic-version": "2023-06-01",
+            "User-Agent": "ign-daily-workbench/2.0",
+        }
     else:
-        req_payload["temperature"] = 0.4
-        req_payload["max_tokens"] = 1600
-    body = json.dumps(req_payload).encode("utf-8")
-    req = urllib.request.Request(
-        endpoint,
-        data=body,
-        headers={
+        endpoint = ap.chat_completions_endpoint(base_url)
+        req_payload = {
+            "model": model,
+            "messages": messages,
+        }
+        if openai_reasoning:
+            req_payload["max_completion_tokens"] = max_tokens or 2400
+            if effort is not None:
+                req_payload["reasoning_effort"] = effort
+        elif gemini_model:
+            req_payload["temperature"] = 0.4
+            req_payload["max_tokens"] = max_tokens or 4096
+            if effort is not None:
+                req_payload["reasoning_effort"] = effort
+        else:
+            req_payload["temperature"] = 0.4
+            req_payload["max_tokens"] = max_tokens or 1600
+            if deepseek_model:
+                if effort in (None, "none"):
+                    req_payload["thinking"] = {"type": "disabled"}
+                else:
+                    ds_effort = "max" if effort in ("xhigh", "max") else "high"
+                    req_payload["thinking"] = {"type": "enabled"}
+                    req_payload["reasoning_effort"] = ds_effort
+        headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
             "User-Agent": "ign-daily-workbench/2.0",
-        },
-        method="POST",
-    )
+        }
+    body = json.dumps(req_payload, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(endpoint, data=body, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             payload = json.loads(resp.read().decode("utf-8", errors="replace"))
     except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")[:200]
+        detail = exc.read().decode("utf-8", errors="replace")[:240]
         raise HTTPException(status_code=502, detail=f"LLM upstream HTTP {exc.code}: {detail}") from exc
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"LLM upstream failed: {type(exc).__name__}") from exc
+    if claude_model:
+        text, usage = ap.parse_anthropic_response(payload)
+        return text.strip(), usage
     choices = payload.get("choices") or []
     if not choices:
         raise HTTPException(status_code=502, detail="LLM returned no choices")
-    msg = choices[0].get("message") or {}
-    return str(msg.get("content") or "").strip()
+    ch = choices[0]
+    msg = ch.get("message") or {}
+    usage = payload.get("usage") if isinstance(payload.get("usage"), dict) else {}
+    usage = dict(usage)
+    usage["_finish_reason"] = str(ch.get("finish_reason") or "")
+    return str(msg.get("content") or "").strip(), usage
+
+
+def _call_chat_completions(
+    base_url: str,
+    model: str,
+    api_key: str,
+    messages: list[dict[str, str]],
+    timeout: float = 60.0,
+    thinking: str | None = None,
+) -> str:
+    text, _usage = _call_chat_completions_with_meta(
+        base_url, model, api_key, messages, timeout=timeout, thinking=thinking
+    )
+    return text
 
 
 def _parse_rewrite_candidates(raw: str) -> list[dict[str, str]]:
@@ -1294,7 +1377,7 @@ def register_workbench_pro_routes(app: FastAPI, core: Any) -> None:
     ) -> dict[str, Any]:
         core.validate_article_date(date)
         _validate_article_id(article_id)
-        base_url, model, api_key = _resolve_translator_config(core.APP_DIR)
+        base_url, model, api_key, thinking = _resolve_translator_config(core.APP_DIR, role="fulltext")
 
         style_map = {
             "natural": "更符合中文游戏媒体阅读习惯、自然流畅、去翻译腔，同时严格保留全部事实与引语归属。",
@@ -1332,7 +1415,7 @@ def register_workbench_pro_routes(app: FastAPI, core: Any) -> None:
         raw = _call_chat_completions(base_url, model, api_key, [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
-        ])
+        ], thinking=thinking)
         candidates = _parse_rewrite_candidates(raw)
         return {"ok": True, "model": model, "exemplars_used": len(exemplars), "candidates": candidates}
 
@@ -1345,7 +1428,7 @@ def register_workbench_pro_routes(app: FastAPI, core: Any) -> None:
     ) -> dict[str, Any]:
         core.validate_article_date(date)
         _validate_article_id(article_id)
-        base_url, model, api_key = _resolve_translator_config(core.APP_DIR)
+        base_url, model, api_key, thinking = _resolve_translator_config(core.APP_DIR, role="title")
         exemplars = _retrieve_exemplars(
             core.APP_DIR,
             kind="title",
@@ -1369,7 +1452,7 @@ def register_workbench_pro_routes(app: FastAPI, core: Any) -> None:
         raw = _call_chat_completions(base_url, model, api_key, [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
-        ])
+        ], thinking=thinking)
         text = raw.strip()
         m = re.search(r"```(?:json)?\s*(\{.*?\}|\[.*?\])\s*```", text, re.S)
         if m:
@@ -1508,3 +1591,116 @@ def register_workbench_pro_routes(app: FastAPI, core: Any) -> None:
     @app.get("/ops/health")
     def ops_health(user=Depends(core.current_user)) -> dict[str, Any]:
         return _ops_health_impl(core)
+
+    @app.get("/models/status")
+    def get_models_status(user=Depends(core.current_user)) -> dict[str, Any]:
+        import api_provider as ap
+
+        cfg_path = core.APP_DIR / "data" / "automation-config.json"
+        cfg = core.read_json(cfg_path, {}) if cfg_path.is_file() else {}
+        env_map = _load_merged_env(core.APP_DIR)
+        key_slots = []
+        for env_name, label in ap.KNOWN_KEY_SLOTS:
+            val = str(env_map.get(env_name) or "").strip()
+            key_slots.append({
+                "env": env_name,
+                "label": label,
+                "configured": bool(val),
+                "preview": ap.mask_api_key(val) if val else "",
+            })
+        active = {
+            "title": ap.resolve_role_config(cfg, role="title"),
+            "fulltext": ap.resolve_role_config(cfg, role="fulltext"),
+            "nightly": ap.resolve_role_config(cfg, role="nightly"),
+        }
+        presets = []
+        for item in (cfg.get("api_models") or []) if isinstance(cfg, dict) else []:
+            if not isinstance(item, dict):
+                continue
+            model_id = str(item.get("model") or "").strip()
+            if not model_id:
+                continue
+            base_url = str(item.get("base_url") or cfg.get("api_base_url") or "https://api.apikey.fan/v1").strip().rstrip("/")
+            key_env = str(item.get("api_key_env") or "").strip()
+            has_key = bool(ap.resolve_api_key(base_url, model=model_id, key_env=key_env, env_map=env_map))
+            presets.append({
+                "id": str(item.get("id") or model_id).strip(),
+                "label": str(item.get("label") or model_id).strip(),
+                "model": model_id,
+                "base_url": base_url,
+                "api_key_env": key_env,
+                "default_thinking": str(item.get("default_thinking") or "disabled").strip(),
+                "ready": has_key,
+            })
+        return {"ok": True, "key_slots": key_slots, "active": active, "presets": presets}
+
+    @app.post("/models/test")
+    def test_model_connection(
+        payload: ModelTestRequest,
+        user=Depends(core.current_user),
+    ) -> dict[str, Any]:
+        import api_provider as ap
+
+        override = {
+            "preset_id": payload.preset_id,
+            "model": payload.model,
+            "base_url": payload.base_url,
+            "api_key_env": payload.api_key_env,
+            "thinking": payload.thinking,
+        }
+        started = time.monotonic()
+        cfg_path = core.APP_DIR / "data" / "automation-config.json"
+        cfg = core.read_json(cfg_path, {}) if cfg_path.is_file() else {}
+        resolved_preview = ap.resolve_role_config(cfg, role="fulltext")
+        if payload.preset_id:
+            fake_cfg = dict(cfg) if isinstance(cfg, dict) else {}
+            fake_cfg["api_fulltext_preset"] = payload.preset_id
+            fake_cfg.pop("api_fulltext_model", None)
+            fake_cfg.pop("api_fulltext_base_url", None)
+            fake_cfg.pop("api_fulltext_key_env", None)
+            resolved_preview = ap.resolve_role_config(fake_cfg, role="fulltext")
+        for field in ("model", "base_url", "api_key_env", "thinking"):
+            val = str(override.get(field) or "").strip()
+            if val:
+                resolved_preview[field] = val.rstrip("/") if field == "base_url" else val
+        try:
+            base_url, model, api_key, thinking = _resolve_translator_config(core.APP_DIR, role="fulltext", override=override)
+            text, usage = _call_chat_completions_with_meta(
+                base_url,
+                model,
+                api_key,
+                [
+                    {"role": "system", "content": "Return strict JSON only."},
+                    {"role": "user", "content": "Return {\"ok\": true}"},
+                ],
+                timeout=30.0,
+                thinking=thinking,
+                max_tokens=512 if ap.is_gemini_model(model) else 256,
+            )
+            return {
+                "ok": True,
+                "preset_id": resolved_preview["preset_id"],
+                "model": model,
+                "base_url": base_url,
+                "api_key_env": resolved_preview["api_key_env"],
+                "thinking": thinking,
+                "latency_ms": int((time.monotonic() - started) * 1000),
+                "finish_reason": str(usage.get("_finish_reason") or ""),
+                "reply": text[:160],
+                "usage": {k: v for k, v in usage.items() if not str(k).startswith("_")},
+                "error": "",
+            }
+        except HTTPException as exc:
+            return {
+                "ok": False,
+                "preset_id": resolved_preview["preset_id"],
+                "model": resolved_preview["model"],
+                "base_url": resolved_preview["base_url"],
+                "api_key_env": resolved_preview["api_key_env"],
+                "thinking": resolved_preview["thinking"],
+                "latency_ms": int((time.monotonic() - started) * 1000),
+                "finish_reason": "",
+                "reply": "",
+                "usage": {},
+                "error": str(exc.detail),
+            }

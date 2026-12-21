@@ -207,13 +207,15 @@ def main() -> int:
     failure = failures.get("items", {}).get(str(aid), {})
     body = str(source.get("body_en") or "")
     paragraphs = [p.strip() for p in re.split(r"\n{1,}", body) if p.strip()]
+    doctor_model = os.environ.get("TRANSLATOR_MODEL") or os.environ.get("DEEPSEEK_MODEL") or "deepseek-v4-flash"
+    doctor_base = os.environ.get("TRANSLATOR_BASE_URL") or os.environ.get("DEEPSEEK_BASE_URL") or "https://api.deepseek.com"
     result = diagnose(
         article=article,
         paragraphs_en=paragraphs,
         issues=failure.get("audit_issues") or [],
-        api_key=resolve_api_key(os.environ.get("TRANSLATOR_BASE_URL") or os.environ.get("DEEPSEEK_BASE_URL") or "https://api.deepseek.com"),
-        model=os.environ.get("TRANSLATOR_MODEL") or os.environ.get("DEEPSEEK_MODEL") or "deepseek-v4-flash",
-        base_url=os.environ.get("TRANSLATOR_BASE_URL") or os.environ.get("DEEPSEEK_BASE_URL") or "https://api.deepseek.com",
+        api_key=resolve_api_key(doctor_base, model=doctor_model),
+        model=doctor_model,
+        base_url=doctor_base,
     )
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0

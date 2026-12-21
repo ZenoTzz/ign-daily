@@ -177,29 +177,42 @@ export IGN_DAILY_SKIP_GIT=1
 export IGN_DAILY_DOUBAN_LOOKUP="${IGN_DAILY_DOUBAN_LOOKUP:-1}"
 load_automation_config() {
   eval "\$(\$PY - <<'PYCONF'
-import json, shlex
+import json, shlex, sys
 from pathlib import Path
+sys.path.insert(0, '$APP_DIR/scripts')
+from api_provider import resolve_role_config
 path = Path('$APP_DIR/data/automation-config.json')
 data = json.loads(path.read_text(encoding='utf-8-sig')) if path.exists() else {}
 def emit(key, value):
     print(f"export {key}={shlex.quote(str(value if value is not None else ''))}")
+title_cfg = resolve_role_config(data, 'title')
+full_cfg = resolve_role_config(data, 'fulltext')
 emit('TITLE_TRANSLATOR', data.get('title_translator', 'openclaw'))
 emit('FULLTEXT_TRANSLATOR', data.get('fulltext_translator', 'openclaw'))
-emit('API_BASE_URL', data.get('api_base_url') or 'https://api.deepseek.com')
-emit('API_TITLE_MODEL', data.get('api_title_model') or data.get('api_model') or 'deepseek-v4-flash')
-emit('API_FULLTEXT_MODEL', data.get('api_fulltext_model') or data.get('api_model') or 'deepseek-v4-pro')
-emit('API_TITLE_THINKING', data.get('api_title_thinking') or 'disabled')
-emit('API_FULLTEXT_THINKING', data.get('api_fulltext_thinking') or 'disabled')
+emit('API_BASE_URL', full_cfg['base_url'] or data.get('api_base_url') or 'https://api.apikey.fan/v1')
+emit('API_TITLE_MODEL', title_cfg['model'])
+emit('API_TITLE_BASE_URL', title_cfg['base_url'])
+emit('API_TITLE_KEY_ENV', title_cfg['api_key_env'])
+emit('API_TITLE_THINKING', title_cfg['thinking'])
+emit('API_FULLTEXT_MODEL', full_cfg['model'])
+emit('API_FULLTEXT_BASE_URL', full_cfg['base_url'])
+emit('API_FULLTEXT_KEY_ENV', full_cfg['api_key_env'])
+emit('API_FULLTEXT_THINKING', full_cfg['thinking'])
 batch = str(data.get('api_fulltext_batch') or '5').strip().lower()
 emit('API_FULLTEXT_LIMIT', '999' if batch == 'all' else batch)
 PYCONF
 )"
 }
 api_key_available() {
-  \$PY - <<'PYKEY'
-import os
+  local base_url="\${1:-}"
+  local model="\${2:-}"
+  local key_env="\${3:-}"
+  \$PY - "\$base_url" "\$model" "\$key_env" <<'PYKEY'
+import os, sys
 from pathlib import Path
-keys = {}
+sys.path.insert(0, '$APP_DIR/scripts')
+from api_provider import resolve_api_key
+keys = dict(os.environ)
 p = Path('$APP_DIR/.env')
 if p.exists():
     for line in p.read_text(encoding='utf-8-sig').splitlines():
@@ -207,14 +220,14 @@ if p.exists():
         if line and not line.startswith('#') and '=' in line:
             k, v = line.split('=', 1)
             keys[k.strip()] = v.strip().strip('"').strip("'")
-base_url = os.environ.get('API_BASE_URL', '').lower()
-if 'deepseek' in base_url:
-    candidates = ['TRANSLATOR_API_KEY', 'DEEPSEEK_API_KEY']
-elif 'googleapis.com' in base_url:
-    candidates = ['GEMINI_API_KEY', 'GOOGLE_API_KEY', 'TRANSLATOR_API_KEY']
+arg_base, arg_model, arg_env = (sys.argv[1:4] + ['', '', ''])[:3]
+if arg_base or arg_model or arg_env:
+    ok = bool(resolve_api_key(arg_base, model=arg_model, key_env=arg_env, env_map=keys))
 else:
-    candidates = ['TRANSLATOR_API_KEY']
-print('1' if any(keys.get(k) for k in candidates) else '0')
+    ok_title = bool(resolve_api_key(os.environ.get('API_TITLE_BASE_URL', os.environ.get('API_BASE_URL', '')), model=os.environ.get('API_TITLE_MODEL', ''), key_env=os.environ.get('API_TITLE_KEY_ENV', ''), env_map=keys))
+    ok_full = bool(resolve_api_key(os.environ.get('API_FULLTEXT_BASE_URL', os.environ.get('API_BASE_URL', '')), model=os.environ.get('API_FULLTEXT_MODEL', ''), key_env=os.environ.get('API_FULLTEXT_KEY_ENV', ''), env_map=keys))
+    ok = ok_title or ok_full
+print('1' if ok else '0')
 PYKEY
 }
 with_write_lock() {
@@ -234,9 +247,10 @@ load_automation_config
 cd "$APP_DIR"
 $PY scripts/ign_rss_incremental.py --lookback-days 2
 $PY scripts/article_cache.py --recent 2 --missing --limit 20 --max-seconds 115 || true
-if [[ "$(api_key_available)" == "1" && ( "$TITLE_TRANSLATOR" == "api" || "$TITLE_TRANSLATOR" == "deepseek" ) ]]; then
-  export TRANSLATOR_BASE_URL="$API_BASE_URL"
+if [[ "$(api_key_available "$API_TITLE_BASE_URL" "$API_TITLE_MODEL" "$API_TITLE_KEY_ENV")" == "1" && ( "$TITLE_TRANSLATOR" == "api" || "$TITLE_TRANSLATOR" == "deepseek" ) ]]; then
+  export TRANSLATOR_BASE_URL="$API_TITLE_BASE_URL"
   export TRANSLATOR_MODEL="$API_TITLE_MODEL"
+  export TRANSLATOR_API_KEY_ENV="$API_TITLE_KEY_ENV"
   export TRANSLATOR_TITLE_LIMIT=30
   export TRANSLATOR_API_TIMEOUT_SECONDS=180
   export TRANSLATOR_THINKING_MODE="$API_TITLE_THINKING"
@@ -260,8 +274,9 @@ if [[ "$(api_key_available)" != "1" ]]; then
   exit 78
 fi
 if [[ "$TITLE_TRANSLATOR" == "api" || "$TITLE_TRANSLATOR" == "deepseek" ]]; then
-  export TRANSLATOR_BASE_URL="$API_BASE_URL"
+  export TRANSLATOR_BASE_URL="$API_TITLE_BASE_URL"
   export TRANSLATOR_MODEL="$API_TITLE_MODEL"
+  export TRANSLATOR_API_KEY_ENV="$API_TITLE_KEY_ENV"
   export TRANSLATOR_TITLE_LIMIT=30
   export TRANSLATOR_API_TIMEOUT_SECONDS=180
   export TRANSLATOR_THINKING_MODE="$API_TITLE_THINKING"
@@ -270,8 +285,9 @@ if [[ "$TITLE_TRANSLATOR" == "api" || "$TITLE_TRANSLATOR" == "deepseek" ]]; then
   $PY scripts/translate_titles_deepseek.py --all
 fi
 if [[ "$FULLTEXT_TRANSLATOR" == "api" || "$FULLTEXT_TRANSLATOR" == "deepseek" ]]; then
-  export TRANSLATOR_BASE_URL="$API_BASE_URL"
+  export TRANSLATOR_BASE_URL="$API_FULLTEXT_BASE_URL"
   export TRANSLATOR_MODEL="$API_FULLTEXT_MODEL"
+  export TRANSLATOR_API_KEY_ENV="$API_FULLTEXT_KEY_ENV"
   export TRANSLATOR_FULLTEXT_LIMIT="$API_FULLTEXT_LIMIT"
   export TRANSLATOR_API_TIMEOUT_SECONDS=900
   export TRANSLATOR_FULLTEXT_TIME_BUDGET_SECONDS=3300

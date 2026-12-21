@@ -188,9 +188,10 @@ def run(date: str, article_id: int) -> int:
         model = model_info["model"]
         label = model_info.get("label") or model_label(model)
         model_base_url = model_info.get("base_url") or base_url
-        api_key = resolve_api_key(model_base_url)
+        model_key_env = str(model_info.get("api_key_env") or "").strip()
+        api_key = resolve_api_key(model_base_url, model=model, key_env=model_key_env)
         if not api_key:
-            raise RuntimeError(api_key_help(model_base_url))
+            raise RuntimeError(api_key_help(model_base_url, model=model, key_env=model_key_env))
         print(f"[COMPARE] #{article_id} {idx}: {label} ({model})")
         translated = translate_once(
             api_key=api_key,

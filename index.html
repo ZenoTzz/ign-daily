@@ -44,13 +44,13 @@
   <link rel="stylesheet" href="assets/home.css?v=20260906ui2">
   <link rel="stylesheet" href="assets/workspace-ui.css?v=20260711loginfix1">
   <script defer src="assets/exceljs.min.js"></script>
-  <script defer src="assets/app.js?v=20261221neon"></script>
+  <script defer src="assets/app.js?v=20261221switcher"></script>
   <script defer src="assets/alpine.min.js"></script>
   <link rel="stylesheet" href="assets/compliance.css?v=20260710beian2">
   <script defer src="assets/compliance.js?v=20260709beian1"></script>
 <link rel="stylesheet" href="assets/session-ui.css?v=20260906ui2">
 <script defer src="assets/session-ui.js?v=20260906webfix1"></script>
-<link rel="stylesheet" href="assets/workbench-pro.css?v=20261209pro1">
+<link rel="stylesheet" href="assets/workbench-pro.css?v=20261221switcher">
 <script defer src="assets/workbench-pro.js?v=20261209pro1"></script>
 </head>
 <body class="home-page">
@@ -192,7 +192,7 @@
           <button @click="refreshAll()" :disabled="loading" class="nav-btn desktop-utility" title="刷新" aria-label="刷新">
             <svg><use href="#icon-refresh"/></svg>
           </button>
-          <button @click="showSettings = true" class="nav-btn desktop-utility" title="设置" aria-label="设置">
+          <button @click="showSettings = true; loadModelStatus()" class="nav-btn desktop-utility" title="设置" aria-label="设置">
             <svg><use href="#icon-settings"/></svg>
           </button>
           <span class="account-status" :class="apiUser ? 'online' : ''" :title="apiUser ? `已登录：${apiUser}` : '未登录'"></span>
@@ -223,6 +223,36 @@
             <span x-text="`${allArticleCount} 条新闻，${titleReadyCount} 条已完成标题摘要`"></span>
           </p>
           <p class="workbench-subtitle workflow-hint">选择新闻，提交翻译，打开译文校对。<span x-text="nextTranslationWindow()"></span></p>
+          <div x-show="apiUser" x-cloak class="wb-model-bar" aria-label="快捷模型切换">
+            <span class="wb-model-pill">
+              <span class="wb-key-dot" :class="isPresetReady(quickModelPreset) ? 'ok' : 'warn'" :title="isPresetReady(quickModelPreset) ? '服务器 Key 已就绪' : '缺少对应 Key 槽位'"></span>
+              <span>翻译模型</span>
+            </span>
+            <select class="wb-model-select" :value="quickModelPreset" @change="applyQuickModelPreset($event.target.value, { applyDefaultThinking: true })" aria-label="选择翻译模型">
+              <template x-for="m in normalizeApiModels(automationConfig.api_models)" :key="`quick-${m.id}`">
+                <option :value="m.id" x-text="presetOptionLabel(m)"></option>
+              </template>
+            </select>
+            <select class="wb-model-select wb-model-select-sm" :value="quickModelThinking" @change="applyQuickModelThinking($event.target.value)" aria-label="思考强度">
+              <option value="disabled">不思考</option>
+              <option value="low">low</option>
+              <option value="medium">medium</option>
+              <option value="high">high</option>
+              <option value="xhigh">xhigh</option>
+              <option value="max">max</option>
+            </select>
+            <button type="button" class="btn btn-primary wb-model-btn" :disabled="automationSaving" @click="saveQuickModelSwitch()">
+              <span x-text="automationSaving ? '保存中…' : '切换并保存'"></span>
+            </button>
+            <button type="button" class="btn btn-ghost wb-model-btn" :disabled="modelTesting" @click="testModelConnection()">
+              <span x-text="modelTesting ? '测通中…' : '测通'"></span>
+            </button>
+            <button type="button" class="btn btn-ghost wb-model-btn" @click="showSettings = true; automationExpanded = true; loadModelStatus()">高级设置</button>
+            <span x-show="modelTestMessage" class="wb-model-status" :class="modelTestOk === true ? 'ok' : (modelTestOk === false ? 'err' : '')" x-text="modelTestMessage"></span>
+          </div>
+          <p x-show="!apiUser" x-cloak class="workbench-subtitle" style="margin-top:0.35rem; font-size:0.78rem;">
+            当前模型：<strong x-text="formatTranslatorModel(automationConfig.api_fulltext_model || automationConfig.api_model)"></strong>
+          </p>
         </div>
         <div class="workbench-metrics">
           <div class="metric-card metric-amber">
@@ -777,9 +807,18 @@
           <span x-text="automationExpanded ? '收起' : '展开'"></span>
         </button>
         <div x-show="automationExpanded" style="margin-top:0.75rem;">
-          <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom:0.75rem;">
-            这里只切换流程和模型。API Key 仍放在 GitHub Actions Secrets，不会写入网页或仓库。
+          <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom:0.6rem;">
+            保存后立即在服务器生效，所有 API Key 均保存在服务器 <code>/srv/ign-daily/.env</code> 中，不会写入网页或仓库。
           </p>
+          <div x-show="modelKeySlots.length" class="wb-key-slots">
+            <template x-for="slot in modelKeySlots" :key="slot.env">
+              <span class="wb-key-slot-chip" :class="slot.configured ? '' : 'missing'">
+                <span class="wb-key-dot" :class="slot.configured ? 'ok' : 'warn'"></span>
+                <span x-text="slot.label"></span>
+                <code x-text="slot.configured ? slot.preview : '未配置'"></code>
+              </span>
+            </template>
+          </div>
           <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0.6rem;">
             <label>标题/摘要
               <select x-model="automationConfig.title_translator" style="width:100%; margin-top:0.35rem;">
@@ -804,23 +843,23 @@
 
           <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.6rem; margin-top:0.75rem;">
             <label>标题/摘要模型
-              <select x-model="automationConfig.api_title_model" style="width:100%; margin-top:0.35rem;">
-                <template x-for="m in normalizeApiModels(automationConfig.api_models)" :key="`title-${m.model}`">
-                  <option :value="m.model" x-text="m.label"></option>
+              <select x-model="automationConfig.api_title_preset" style="width:100%; margin-top:0.35rem;">
+                <template x-for="m in normalizeApiModels(automationConfig.api_models)" :key="`title-${m.id}`">
+                  <option :value="m.id" x-text="presetOptionLabel(m)"></option>
                 </template>
               </select>
             </label>
             <label>正文模型
-              <select x-model="automationConfig.api_fulltext_model" style="width:100%; margin-top:0.35rem;">
-                <template x-for="m in normalizeApiModels(automationConfig.api_models)" :key="`full-${m.model}`">
-                  <option :value="m.model" x-text="m.label"></option>
+              <select x-model="automationConfig.api_fulltext_preset" style="width:100%; margin-top:0.35rem;">
+                <template x-for="m in normalizeApiModels(automationConfig.api_models)" :key="`full-${m.id}`">
+                  <option :value="m.id" x-text="presetOptionLabel(m)"></option>
                 </template>
               </select>
             </label>
             <label>夜间学习模型
-              <select x-model="automationConfig.api_nightly_model" style="width:100%; margin-top:0.35rem;">
-                <template x-for="m in normalizeApiModels(automationConfig.api_models)" :key="`nightly-${m.model}`">
-                  <option :value="m.model" x-text="m.label"></option>
+              <select x-model="automationConfig.api_nightly_preset" style="width:100%; margin-top:0.35rem;">
+                <template x-for="m in normalizeApiModels(automationConfig.api_models)" :key="`nightly-${m.id}`">
+                  <option :value="m.id" x-text="presetOptionLabel(m)"></option>
                 </template>
               </select>
             </label>
@@ -877,6 +916,22 @@
                     <label>Model ID<input type="text" x-model="m.model" style="width:100%; margin-top:0.25rem;"></label>
                     <button @click="removeApiModel(i)" class="btn btn-ghost">删除</button>
                   </div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:0.45rem;">
+                    <label>预设 ID<input type="text" x-model="m.id" placeholder="留空默认同 Model ID" style="width:100%; margin-top:0.25rem;"></label>
+                    <label>默认思考
+                      <select x-model="m.default_thinking" style="width:100%; margin-top:0.25rem;">
+                        <option value="disabled">关闭</option><option value="low">low</option><option value="medium">medium</option><option value="high">high</option><option value="xhigh">xhigh</option><option value="max">max</option>
+                      </select>
+                    </label>
+                  </div>
+                  <label style="display:block; margin-top:0.45rem;">Key 槽位
+                    <select x-model="m.api_key_env" style="width:100%; margin-top:0.25rem;">
+                      <option value="">自动匹配</option>
+                      <template x-for="slot in modelKeySlots" :key="`slot-${slot.env}`">
+                        <option :value="slot.env" x-text="`${slot.label} (${slot.env})`"></option>
+                      </template>
+                    </select>
+                  </label>
                   <label style="display:block; margin-top:0.45rem;">Base URL<input type="text" x-model="m.base_url" style="width:100%; margin-top:0.25rem;"></label>
                   <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0.5rem; margin-top:0.45rem;">
                     <label>命中价/1M<input type="number" step="0.000001" x-model="m.input_cache_hit_usd_per_million" style="width:100%; margin-top:0.25rem;"></label>
@@ -896,10 +951,14 @@
             <button @click="saveAutomationConfig()" :disabled="automationSaving" class="btn btn-primary">
               <span x-text="automationSaving ? '保存中...' : '保存自动化开关'"></span>
             </button>
+            <button @click="testModelConnection(automationConfig.api_fulltext_preset)" :disabled="modelTesting" class="btn btn-ghost">
+              <span x-text="modelTesting ? '测通中...' : '测试正文模型'"></span>
+            </button>
             <button @click="runApiTranslationNow()" :disabled="automationSaving || automationTriggering" class="btn btn-green">
               <span x-text="automationTriggering ? '触发中...' : '立即处理翻译队列'"></span>
             </button>
           </div>
+          <p x-show="modelTestMessage" class="wb-model-status" :class="modelTestOk === true ? 'ok' : (modelTestOk === false ? 'err' : '')" style="margin-top:0.5rem;" x-text="modelTestMessage"></p>
         </div>
       </div>
     </div>

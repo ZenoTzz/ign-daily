@@ -31,11 +31,16 @@ from typing import Any
 from runtime_write_lock import RuntimeConflict, write_lock, atomic_json
 from common_paths import DATA_DIR, REPO_ROOT, configure_utf8_stdio, dict_path, env_paths
 from api_provider import (
+    anthropic_messages_endpoint,
     api_key_help,
+    build_anthropic_payload,
     chat_completions_endpoint,
+    is_claude_model,
+    is_deepseek_model,
     is_gemini_model,
     is_openai_reasoning_model,
     normalize_reasoning_effort,
+    parse_anthropic_response,
     provider_from_base_url,
     resolve_api_key,
 )
@@ -380,45 +385,65 @@ def apply_thinking_mode(payload: dict[str, Any]) -> None:
 
 
 def call_deepseek_response(api_key: str, model: str, base_url: str, messages: list[dict[str, str]], max_tokens: int | None = None) -> tuple[str, dict[str, Any]]:
-    endpoint = chat_completions_endpoint(base_url)
     provider = provider_from_base_url(base_url)
+    claude_model = is_claude_model(model)
     openai_reasoning = provider == "generic" and is_openai_reasoning_model(model)
     gemini_model = provider == "gemini" or is_gemini_model(model)
-    payload = {
-        "model": model,
-        "messages": messages,
-        "stream": False,
-        "response_format": {"type": "json_object"},
-    }
-    if openai_reasoning:
-        # GPT-5.6/GPT-6 reasoning requests use max_completion_tokens and
-        # omit temperature and DeepSeek's proprietary thinking field.
-        payload["max_completion_tokens"] = max_tokens or 1200
+    deepseek_model = provider == "deepseek" or is_deepseek_model(model)
+    if claude_model:
+        endpoint = anthropic_messages_endpoint(base_url)
         effort = normalize_reasoning_effort()
-        if effort is not None:
-            payload["reasoning_effort"] = effort
-    elif gemini_model:
-        # Gemini models on OpenAI-compatible relays accept standard
-        # reasoning_effort and must not receive DeepSeek's thinking field.
-        payload["temperature"] = 0.2
-        payload["max_tokens"] = max_tokens or 1200
-        effort = normalize_reasoning_effort()
-        if effort is not None:
-            payload["reasoning_effort"] = effort
+        payload = build_anthropic_payload(
+            model=model,
+            messages=messages,
+            max_tokens=max_tokens or 1200,
+            effort=effort,
+            temperature=0.2,
+        )
+        headers = {
+            "x-api-key": api_key,
+            "anthropic-version": "2023-06-01",
+            "Content-Type": "application/json; charset=utf-8",
+            "Accept": "application/json",
+        }
     else:
-        payload["temperature"] = 0.2
-        payload["max_tokens"] = max_tokens or 1200
-    if not gemini_model and not openai_reasoning:
-        apply_thinking_mode(payload)
+        endpoint = chat_completions_endpoint(base_url)
+        payload = {
+            "model": model,
+            "messages": messages,
+            "stream": False,
+            "response_format": {"type": "json_object"},
+        }
+        if openai_reasoning:
+            # GPT-5.6/GPT-6 reasoning requests use max_completion_tokens and
+            # omit temperature and DeepSeek's proprietary thinking field.
+            payload["max_completion_tokens"] = max_tokens or 1200
+            effort = normalize_reasoning_effort()
+            if effort is not None:
+                payload["reasoning_effort"] = effort
+        elif gemini_model:
+            # Gemini models on OpenAI-compatible relays accept standard
+            # reasoning_effort and must not receive DeepSeek's thinking field.
+            payload["temperature"] = 0.2
+            payload["max_tokens"] = max_tokens or 1200
+            effort = normalize_reasoning_effort()
+            if effort is not None:
+                payload["reasoning_effort"] = effort
+        else:
+            payload["temperature"] = 0.2
+            payload["max_tokens"] = max_tokens or 1200
+        if deepseek_model or (provider not in {"gemini", "generic"} and not openai_reasoning):
+            apply_thinking_mode(payload)
+        headers = {
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json; charset=utf-8",
+            "Accept": "application/json",
+        }
     req = urllib.request.Request(
         endpoint,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
         method="POST",
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json; charset=utf-8",
-            "Accept": "application/json",
-        },
+        headers=headers,
     )
     try:
         api_timeout = int(os.environ.get("TRANSLATOR_API_TIMEOUT_SECONDS") or "180")
@@ -445,6 +470,8 @@ def call_deepseek_response(api_key: str, model: str, base_url: str, messages: li
         delay = min(15, 2 ** attempt)
         print(f"[RETRY] transient API failure; attempt {attempt + 1}/{api_attempts} in {delay}s")
         time.sleep(delay)
+    if claude_model:
+        return parse_anthropic_response(data)
     choice = data["choices"][0]
     usage = data.get("usage") or {}
     usage["_finish_reason"] = choice.get("finish_reason") or ""
@@ -487,12 +514,11 @@ def normalize_result(result: dict[str, Any]) -> dict[str, Any]:
 def translate_date(date: str, limit: int = 8) -> int:
     load_env_file()
     base_url = (os.environ.get("TRANSLATOR_BASE_URL") or os.environ.get("DEEPSEEK_BASE_URL") or "").strip() or DEFAULT_BASE_URL
-    api_key = resolve_api_key(base_url)
-    if not api_key:
-        print(f"API_TITLE_SKIP: {api_key_help(base_url)}")
-        return 0
-
     model = (os.environ.get("TRANSLATOR_MODEL") or os.environ.get("DEEPSEEK_MODEL") or "").strip() or DEFAULT_MODEL
+    api_key = resolve_api_key(base_url, model=model)
+    if not api_key:
+        print(f"API_TITLE_SKIP: {api_key_help(base_url, model=model)}")
+        return 0
     title_max_tokens = int(os.environ.get("TRANSLATOR_TITLE_MAX_TOKENS") or "4000")
 
     day_dir = DATA_DIR / date

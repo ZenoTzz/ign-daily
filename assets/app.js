@@ -333,75 +333,131 @@ function appData() {
       nightly_learner: 'codex',
       api_provider: 'openai-compatible',
       api_model: 'gemini-4-neon',
+      api_title_preset: 'gemini-4-neon',
       api_title_model: 'gemini-4-neon',
+      api_title_base_url: 'https://api.apikey.fan/v1',
+      api_title_key_env: 'APIKEY_FAN_GEMINI_KEY',
+      api_fulltext_preset: 'gemini-4-neon',
       api_fulltext_model: 'gemini-4-neon',
-      api_nightly_model: 'deepseek-v4-flash',
+      api_fulltext_base_url: 'https://api.apikey.fan/v1',
+      api_fulltext_key_env: 'APIKEY_FAN_GEMINI_KEY',
+      api_nightly_preset: 'deepseek-flash',
+      api_nightly_model: 'deepseek-flash',
+      api_nightly_base_url: 'https://api.apikey.fan/v1',
+      api_nightly_key_env: 'APIKEY_FAN_DEEPSEEK_KEY',
       api_title_thinking: 'medium',
       api_fulltext_thinking: 'medium',
       api_nightly_thinking: 'disabled',
       api_compare_thinking: 'disabled',
       api_base_url: 'https://api.apikey.fan/v1',
       api_fulltext_batch: 'all',
-      compare_models: ['deepseek-v4-pro', 'deepseek-v4-flash'],
+      compare_models: ['deepseek-v4-pro', 'deepseek-flash'],
       api_models: [
         {
-          label: 'Gemini 4 Neon',
+          id: 'gemini-4-neon',
+          label: 'Gemini 4 Neon（特价 1x · 主力旗舰）',
           model: 'gemini-4-neon',
           base_url: 'https://api.apikey.fan/v1',
+          provider: 'openai-compatible',
+          api_key_env: 'APIKEY_FAN_GEMINI_KEY',
+          default_thinking: 'medium',
           input_cache_hit_usd_per_million: '',
           input_cache_miss_usd_per_million: '',
           output_usd_per_million: ''
         },
         {
-          label: 'GPT-6.3 Astra',
+          id: 'gemini-4-carbon',
+          label: 'Gemini 4 Carbon（特价 1x · 高速轻量）',
+          model: 'gemini-4-carbon',
+          base_url: 'https://api.apikey.fan/v1',
+          provider: 'openai-compatible',
+          api_key_env: 'APIKEY_FAN_GEMINI_KEY',
+          default_thinking: 'low',
+          input_cache_hit_usd_per_million: '',
+          input_cache_miss_usd_per_million: '',
+          output_usd_per_million: ''
+        },
+        {
+          id: 'claude-sonnet-5-5',
+          label: 'Claude Sonnet 5.5（外接 2.5x · 文风自然）',
+          model: 'claude-sonnet-5-5',
+          base_url: 'https://api.apikey.fan/v1',
+          provider: 'anthropic',
+          api_key_env: 'APIKEY_FAN_CLAUDE_KEY',
+          default_thinking: 'disabled',
+          input_cache_hit_usd_per_million: '',
+          input_cache_miss_usd_per_million: '',
+          output_usd_per_million: ''
+        },
+        {
+          id: 'claude-haiku-5-5',
+          label: 'Claude Haiku 5.5（外接 2.5x · 极速便宜）',
+          model: 'claude-haiku-5-5',
+          base_url: 'https://api.apikey.fan/v1',
+          provider: 'anthropic',
+          api_key_env: 'APIKEY_FAN_CLAUDE_KEY',
+          default_thinking: 'disabled',
+          input_cache_hit_usd_per_million: '',
+          input_cache_miss_usd_per_million: '',
+          output_usd_per_million: ''
+        },
+        {
+          id: 'gpt-6.3-astra',
+          label: 'GPT-6.3 Astra（Codex Lite 0.5x · 高缓存）',
           model: 'gpt-6.3-astra',
           base_url: 'https://api.apikey.fan/v1',
+          provider: 'openai-compatible',
+          api_key_env: 'APIKEY_FAN_OPENAI_KEY',
+          default_thinking: 'low',
           input_cache_hit_usd_per_million: '',
           input_cache_miss_usd_per_million: '',
           output_usd_per_million: ''
         },
         {
-          label: 'GPT-6.1 Terra',
+          id: 'gpt-6.1-terra',
+          label: 'GPT-6.1 Terra（Codex Lite 0.5x · 稳定经典）',
           model: 'gpt-6.1-terra',
           base_url: 'https://api.apikey.fan/v1',
+          provider: 'openai-compatible',
+          api_key_env: 'APIKEY_FAN_OPENAI_KEY',
+          default_thinking: 'medium',
           input_cache_hit_usd_per_million: '',
           input_cache_miss_usd_per_million: '',
           output_usd_per_million: ''
         },
         {
-          label: 'DeepSeek V4 Pro',
+          id: 'deepseek-v4-pro',
+          label: 'DeepSeek V4 Pro（大厂直供 0.5x · 高性价比）',
           model: 'deepseek-v4-pro',
-          base_url: 'https://api.deepseek.com',
-          input_cache_hit_usd_per_million: 0.003625,
-          input_cache_miss_usd_per_million: 0.435,
-          output_usd_per_million: 0.87
-        },
-        {
-          label: 'DeepSeek V4 Flash',
-          model: 'deepseek-v4-flash',
-          base_url: 'https://api.deepseek.com',
-          input_cache_hit_usd_per_million: 0.0028,
-          input_cache_miss_usd_per_million: 0.14,
-          output_usd_per_million: 0.28
-        },
-        {
-          label: 'Gemini 3.1 Pro',
-          model: 'gemini-3.1-pro',
-          base_url: 'https://generativelanguage.googleapis.com/v1beta/openai',
+          base_url: 'https://api.apikey.fan/v1',
+          provider: 'openai-compatible',
+          api_key_env: 'APIKEY_FAN_DEEPSEEK_KEY',
+          default_thinking: 'disabled',
           input_cache_hit_usd_per_million: '',
           input_cache_miss_usd_per_million: '',
           output_usd_per_million: ''
         },
         {
-          label: 'Gemini 3.5 Flash',
-          model: 'gemini-3.5-flash',
-          base_url: 'https://generativelanguage.googleapis.com/v1beta/openai',
+          id: 'deepseek-flash',
+          label: 'DeepSeek V4.1 Flash（大厂直供 0.5x · 极速便宜）',
+          model: 'deepseek-flash',
+          base_url: 'https://api.apikey.fan/v1',
+          provider: 'openai-compatible',
+          api_key_env: 'APIKEY_FAN_DEEPSEEK_KEY',
+          default_thinking: 'disabled',
           input_cache_hit_usd_per_million: '',
           input_cache_miss_usd_per_million: '',
           output_usd_per_million: ''
         }
       ]
     },
+    modelKeySlots: [],
+    modelReadyMap: {},
+    modelTesting: false,
+    modelTestOk: null,
+    modelTestMessage: '',
+    quickModelPreset: 'gemini-4-neon',
+    quickModelThinking: 'medium',
     automationSaving: false,
     automationTriggering: false,
     comparisonTriggeringId: null,
@@ -1298,57 +1354,97 @@ function appData() {
     defaultApiModels() {
       return [
         {
-          label: 'Gemini 4 Neon',
+          id: 'gemini-4-neon',
+          label: 'Gemini 4 Neon（特价 1x · 主力旗舰）',
           model: 'gemini-4-neon',
           base_url: 'https://api.apikey.fan/v1',
+          provider: 'openai-compatible',
+          api_key_env: 'APIKEY_FAN_GEMINI_KEY',
+          default_thinking: 'medium',
           input_cache_hit_usd_per_million: '',
           input_cache_miss_usd_per_million: '',
           output_usd_per_million: ''
         },
         {
-          label: 'GPT-6.3 Astra',
+          id: 'gemini-4-carbon',
+          label: 'Gemini 4 Carbon（特价 1x · 高速轻量）',
+          model: 'gemini-4-carbon',
+          base_url: 'https://api.apikey.fan/v1',
+          provider: 'openai-compatible',
+          api_key_env: 'APIKEY_FAN_GEMINI_KEY',
+          default_thinking: 'low',
+          input_cache_hit_usd_per_million: '',
+          input_cache_miss_usd_per_million: '',
+          output_usd_per_million: ''
+        },
+        {
+          id: 'claude-sonnet-5-5',
+          label: 'Claude Sonnet 5.5（外接 2.5x · 文风自然）',
+          model: 'claude-sonnet-5-5',
+          base_url: 'https://api.apikey.fan/v1',
+          provider: 'anthropic',
+          api_key_env: 'APIKEY_FAN_CLAUDE_KEY',
+          default_thinking: 'disabled',
+          input_cache_hit_usd_per_million: '',
+          input_cache_miss_usd_per_million: '',
+          output_usd_per_million: ''
+        },
+        {
+          id: 'claude-haiku-5-5',
+          label: 'Claude Haiku 5.5（外接 2.5x · 极速便宜）',
+          model: 'claude-haiku-5-5',
+          base_url: 'https://api.apikey.fan/v1',
+          provider: 'anthropic',
+          api_key_env: 'APIKEY_FAN_CLAUDE_KEY',
+          default_thinking: 'disabled',
+          input_cache_hit_usd_per_million: '',
+          input_cache_miss_usd_per_million: '',
+          output_usd_per_million: ''
+        },
+        {
+          id: 'gpt-6.3-astra',
+          label: 'GPT-6.3 Astra（Codex Lite 0.5x · 高缓存）',
           model: 'gpt-6.3-astra',
           base_url: 'https://api.apikey.fan/v1',
+          provider: 'openai-compatible',
+          api_key_env: 'APIKEY_FAN_OPENAI_KEY',
+          default_thinking: 'low',
           input_cache_hit_usd_per_million: '',
           input_cache_miss_usd_per_million: '',
           output_usd_per_million: ''
         },
         {
-          label: 'GPT-6.1 Terra',
+          id: 'gpt-6.1-terra',
+          label: 'GPT-6.1 Terra（Codex Lite 0.5x · 稳定经典）',
           model: 'gpt-6.1-terra',
           base_url: 'https://api.apikey.fan/v1',
+          provider: 'openai-compatible',
+          api_key_env: 'APIKEY_FAN_OPENAI_KEY',
+          default_thinking: 'medium',
           input_cache_hit_usd_per_million: '',
           input_cache_miss_usd_per_million: '',
           output_usd_per_million: ''
         },
         {
-          label: 'DeepSeek V4 Pro',
+          id: 'deepseek-v4-pro',
+          label: 'DeepSeek V4 Pro（大厂直供 0.5x · 高性价比）',
           model: 'deepseek-v4-pro',
-          base_url: 'https://api.deepseek.com',
-          input_cache_hit_usd_per_million: 0.003625,
-          input_cache_miss_usd_per_million: 0.435,
-          output_usd_per_million: 0.87
-        },
-        {
-          label: 'DeepSeek V4 Flash',
-          model: 'deepseek-v4-flash',
-          base_url: 'https://api.deepseek.com',
-          input_cache_hit_usd_per_million: 0.0028,
-          input_cache_miss_usd_per_million: 0.14,
-          output_usd_per_million: 0.28
-        },
-        {
-          label: 'Gemini 3.1 Pro',
-          model: 'gemini-3.1-pro',
-          base_url: 'https://generativelanguage.googleapis.com/v1beta/openai',
+          base_url: 'https://api.apikey.fan/v1',
+          provider: 'openai-compatible',
+          api_key_env: 'APIKEY_FAN_DEEPSEEK_KEY',
+          default_thinking: 'disabled',
           input_cache_hit_usd_per_million: '',
           input_cache_miss_usd_per_million: '',
           output_usd_per_million: ''
         },
         {
-          label: 'Gemini 3.5 Flash',
-          model: 'gemini-3.5-flash',
-          base_url: 'https://generativelanguage.googleapis.com/v1beta/openai',
+          id: 'deepseek-flash',
+          label: 'DeepSeek V4.1 Flash（大厂直供 0.5x · 极速便宜）',
+          model: 'deepseek-flash',
+          base_url: 'https://api.apikey.fan/v1',
+          provider: 'openai-compatible',
+          api_key_env: 'APIKEY_FAN_DEEPSEEK_KEY',
+          default_thinking: 'disabled',
           input_cache_hit_usd_per_million: '',
           input_cache_miss_usd_per_million: '',
           output_usd_per_million: ''
@@ -1363,36 +1459,153 @@ function appData() {
       const normalized = [];
       for (const item of raw) {
         const model = String(item?.model || '').trim();
-        if (!model || seen.has(model)) continue;
-        seen.add(model);
+        const id = String(item?.id || model).trim();
+        if (!model || !id || seen.has(id)) continue;
+        seen.add(id);
+        const provider = String(item?.provider || (model.toLowerCase().startsWith('claude') ? 'anthropic' : 'openai-compatible')).trim();
         normalized.push({
+          id,
           label: String(item?.label || this.formatTranslatorModel(model) || model).trim(),
           model,
           base_url: String(item?.base_url || item?.baseUrl || this.automationConfig?.api_base_url || 'https://api.apikey.fan/v1').trim(),
-          provider: String(item?.provider || 'openai-compatible').trim(),
+          provider,
+          api_key_env: String(item?.api_key_env || '').trim(),
+          default_thinking: String(item?.default_thinking || 'disabled').trim(),
           input_cache_hit_usd_per_million: item?.input_cache_hit_usd_per_million ?? item?.pricing_usd_per_million?.prompt_cache_hit_tokens ?? '',
           input_cache_miss_usd_per_million: item?.input_cache_miss_usd_per_million ?? item?.pricing_usd_per_million?.prompt_cache_miss_tokens ?? '',
           output_usd_per_million: item?.output_usd_per_million ?? item?.pricing_usd_per_million?.completion_tokens ?? ''
         });
       }
       for (const item of defaults) {
-        if (!seen.has(item.model)) normalized.push({ ...item, provider: 'openai-compatible' });
+        if (!seen.has(item.id)) normalized.push({ ...item });
       }
       return normalized;
     },
 
-    apiModelById(model) {
+    apiModelByPreset(presetOrModel) {
+      const key = String(presetOrModel || '').trim();
       const models = this.normalizeApiModels(this.automationConfig.api_models);
-      return models.find(m => m.model === model) || models[0];
+      return models.find(m => m.id === key) || models.find(m => m.model === key) || models[0];
+    },
+
+    apiModelById(model) {
+      return this.apiModelByPreset(model);
+    },
+
+    isPresetReady(presetId) {
+      if (!Object.keys(this.modelReadyMap || {}).length) return true;
+      return this.modelReadyMap[presetId] !== false;
+    },
+
+    presetOptionLabel(m) {
+      const hasMap = Object.keys(this.modelReadyMap || {}).length > 0;
+      const prefix = !hasMap ? '' : (this.modelReadyMap[m.id] ? '✓ ' : '⚠ ');
+      return prefix + (m.label || m.model);
+    },
+
+    async loadModelStatus() {
+      if (!this.canUseServer()) return;
+      try {
+        const res = await ServerAPI.request('/models/status');
+        if (!res?.ok) return;
+        this.modelKeySlots = Array.isArray(res.key_slots) ? res.key_slots : [];
+        const map = {};
+        for (const p of (res.presets || [])) {
+          if (p && p.id) map[p.id] = !!p.ready;
+        }
+        this.modelReadyMap = map;
+      } catch (_) {}
+    },
+
+    applyQuickModelPreset(presetId, { applyDefaultThinking = true } = {}) {
+      const preset = this.apiModelByPreset(presetId);
+      if (!preset) return;
+      this.quickModelPreset = preset.id;
+      this.automationConfig.api_model = preset.model;
+      this.automationConfig.api_base_url = preset.base_url || this.automationConfig.api_base_url;
+      this.automationConfig.api_title_preset = preset.id;
+      this.automationConfig.api_title_model = preset.model;
+      this.automationConfig.api_title_base_url = preset.base_url;
+      this.automationConfig.api_title_key_env = preset.api_key_env || '';
+      this.automationConfig.api_fulltext_preset = preset.id;
+      this.automationConfig.api_fulltext_model = preset.model;
+      this.automationConfig.api_fulltext_base_url = preset.base_url;
+      this.automationConfig.api_fulltext_key_env = preset.api_key_env || '';
+      if (applyDefaultThinking && preset.default_thinking) {
+        this.quickModelThinking = preset.default_thinking;
+        this.automationConfig.api_title_thinking = preset.default_thinking;
+        this.automationConfig.api_fulltext_thinking = preset.default_thinking;
+      }
+      this.modelTestOk = null;
+      this.modelTestMessage = '';
+    },
+
+    applyQuickModelThinking(effort) {
+      const value = String(effort || 'disabled').trim();
+      this.quickModelThinking = value;
+      this.automationConfig.api_title_thinking = value;
+      this.automationConfig.api_fulltext_thinking = value;
+    },
+
+    async saveQuickModelSwitch() {
+      this.applyQuickModelPreset(this.quickModelPreset, { applyDefaultThinking: false });
+      this.applyQuickModelThinking(this.quickModelThinking);
+      const ok = await this.saveAutomationConfig();
+      if (ok) {
+        this.modelTestOk = true;
+        this.modelTestMessage = `已切换并保存：${this.formatTranslatorModel(this.automationConfig.api_fulltext_model)}（${this.quickModelThinking === 'disabled' ? '关闭思考' : this.quickModelThinking}）`;
+        await this.loadModelStatus();
+      }
+    },
+
+    async testModelConnection(presetId = '') {
+      if (!this.canUseServer()) {
+        this.flash('请先登录服务器账号', 3000);
+        return;
+      }
+      const targetId = presetId || this.quickModelPreset || this.automationConfig.api_fulltext_preset || this.automationConfig.api_fulltext_model;
+      const preset = this.apiModelByPreset(targetId);
+      const thinking = this.quickModelThinking || this.automationConfig.api_fulltext_thinking || preset?.default_thinking || 'disabled';
+      this.modelTesting = true;
+      this.modelTestOk = null;
+      this.modelTestMessage = `正在测通 ${preset?.label || targetId}...`;
+      try {
+        const res = await ServerAPI.request('/models/test', {
+          method: 'POST',
+          body: JSON.stringify({
+            preset_id: preset?.id || '',
+            model: preset?.model || '',
+            base_url: preset?.base_url || '',
+            api_key_env: preset?.api_key_env || '',
+            thinking
+          })
+        });
+        const sec = ((res?.latency_ms || 0) / 1000).toFixed(2);
+        if (res?.ok) {
+          this.modelTestOk = true;
+          this.modelTestMessage = `✅ 连通正常 · ${res.model} (${res.thinking === 'disabled' ? '关闭思考' : res.thinking}) · ${sec}s`;
+        } else {
+          this.modelTestOk = false;
+          this.modelTestMessage = `❌ 测通失败：${res?.error || '未知错误'}`;
+        }
+      } catch (e) {
+        this.modelTestOk = false;
+        this.modelTestMessage = `❌ 测通失败：${e.message}`;
+      } finally {
+        this.modelTesting = false;
+      }
     },
 
     addApiModel() {
       const models = this.normalizeApiModels(this.automationConfig.api_models);
       models.push({
+        id: '',
         label: '新模型',
         model: '',
         base_url: this.automationConfig.api_base_url || 'https://api.apikey.fan/v1',
         provider: 'openai-compatible',
+        api_key_env: 'APIKEY_FAN_GEMINI_KEY',
+        default_thinking: 'disabled',
         input_cache_hit_usd_per_million: '',
         input_cache_miss_usd_per_million: '',
         output_usd_per_million: ''
@@ -1416,27 +1629,45 @@ function appData() {
         if (!file?.content) return;
         const cfg = JSON.parse(file.content);
         const apiModels = this.normalizeApiModels(cfg.api_models);
+        const findPreset = (presetId, modelId) => {
+          return apiModels.find(m => m.id === presetId) || apiModels.find(m => m.model === modelId) || apiModels[0];
+        };
+        const titlePreset = findPreset(cfg.api_title_preset, cfg.api_title_model || cfg.api_model || 'gemini-4-neon');
+        const fullPreset = findPreset(cfg.api_fulltext_preset, cfg.api_fulltext_model || cfg.api_model || 'gemini-4-neon');
+        const nightlyPreset = findPreset(cfg.api_nightly_preset, cfg.api_nightly_model || 'deepseek-flash');
         this.automationConfig = {
           title_translator: cfg.title_translator || 'api',
           fulltext_translator: cfg.fulltext_translator || 'api',
           nightly_learner: cfg.nightly_learner || 'codex',
           api_provider: cfg.api_provider || 'openai-compatible',
-          api_model: cfg.api_model || 'gemini-4-neon',
-          api_title_model: cfg.api_title_model || cfg.api_model || 'gemini-4-neon',
-          api_fulltext_model: cfg.api_fulltext_model || 'gemini-4-neon',
-          api_nightly_model: cfg.api_nightly_model || cfg.api_model || 'deepseek-v4-flash',
-          api_title_thinking: cfg.api_title_thinking || 'medium',
-          api_fulltext_thinking: cfg.api_fulltext_thinking || 'medium',
-          api_nightly_thinking: cfg.api_nightly_thinking || 'disabled',
+          api_model: fullPreset.model,
+          api_title_preset: titlePreset.id,
+          api_title_model: cfg.api_title_model || titlePreset.model,
+          api_title_base_url: cfg.api_title_base_url || titlePreset.base_url,
+          api_title_key_env: cfg.api_title_key_env || titlePreset.api_key_env || '',
+          api_fulltext_preset: fullPreset.id,
+          api_fulltext_model: cfg.api_fulltext_model || fullPreset.model,
+          api_fulltext_base_url: cfg.api_fulltext_base_url || fullPreset.base_url,
+          api_fulltext_key_env: cfg.api_fulltext_key_env || fullPreset.api_key_env || '',
+          api_nightly_preset: nightlyPreset.id,
+          api_nightly_model: cfg.api_nightly_model || nightlyPreset.model,
+          api_nightly_base_url: cfg.api_nightly_base_url || nightlyPreset.base_url,
+          api_nightly_key_env: cfg.api_nightly_key_env || nightlyPreset.api_key_env || '',
+          api_title_thinking: cfg.api_title_thinking || titlePreset.default_thinking || 'medium',
+          api_fulltext_thinking: cfg.api_fulltext_thinking || fullPreset.default_thinking || 'medium',
+          api_nightly_thinking: cfg.api_nightly_thinking || nightlyPreset.default_thinking || 'disabled',
           api_compare_thinking: cfg.api_compare_thinking || 'disabled',
-          api_base_url: cfg.api_base_url || 'https://api.apikey.fan/v1',
+          api_base_url: cfg.api_base_url || fullPreset.base_url || 'https://api.apikey.fan/v1',
           api_fulltext_batch: cfg.api_fulltext_batch || 'all',
           compare_models: Array.isArray(cfg.compare_models)
             ? cfg.compare_models
-            : [cfg.compare_model_a || 'deepseek-v4-pro', cfg.compare_model_b || 'deepseek-v4-flash'],
+            : [cfg.compare_model_a || 'deepseek-v4-pro', cfg.compare_model_b || 'deepseek-flash'],
           api_models: apiModels,
           updated_at: cfg.updated_at || ''
         };
+        this.quickModelPreset = fullPreset.id;
+        this.quickModelThinking = this.automationConfig.api_fulltext_thinking || 'medium';
+        await this.loadModelStatus();
       } catch (_) {}
     },
 
@@ -1444,25 +1675,40 @@ function appData() {
       try {
         this.automationSaving = true;
         const apiModels = this.normalizeApiModels(this.automationConfig.api_models);
+        const findPreset = (presetId, modelId) => {
+          return apiModels.find(m => m.id === presetId) || apiModels.find(m => m.model === modelId) || apiModels[0];
+        };
+        const titlePreset = findPreset(this.automationConfig.api_title_preset, this.automationConfig.api_title_model || this.automationConfig.api_model);
+        const fullPreset = findPreset(this.automationConfig.api_fulltext_preset, this.automationConfig.api_fulltext_model);
+        const nightlyPreset = findPreset(this.automationConfig.api_nightly_preset, this.automationConfig.api_nightly_model);
         const cfg = {
           title_translator: this.automationConfig.title_translator || 'api',
           fulltext_translator: this.automationConfig.fulltext_translator || 'api',
           nightly_learner: this.automationConfig.nightly_learner || 'codex',
-          api_provider: 'openai-compatible',
-          api_model: this.automationConfig.api_title_model || this.automationConfig.api_model || 'gemini-4-neon',
-          api_title_model: this.automationConfig.api_title_model || this.automationConfig.api_model || 'gemini-4-neon',
-          api_fulltext_model: this.automationConfig.api_fulltext_model || 'gemini-4-neon',
-          api_nightly_model: this.automationConfig.api_nightly_model || this.automationConfig.api_model || 'deepseek-v4-flash',
-          api_title_thinking: this.automationConfig.api_title_thinking || 'medium',
-          api_fulltext_thinking: this.automationConfig.api_fulltext_thinking || 'medium',
-          api_nightly_thinking: this.automationConfig.api_nightly_thinking || 'disabled',
+          api_provider: fullPreset.provider || 'openai-compatible',
+          api_model: fullPreset.model,
+          api_title_preset: titlePreset.id,
+          api_title_model: titlePreset.model,
+          api_title_base_url: titlePreset.base_url || this.automationConfig.api_base_url || 'https://api.apikey.fan/v1',
+          api_title_key_env: titlePreset.api_key_env || '',
+          api_fulltext_preset: fullPreset.id,
+          api_fulltext_model: fullPreset.model,
+          api_fulltext_base_url: fullPreset.base_url || this.automationConfig.api_base_url || 'https://api.apikey.fan/v1',
+          api_fulltext_key_env: fullPreset.api_key_env || '',
+          api_nightly_preset: nightlyPreset.id,
+          api_nightly_model: nightlyPreset.model,
+          api_nightly_base_url: nightlyPreset.base_url || this.automationConfig.api_base_url || 'https://api.apikey.fan/v1',
+          api_nightly_key_env: nightlyPreset.api_key_env || '',
+          api_title_thinking: this.automationConfig.api_title_thinking || titlePreset.default_thinking || 'medium',
+          api_fulltext_thinking: this.automationConfig.api_fulltext_thinking || fullPreset.default_thinking || 'medium',
+          api_nightly_thinking: this.automationConfig.api_nightly_thinking || nightlyPreset.default_thinking || 'disabled',
           api_compare_thinking: this.automationConfig.api_compare_thinking || 'disabled',
-          api_base_url: this.automationConfig.api_base_url || 'https://api.apikey.fan/v1',
+          api_base_url: fullPreset.base_url || this.automationConfig.api_base_url || 'https://api.apikey.fan/v1',
           api_fulltext_batch: this.automationConfig.api_fulltext_batch || 'all',
           compare_models: this.selectedCompareModels().map(m => m.model),
           api_models: apiModels,
           updated_at: new Date().toISOString(),
-          notes: 'Public switch only. API keys must stay in GitHub Actions Secrets.'
+          notes: 'Self-service multi-key model switcher via APIKEY.FAN. Keys stay in server /srv/ign-daily/.env.'
         };
         await GH.putFile(
           'data/automation-config.json',
@@ -1470,7 +1716,9 @@ function appData() {
           'chore: update automation translator switches'
         );
         this.automationConfig = cfg;
-        this.flash('自动化开关已保存');
+        this.quickModelPreset = fullPreset.id;
+        this.quickModelThinking = cfg.api_fulltext_thinking;
+        this.flash('模型与自动化配置已保存并立即生效');
         return true;
       } catch (e) {
         this.flash('保存自动化开关失败：' + e.message, 5000);
@@ -1541,7 +1789,8 @@ function appData() {
             label: m.label || this.formatTranslatorModel(m.model),
             model: m.model,
             base_url: m.base_url || this.automationConfig.api_base_url || 'https://api.apikey.fan/v1',
-            provider: m.provider || 'openai-compatible'
+            provider: m.provider || 'openai-compatible',
+            api_key_env: m.api_key_env || ''
           })),
           api_compare_thinking: this.automationConfig.api_compare_thinking || 'disabled'
         }),
@@ -1617,6 +1866,11 @@ function appData() {
       if (!raw) return '';
       const lower = raw.toLowerCase();
       if (lower.includes('gemini-4-neon')) return 'Gemini 4 Neon';
+      if (lower.includes('gemini-4-carbon')) return 'Gemini 4 Carbon';
+      if (lower.includes('claude-sonnet-5-5')) return 'Claude Sonnet 5.5';
+      if (lower.includes('claude-haiku-5-5')) return 'Claude Haiku 5.5';
+      if (lower.includes('claude-opus-5-5')) return 'Claude Opus 5.5';
+      if (lower.includes('claude')) return raw.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
       if (lower.includes('gpt-6.3-astra')) return 'GPT-6.3 Astra';
       if (lower.includes('gpt-6.2-astra')) return 'GPT-6.2 Astra';
       if (lower.includes('gpt-6.2-sol')) return 'GPT-6.2 Sol';
@@ -1624,6 +1878,7 @@ function appData() {
       if (lower.includes('gpt-6.1-sol')) return 'GPT-6.1 Sol';
       if (lower.includes('gpt-6-sol')) return 'GPT-6 Sol';
       if (lower.includes('gpt-5.6-terra')) return 'GPT-5.6 Terra';
+      if (lower.includes('deepseek-flash')) return 'DeepSeek V4.1 Flash';
       if (lower.includes('deepseek') && lower.includes('v4') && lower.includes('pro')) return 'DeepSeek V4 Pro';
       if (lower.includes('deepseek') && lower.includes('v4') && lower.includes('flash')) return 'DeepSeek V4 Flash';
       if (lower.includes('deepseek')) return raw.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());

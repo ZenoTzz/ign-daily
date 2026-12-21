@@ -12,7 +12,17 @@ from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from api_provider import chat_completions_endpoint, is_gemini_model, is_openai_reasoning_model, normalize_reasoning_effort, resolve_api_key  # noqa: E402
+from api_provider import (  # noqa: E402
+    chat_completions_endpoint,
+    is_claude_model,
+    is_deepseek_model,
+    is_gemini_model,
+    is_openai_reasoning_model,
+    is_safe_api_key_env,
+    normalize_reasoning_effort,
+    resolve_api_key,
+    resolve_role_config,
+)
 from translate_titles_deepseek import call_deepseek_response  # noqa: E402
 
 
@@ -176,6 +186,91 @@ class ApiProviderTests(unittest.TestCase):
         self.assertEqual(payload["temperature"], 0.2)
         self.assertNotIn("max_completion_tokens", payload)
         self.assertNotIn("thinking", payload)
+
+    def test_multi_key_slot_resolution_and_forbidden_env_rejection(self):
+        self.assertFalse(is_safe_api_key_env("GITHUB_PAT_IGN_DAILY"))
+        self.assertFalse(is_safe_api_key_env("IGN_DAILY_ADMIN_PASSWORD"))
+        self.assertTrue(is_safe_api_key_env("APIKEY_FAN_CLAUDE_KEY"))
+        env = {
+            "APIKEY_FAN_GEMINI_KEY": "gem-k",
+            "APIKEY_FAN_CLAUDE_KEY": "cla-k",
+            "APIKEY_FAN_DEEPSEEK_KEY": "ds-k",
+            "APIKEY_FAN_OPENAI_KEY": "oa-k",
+            "GITHUB_PAT_IGN_DAILY": "should-not-leak",
+        }
+        self.assertEqual(resolve_api_key("https://api.apikey.fan/v1", model="gemini-4-neon", env_map=env), "gem-k")
+        self.assertEqual(resolve_api_key("https://api.apikey.fan/v1", model="claude-sonnet-5-5", env_map=env), "cla-k")
+        self.assertEqual(resolve_api_key("https://api.apikey.fan/v1", model="deepseek-v4-pro", env_map=env), "ds-k")
+        self.assertEqual(resolve_api_key("https://api.apikey.fan/v1", model="gpt-6.3-astra", env_map=env), "oa-k")
+        self.assertEqual(resolve_api_key("https://api.apikey.fan/v1", key_env="APIKEY_FAN_MISSING_KEY", env_map=env), "")
+        self.assertEqual(resolve_api_key("https://api.apikey.fan/v1", key_env="GITHUB_PAT_IGN_DAILY", env_map=env), "")
+
+    def test_resolve_role_config_distinguishes_shared_model_presets(self):
+        cfg = {
+            "api_title_preset": "gemini-4-neon@special",
+            "api_fulltext_preset": "gemini-4-neon@other",
+            "api_title_thinking": "low",
+            "api_fulltext_thinking": "medium",
+            "api_models": [
+                {"id": "gemini-4-neon@special", "model": "gemini-4-neon", "base_url": "https://api.apikey.fan/v1", "api_key_env": "APIKEY_FAN_GEMINI_KEY"},
+                {"id": "gemini-4-neon@other", "model": "gemini-4-neon", "base_url": "https://api.apikey.fan/v1", "api_key_env": "OTHER_GEMINI_KEY"},
+            ],
+        }
+        title_cfg = resolve_role_config(cfg, "title")
+        full_cfg = resolve_role_config(cfg, "fulltext")
+        self.assertEqual(title_cfg["api_key_env"], "APIKEY_FAN_GEMINI_KEY")
+        self.assertEqual(title_cfg["thinking"], "low")
+        self.assertEqual(full_cfg["api_key_env"], "OTHER_GEMINI_KEY")
+        self.assertEqual(full_cfg["thinking"], "medium")
+
+    def test_claude_uses_anthropic_messages_endpoint_and_adaptive_thinking(self):
+        captured = {}
+
+        class _AnthropicResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def read(self):
+                return json.dumps({
+                    "content": [{"type": "text", "text": "{\"title\": \"测试\"}"}],
+                    "stop_reason": "end_turn",
+                    "usage": {"input_tokens": 12, "output_tokens": 8, "cache_read_input_tokens": 4, "output_tokens_details": {"thinking_tokens": 2}},
+                }).encode("utf-8")
+
+        def fake_request(request, **kwargs):
+            captured.update(payload=json.loads(request.data), url=request.full_url, headers=dict(request.header_items()))
+            return _AnthropicResponse()
+
+        self.assertTrue(is_claude_model("claude-sonnet-5-5"))
+        self.assertTrue(is_deepseek_model("deepseek-flash"))
+        with _env(TRANSLATOR_REASONING_EFFORT="disabled", TRANSLATOR_THINKING_MODE=None):
+            with patch("translate_titles_deepseek.urllib.request.urlopen", side_effect=fake_request):
+                text, usage = call_deepseek_response(
+                    "claude-key", "claude-sonnet-5-5", "https://api.apikey.fan/v1",
+                    [{"role": "system", "content": "JSON only"}, {"role": "user", "content": "{}"}],
+                    max_tokens=300,
+                )
+        self.assertEqual(captured["url"], "https://api.apikey.fan/v1/messages")
+        self.assertEqual(captured["headers"]["X-api-key"], "claude-key")
+        self.assertNotIn("thinking", captured["payload"])
+        self.assertEqual(text, "{\"title\": \"测试\"}")
+        self.assertEqual(usage["prompt_cache_hit_tokens"], 4)
+        self.assertEqual(usage["reasoning_tokens"], 2)
+        self.assertEqual(usage["_finish_reason"], "end_turn")
+
+        with _env(TRANSLATOR_REASONING_EFFORT="low", TRANSLATOR_THINKING_MODE=None):
+            with patch("translate_titles_deepseek.urllib.request.urlopen", side_effect=fake_request):
+                call_deepseek_response(
+                    "claude-key", "claude-sonnet-5-5", "https://api.apikey.fan/v1",
+                    [{"role": "user", "content": "{}"}],
+                    max_tokens=300,
+                )
+        self.assertEqual(captured["payload"]["thinking"], {"type": "adaptive"})
+        self.assertEqual(captured["payload"]["output_config"], {"effort": "low"})
+        self.assertNotIn("temperature", captured["payload"])
 
     def test_deepseek_payload_unchanged_shape(self):
         captured = {}

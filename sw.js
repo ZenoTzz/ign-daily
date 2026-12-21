@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ign-daily-v19';
+const CACHE_NAME = 'ign-daily-v20';
 const BASE_PATH = self.location.pathname.replace(/sw\.js$/, '');
 const STATIC_ASSETS = [
   '',

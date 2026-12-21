@@ -42,3 +42,27 @@ test('editing a dictionary entry sends one entry plus its original value, never 
  c.ServerAPI.request=async(path,opts)=>{assert.equal(path,'/dict/terms');sent=JSON.parse(opts.body);return {ok:true}};d.reload=async()=>{};d.notify=()=>{};await d.saveEntry();
  assert.equal(sent.cn,'修改');assert.equal(sent.expected_entry.cn,'旧');assert.equal('dictionary' in sent,false);assert.equal(d.dictionary.games.Old.cn,'旧');
 });
+test('normalizeApiModels preserves distinct presets sharing a model id and saveAutomationConfig writes per-role key env',async()=>{
+ let savedPayload;
+ const c=setup(async()=>response({ok:true}));
+ const a=c.appData();
+ const normalized=a.normalizeApiModels([
+  {id:'gemini-4-neon@a',label:'Neon A',model:'gemini-4-neon',base_url:'https://api.apikey.fan/v1',api_key_env:'APIKEY_FAN_GEMINI_KEY',default_thinking:'medium'},
+  {id:'gemini-4-neon@b',label:'Neon B',model:'gemini-4-neon',base_url:'https://api.apikey.fan/v1',api_key_env:'OTHER_GEMINI_KEY',default_thinking:'low'}
+ ]);
+ const neonPresets=normalized.filter(m=>m.model==='gemini-4-neon');
+ assert.ok(neonPresets.some(m=>m.id==='gemini-4-neon@a' && m.api_key_env==='APIKEY_FAN_GEMINI_KEY'));
+ assert.ok(neonPresets.some(m=>m.id==='gemini-4-neon@b' && m.api_key_env==='OTHER_GEMINI_KEY'));
+ a.automationConfig.api_models=normalized;
+ a.automationConfig.api_title_preset='gemini-4-neon@a';
+ a.automationConfig.api_fulltext_preset='gemini-4-neon@b';
+ a.automationConfig.api_title_thinking='low';
+ a.automationConfig.api_fulltext_thinking='medium';
+ a.flash=()=>{};
+ c.GH.putFile=async(path,content)=>{assert.equal(path,'data/automation-config.json');savedPayload=JSON.parse(content);return {ok:true}};
+ const ok=await a.saveAutomationConfig();
+ assert.equal(ok,true);
+ assert.equal(savedPayload.api_title_key_env,'APIKEY_FAN_GEMINI_KEY');
+ assert.equal(savedPayload.api_fulltext_key_env,'OTHER_GEMINI_KEY');
+ assert.equal(savedPayload.api_fulltext_base_url,'https://api.apikey.fan/v1');
+});

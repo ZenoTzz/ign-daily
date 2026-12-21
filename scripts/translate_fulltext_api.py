@@ -772,11 +772,11 @@ def remove_completed_request(req: dict[str, Any], article: dict[str, Any]) -> di
 def translate_date(date: str, limit: int = 2) -> int:
     load_env_file()
     base_url = (os.environ.get("TRANSLATOR_BASE_URL") or os.environ.get("DEEPSEEK_BASE_URL") or "").strip() or DEFAULT_BASE_URL
-    api_key = resolve_api_key(base_url)
-    if not api_key:
-        print(f"API_FULLTEXT_SKIP: {api_key_help(base_url)}")
-        return 0
     model = (os.environ.get("TRANSLATOR_MODEL") or os.environ.get("DEEPSEEK_MODEL") or "").strip() or DEFAULT_MODEL
+    api_key = resolve_api_key(base_url, model=model)
+    if not api_key:
+        print(f"API_FULLTEXT_SKIP: {api_key_help(base_url, model=model)}")
+        return 0
     with write_lock():
         req_path, index, req, requested = resolve_requests(date)
     if not requested:

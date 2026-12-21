@@ -232,6 +232,62 @@ class WorkbenchProAndHermesMcpTests(unittest.TestCase):
         self.assertTrue(ref["ok"])
         self.assertGreaterEqual(ref["title_exemplars"], 1)
 
+    def test_models_status_masks_keys_and_test_endpoint(self) -> None:
+        secret = "sk-test-secret-value-1234567890abcd"
+        (self.repo / ".env").write_text(
+            f"APIKEY_FAN_GEMINI_KEY={secret}\n",
+            encoding="utf-8",
+        )
+        (self.repo / "data" / "automation-config.json").write_text(
+            json.dumps({
+                "title_translator": "api",
+                "fulltext_translator": "api",
+                "api_title_preset": "gemini-4-neon",
+                "api_fulltext_preset": "gemini-4-neon",
+                "api_title_thinking": "medium",
+                "api_fulltext_thinking": "medium",
+                "api_models": [
+                    {"id": "gemini-4-neon", "label": "Gemini 4 Neon", "model": "gemini-4-neon", "base_url": "https://api.apikey.fan/v1", "api_key_env": "APIKEY_FAN_GEMINI_KEY", "default_thinking": "medium"},
+                    {"id": "claude-sonnet-5-5", "label": "Claude Sonnet 5.5", "model": "claude-sonnet-5-5", "base_url": "https://api.apikey.fan/v1", "api_key_env": "APIKEY_FAN_CLAUDE_KEY", "default_thinking": "disabled"},
+                ],
+            }, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        routes: dict[str, object] = {}
+
+        class _CaptureApp:
+            def _reg(self, path: str, **_kwargs):
+                def _wrap(fn):
+                    routes[path] = fn
+                    return fn
+                return _wrap
+
+            get = post = put = delete = _reg
+
+        self.workbench_pro.register_workbench_pro_routes(_CaptureApp(), self.api)
+        self.assertIn("/models/status", routes)
+        self.assertIn("/models/test", routes)
+        with patch.dict(os.environ, {"APIKEY_FAN_CLAUDE_KEY": ""}, clear=False):
+            status = routes["/models/status"](user=self.user)
+        self.assertTrue(status["ok"])
+        serialized = json.dumps(status, ensure_ascii=False)
+        self.assertNotIn(secret, serialized)
+        ready_by_id = {p["id"]: p["ready"] for p in status["presets"]}
+        self.assertTrue(ready_by_id["gemini-4-neon"])
+        self.assertFalse(ready_by_id["claude-sonnet-5-5"])
+
+        import types as _types
+        req_obj = _types.SimpleNamespace(preset_id="gemini-4-neon", model="", base_url="", api_key_env="", thinking="medium")
+        with patch.object(self.workbench_pro, "_call_chat_completions_with_meta", return_value=('{"ok": true}', {"prompt_tokens": 5, "completion_tokens": 4, "_finish_reason": "stop"})):
+            res = routes["/models/test"](
+                req_obj,
+                user=self.user,
+            )
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["model"], "gemini-4-neon")
+        self.assertEqual(res["thinking"], "medium")
+        self.assertEqual(res["finish_reason"], "stop")
+
 
 if __name__ == "__main__":
     unittest.main()
