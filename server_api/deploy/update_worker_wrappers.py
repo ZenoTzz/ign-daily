@@ -25,7 +25,7 @@ def updated(text, *, rss=False):
 
 def main():
     ops = Path(os.environ.get('OPS_DIR', '/srv/ign-daily-ops'))
-    for name in ('run-rss.sh', 'run-api-translation.sh', 'run-exchange.sh', 'run-balance.sh'):
+    for name in ('run-rss.sh', 'run-api-translation.sh', 'run-exchange.sh'):
         path = ops / name
         if path.exists():
             path.write_text(updated(path.read_text(), rss=name == 'run-rss.sh'))
