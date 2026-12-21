@@ -200,6 +200,11 @@ emit('API_FULLTEXT_KEY_ENV', full_cfg['api_key_env'])
 emit('API_FULLTEXT_THINKING', full_cfg['thinking'])
 batch = str(data.get('api_fulltext_batch') or '5').strip().lower()
 emit('API_FULLTEXT_LIMIT', '999' if batch == 'all' else batch)
+try:
+    conc = int(data.get('api_fulltext_concurrency') or 3)
+except (TypeError, ValueError):
+    conc = 3
+emit('API_FULLTEXT_CONCURRENCY', max(1, min(6, conc)))
 PYCONF
 )"
 }
@@ -289,7 +294,7 @@ if [[ "$FULLTEXT_TRANSLATOR" == "api" || "$FULLTEXT_TRANSLATOR" == "deepseek" ]]
   export TRANSLATOR_MODEL="$API_FULLTEXT_MODEL"
   export TRANSLATOR_API_KEY_ENV="$API_FULLTEXT_KEY_ENV"
   export TRANSLATOR_FULLTEXT_LIMIT="$API_FULLTEXT_LIMIT"
-  export TRANSLATOR_FULLTEXT_CONCURRENCY="${TRANSLATOR_FULLTEXT_CONCURRENCY:-3}"
+  export TRANSLATOR_FULLTEXT_CONCURRENCY="${API_FULLTEXT_CONCURRENCY:-${TRANSLATOR_FULLTEXT_CONCURRENCY:-3}}"
   export TRANSLATOR_API_TIMEOUT_SECONDS=900
   export TRANSLATOR_FULLTEXT_TIME_BUDGET_SECONDS=3300
   export TRANSLATOR_FULLTEXT_MAX_TOKENS=32000

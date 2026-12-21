@@ -22,6 +22,7 @@
   "api_compare_thinking": "disabled",
   "api_base_url": "https://api.apikey.fan/v1",
   "api_fulltext_batch": "all",
+  "api_fulltext_concurrency": 3,
   "compare_models": [
     "deepseek-v4-pro",
     "deepseek-flash"

@@ -112,7 +112,7 @@
           b.textContent = `${art.triage_priority}级`;
           kicker.appendChild(b);
         }
-        const needsRescue = art.source_status === 'failed' || !art.cover_image;
+        const needsRescue = art.source_status === 'failed';
         const existingChip = kicker.querySelector('.wb-rescue-chip');
         if (needsRescue && !existingChip) {
           const chip = document.createElement('button');
@@ -151,7 +151,7 @@
     for (const a of arts) {
       const c = detectCluster(a);
       if (c) counts.set(c, (counts.get(c) || 0) + 1);
-      if (a.source_status === 'failed' || !a.cover_image) failedCount++;
+      if (a.source_status === 'failed') failedCount++;
     }
     const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 7);
 
@@ -167,7 +167,7 @@
     bar.innerHTML = `
       <div class="wb-pro-clusters">${clusterHtml}</div>
       <div class="wb-pro-actions">
-        ${failedCount > 0 ? `<button type="button" class="wb-pro-btn warn" id="wbRescueAllBtn">🚑 ${failedCount} 篇缺源/缺图</button>` : ''}
+        ${failedCount > 0 ? `<button type="button" class="wb-pro-btn warn" id="wbRescueAllBtn">🚑 ${failedCount} 篇抓源失败</button>` : ''}
         <button type="button" class="wb-pro-btn ok" id="wbHealthBtn">${healthLabel}</button>
         <button type="button" class="wb-pro-btn" id="wbCmdBtn">命令面板 <span class="wb-pro-kbd">⌘K</span></button>
         <button type="button" class="wb-pro-btn" id="wbHelpBtn" title="键盘快捷键"><span class="wb-pro-kbd">?</span></button>
@@ -184,7 +184,7 @@
     const rescueBtn = document.getElementById('wbRescueAllBtn');
     if (rescueBtn) {
       rescueBtn.addEventListener('click', () => {
-        const firstBad = arts.find(a => a.source_status === 'failed' || !a.cover_image);
+        const firstBad = arts.find(a => a.source_status === 'failed');
         if (firstBad) openRescueModal(firstBad);
       });
     }
@@ -513,14 +513,18 @@
     if (!state?.apiUser) return;
     try {
       sseSource = new EventSource('/api/jobs/stream?kind=translation&limit=10');
+      sseSource.onopen = () => {
+        window.__ignJobsSseConnected = true;
+      };
       sseSource.addEventListener('jobs', ev => {
+        window.__ignJobsSseConnected = true;
         try {
           const payload = JSON.parse(ev.data);
           if (Array.isArray(payload.jobs) && state) {
             const hadActive = (state.activeJobs || []).length > 0;
             const running = payload.jobs.filter(j => j.status === 'queued' || j.status === 'running');
             state.activeJobs = running;
-            state.activeJob = running[0] || payload.jobs[0] || null;
+            state.activeJob = running[0] || null;
             if (hadActive && running.length === 0) {
               state.refreshData?.();
             }
@@ -528,6 +532,7 @@
         } catch (_) {}
       });
       sseSource.onerror = () => {
+        window.__ignJobsSseConnected = false;
         sseSource?.close();
         sseSource = null;
       };

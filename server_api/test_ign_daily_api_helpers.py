@@ -810,6 +810,47 @@ class NativePolishTest(unittest.TestCase):
                 action()
             self.assertEqual(error.exception.status_code, 501)
 
+    def test_dispatch_workflow_local_comparison(self):
+        import types
+        from unittest.mock import patch
+        self.api.STORAGE_MODE = "local"
+        captured = {}
+        def fake_run_local_job(command, job_id=None, job_ids=None, extra_env=None):
+            captured["command"] = command
+            captured["extra_env"] = extra_env
+        payload = types.SimpleNamespace(
+            workflow="api-translation.yml",
+            inputs={
+                "api_base_url": "https://api.apikey.fan/v1",
+                "manual_payload": json.dumps({
+                    "compare_date": "2026-12-21",
+                    "compare_article_id": "12",
+                    "compare_models": [
+                        {"model": "gemini-4-neon", "api_key_env": "APIKEY_FAN_GEMINI_KEY"},
+                        {"model": "claude-sonnet-5-5", "api_key_env": "APIKEY_FAN_CLAUDE_KEY"},
+                    ],
+                    "api_compare_thinking": "low",
+                }),
+            },
+        )
+        with patch.object(self.api, "run_local_job", side_effect=fake_run_local_job):
+            res = self.api.dispatch_workflow(payload, self.user)
+        self.assertEqual(res["mode"], "local_compare")
+        self.assertEqual(res["article_id"], 12)
+        self.assertIn("translate_compare_api.py", str(captured["command"][1]))
+        self.assertEqual(captured["command"][2:], ["2026-12-21", "12"])
+        self.assertEqual(captured["extra_env"]["TRANSLATOR_THINKING_MODE"], "low")
+        self.assertIn("APIKEY_FAN_CLAUDE_KEY", captured["extra_env"]["TRANSLATOR_COMPARE_MODELS"])
+
+        bad_payload = types.SimpleNamespace(
+            workflow="api-translation.yml",
+            inputs={"manual_payload": json.dumps({"compare_date": "../bad", "compare_article_id": "abc"})},
+        )
+        with patch.object(self.api, "run_local_job", side_effect=fake_run_local_job):
+            with self.assertRaises(FakeHTTPException) as err:
+                self.api.dispatch_workflow(bad_payload, self.user)
+        self.assertEqual(err.exception.status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -199,6 +199,23 @@ class AuthoritativeSourceParagraphTests(unittest.TestCase):
             paragraphs,
         )
 
+    def test_compare_models_preserves_api_key_env(self):
+        import translate_compare_api as cmp_mod
+        payload = json.dumps([
+            {
+                "model": "claude-sonnet-5-5",
+                "label": "Claude Sonnet 5.5",
+                "base_url": "https://api.apikey.fan/v1",
+                "provider": "anthropic",
+                "api_key_env": "APIKEY_FAN_CLAUDE_KEY",
+            }
+        ])
+        with patch.dict(os.environ, {"TRANSLATOR_COMPARE_MODELS": payload}):
+            models = cmp_mod.load_compare_models("https://api.apikey.fan/v1")
+        self.assertEqual(len(models), 1)
+        self.assertEqual(models[0]["api_key_env"], "APIKEY_FAN_CLAUDE_KEY")
+        self.assertEqual(models[0]["provider"], "anthropic")
+
 
 if __name__ == "__main__":
     unittest.main()

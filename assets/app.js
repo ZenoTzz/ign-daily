@@ -143,7 +143,7 @@ const GH = {
   },
 
   async putFile(path, content, message, options = {}) {
-    if (!this.canUseServer()) throw new Error('请在 igndaily.site 登录服务器账号后操作');
+    if (!this.canUseServer()) throw new Error('请先登录服务器账号后再操作');
     const explicit = Object.prototype.hasOwnProperty.call(options, 'expectedSha');
     if (!explicit && !this.revisions.has(path)) {
       throw new Error('未读取编辑版本，请重新打开内容后保存。草稿已保留。');
@@ -166,7 +166,7 @@ const GH = {
         body: JSON.stringify({ sha, message })
       });
     }
-    throw new Error('请在 igndaily.site 登录服务器账号后操作');
+    throw new Error('请先登录服务器账号后再操作');
   },
 
   async dispatchWorkflow(workflowFile, inputs = {}) {
@@ -176,7 +176,7 @@ const GH = {
         body: JSON.stringify({ workflow: workflowFile, inputs })
       });
     }
-    throw new Error('请在 igndaily.site 登录服务器账号后操作');
+    throw new Error('请先登录服务器账号后再操作');
   }
 };
 
@@ -288,6 +288,35 @@ function nextTranslationWindowLabel(now = new Date()) {
   return `${nextDay ? '明天' : '今天'} ${String(hour).padStart(2, '0')}:00`;
 }
 
+function formatTranslatorModel(model) {
+  const raw = String(model || '').trim();
+  if (!raw) return '';
+  const lower = raw.toLowerCase();
+  if (lower.includes('gemini-4-neon')) return 'Gemini 4 Neon';
+  if (lower.includes('gemini-4-carbon')) return 'Gemini 4 Carbon';
+  if (lower.includes('claude-sonnet-5-5')) return 'Claude Sonnet 5.5';
+  if (lower.includes('claude-haiku-5-5')) return 'Claude Haiku 5.5';
+  if (lower.includes('claude-opus-5-5')) return 'Claude Opus 5.5';
+  if (lower.includes('claude')) return raw.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  if (lower.includes('gpt-6.3-astra')) return 'GPT-6.3 Astra';
+  if (lower.includes('gpt-6.2-astra')) return 'GPT-6.2 Astra';
+  if (lower.includes('gpt-6.2-sol')) return 'GPT-6.2 Sol';
+  if (lower.includes('gpt-6.1-terra')) return 'GPT-6.1 Terra';
+  if (lower.includes('gpt-6.1-sol')) return 'GPT-6.1 Sol';
+  if (lower.includes('gpt-6-sol')) return 'GPT-6 Sol';
+  if (lower.includes('gpt-5.6-terra')) return 'GPT-5.6 Terra';
+  if (lower.includes('deepseek-flash')) return 'DeepSeek V4.1 Flash';
+  if (lower.includes('deepseek') && lower.includes('v4') && lower.includes('pro')) return 'DeepSeek V4 Pro';
+  if (lower.includes('deepseek') && lower.includes('v4') && lower.includes('flash')) return 'DeepSeek V4 Flash';
+  if (lower.includes('deepseek')) return raw.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  if (lower.includes('gemini') && lower.includes('pro')) return 'Gemini Pro';
+  if (lower.includes('gemini') && lower.includes('flash')) return 'Gemini Flash';
+  return raw;
+}
+if (typeof window !== 'undefined') {
+  window.formatTranslatorModel = formatTranslatorModel;
+}
+
 // ---- Main app state (Alpine) ----
 function appData() {
   return {
@@ -351,6 +380,7 @@ function appData() {
       api_compare_thinking: 'disabled',
       api_base_url: 'https://api.apikey.fan/v1',
       api_fulltext_batch: 'all',
+      api_fulltext_concurrency: 3,
       compare_models: ['deepseek-v4-pro', 'deepseek-flash'],
       api_models: [
         {
@@ -458,6 +488,8 @@ function appData() {
     modelTestMessage: '',
     quickModelPreset: 'gemini-4-neon',
     quickModelThinking: 'medium',
+    savedQuickModelPreset: 'gemini-4-neon',
+    savedQuickModelThinking: 'medium',
     automationSaving: false,
     automationTriggering: false,
     comparisonTriggeringId: null,
@@ -946,7 +978,7 @@ function appData() {
     },
 
     nextTranslationWindow() {
-      return '提交后可离开页面，进度会自动更新';
+      return '提交即翻，多任务自动排队，可随时离开页面';
     },
 
     get requestedArticles() {
@@ -1517,6 +1549,40 @@ function appData() {
       } catch (_) {}
     },
 
+    get quickModelDirty() {
+      return this.quickModelPreset !== this.savedQuickModelPreset
+        || this.quickModelThinking !== this.savedQuickModelThinking;
+    },
+
+    thinkingOptionsForPreset(presetId) {
+      const preset = this.apiModelByPreset(presetId || this.quickModelPreset);
+      const id = String(preset?.model || preset?.id || presetId || '').toLowerCase();
+      if (id.includes('claude')) {
+        return [
+          { value: 'disabled', label: '关闭' },
+          { value: 'low', label: 'low' },
+          { value: 'medium', label: 'medium' },
+          { value: 'high', label: 'high' },
+          { value: 'max', label: 'max' },
+        ];
+      }
+      if (id.includes('gpt')) {
+        return [
+          { value: 'disabled', label: '关闭' },
+          { value: 'low', label: 'low' },
+          { value: 'medium', label: 'medium' },
+          { value: 'high', label: 'high' },
+          { value: 'xhigh', label: 'xhigh' },
+        ];
+      }
+      return [
+        { value: 'disabled', label: '关闭' },
+        { value: 'low', label: 'low' },
+        { value: 'medium', label: 'medium' },
+        { value: 'high', label: 'high' },
+      ];
+    },
+
     applyQuickModelPreset(presetId, { applyDefaultThinking = true } = {}) {
       const preset = this.apiModelByPreset(presetId);
       if (!preset) return;
@@ -1531,10 +1597,14 @@ function appData() {
       this.automationConfig.api_fulltext_model = preset.model;
       this.automationConfig.api_fulltext_base_url = preset.base_url;
       this.automationConfig.api_fulltext_key_env = preset.api_key_env || '';
-      if (applyDefaultThinking && preset.default_thinking) {
-        this.quickModelThinking = preset.default_thinking;
-        this.automationConfig.api_title_thinking = preset.default_thinking;
-        this.automationConfig.api_fulltext_thinking = preset.default_thinking;
+      const opts = this.thinkingOptionsForPreset(preset.id).map(o => o.value);
+      const currentSupported = opts.includes(this.quickModelThinking);
+      if (applyDefaultThinking || !currentSupported) {
+        const preferred = preset.default_thinking || 'disabled';
+        const nextThinking = opts.includes(preferred) ? preferred : (opts[0] || 'disabled');
+        this.quickModelThinking = nextThinking;
+        this.automationConfig.api_title_thinking = nextThinking;
+        this.automationConfig.api_fulltext_thinking = nextThinking;
       }
       this.modelTestOk = null;
       this.modelTestMessage = '';
@@ -1659,6 +1729,7 @@ function appData() {
           api_compare_thinking: cfg.api_compare_thinking || 'disabled',
           api_base_url: cfg.api_base_url || fullPreset.base_url || 'https://api.apikey.fan/v1',
           api_fulltext_batch: cfg.api_fulltext_batch || 'all',
+          api_fulltext_concurrency: Math.max(1, Math.min(6, Number(cfg.api_fulltext_concurrency) || 3)),
           compare_models: Array.isArray(cfg.compare_models)
             ? cfg.compare_models
             : [cfg.compare_model_a || 'deepseek-v4-pro', cfg.compare_model_b || 'deepseek-flash'],
@@ -1667,6 +1738,8 @@ function appData() {
         };
         this.quickModelPreset = fullPreset.id;
         this.quickModelThinking = this.automationConfig.api_fulltext_thinking || 'medium';
+        this.savedQuickModelPreset = this.quickModelPreset;
+        this.savedQuickModelThinking = this.quickModelThinking;
         await this.loadModelStatus();
       } catch (_) {}
     },
@@ -1705,6 +1778,7 @@ function appData() {
           api_compare_thinking: this.automationConfig.api_compare_thinking || 'disabled',
           api_base_url: fullPreset.base_url || this.automationConfig.api_base_url || 'https://api.apikey.fan/v1',
           api_fulltext_batch: this.automationConfig.api_fulltext_batch || 'all',
+          api_fulltext_concurrency: Math.max(1, Math.min(6, Number(this.automationConfig.api_fulltext_concurrency) || 3)),
           compare_models: this.selectedCompareModels().map(m => m.model),
           api_models: apiModels,
           updated_at: new Date().toISOString(),
@@ -1718,6 +1792,8 @@ function appData() {
         this.automationConfig = cfg;
         this.quickModelPreset = fullPreset.id;
         this.quickModelThinking = cfg.api_fulltext_thinking;
+        this.savedQuickModelPreset = this.quickModelPreset;
+        this.savedQuickModelThinking = this.quickModelThinking;
         this.flash('模型与自动化配置已保存并立即生效');
         return true;
       } catch (e) {
@@ -1862,29 +1938,7 @@ function appData() {
     },
 
     formatTranslatorModel(model) {
-      const raw = String(model || '').trim();
-      if (!raw) return '';
-      const lower = raw.toLowerCase();
-      if (lower.includes('gemini-4-neon')) return 'Gemini 4 Neon';
-      if (lower.includes('gemini-4-carbon')) return 'Gemini 4 Carbon';
-      if (lower.includes('claude-sonnet-5-5')) return 'Claude Sonnet 5.5';
-      if (lower.includes('claude-haiku-5-5')) return 'Claude Haiku 5.5';
-      if (lower.includes('claude-opus-5-5')) return 'Claude Opus 5.5';
-      if (lower.includes('claude')) return raw.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-      if (lower.includes('gpt-6.3-astra')) return 'GPT-6.3 Astra';
-      if (lower.includes('gpt-6.2-astra')) return 'GPT-6.2 Astra';
-      if (lower.includes('gpt-6.2-sol')) return 'GPT-6.2 Sol';
-      if (lower.includes('gpt-6.1-terra')) return 'GPT-6.1 Terra';
-      if (lower.includes('gpt-6.1-sol')) return 'GPT-6.1 Sol';
-      if (lower.includes('gpt-6-sol')) return 'GPT-6 Sol';
-      if (lower.includes('gpt-5.6-terra')) return 'GPT-5.6 Terra';
-      if (lower.includes('deepseek-flash')) return 'DeepSeek V4.1 Flash';
-      if (lower.includes('deepseek') && lower.includes('v4') && lower.includes('pro')) return 'DeepSeek V4 Pro';
-      if (lower.includes('deepseek') && lower.includes('v4') && lower.includes('flash')) return 'DeepSeek V4 Flash';
-      if (lower.includes('deepseek')) return raw.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-      if (lower.includes('gemini') && lower.includes('pro')) return 'Gemini Pro';
-      if (lower.includes('gemini') && lower.includes('flash')) return 'Gemini Flash';
-      return raw;
+      return formatTranslatorModel(model);
     },
 
     selectedCompareModels() {
@@ -2374,6 +2428,16 @@ function appData() {
       return data;
     },
 
+    activeJobsHeadline() {
+      const jobs = Array.isArray(this.activeJobs) ? this.activeJobs : [];
+      if (jobs.length <= 1) return this.jobStatusLabel(this.activeJob);
+      const running = jobs.filter(j => j.status === 'running').length;
+      const queued = jobs.filter(j => j.status === 'queued').length;
+      if (running && queued) return `${running} 个运行中 · ${queued} 个排队中`;
+      if (running) return `${running} 个翻译任务运行中`;
+      return `${queued} 个翻译任务排队中`;
+    },
+
     jobStatusLabel(job = this.activeJob) {
       if (!job) return '';
       if (job.status === 'done') return '翻译完成';
@@ -2410,7 +2474,8 @@ function appData() {
 
     estimateLabel(item) {
       if (!item || ['done', 'failed'].includes(item.status)) return '';
-      if (item.estimate_kind === 'scheduled' || item.status === 'queued') return '等待下一翻译窗口';
+      if (item.status === 'queued') return '排队等待前序任务完成';
+      if (item.estimate_kind === 'scheduled') return '等待下一翻译窗口';
       const range = this.formatEtaRange(item.eta_min_seconds, item.eta_max_seconds);
       if (item.estimate_kind === 'uncertain') {
         return range ? `正在修复，通常还需 ${range}，可能延长` : '正在修复，耗时可能延长';
@@ -2570,6 +2635,7 @@ function appData() {
 
     async pollTranslationJobs(startTimer = false) {
       if (!this.shouldUseServerApi()) return;
+      if (!startTimer && typeof window !== 'undefined' && window.__ignJobsSseConnected) return;
       try {
         const data = await ServerAPI.listJobs('translation', 10);
         const jobs = data?.jobs || [];

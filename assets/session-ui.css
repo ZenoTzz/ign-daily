@@ -35,6 +35,13 @@
 .rail-panel .rail-heading{margin-top:8px}
 #tasks{scroll-margin-top:120px}
 
+@media(min-width:821px){
+ body.home-page .ign-page-menu,
+ .article-topbar .ign-page-menu,
+ .lc-topbar .ign-page-menu,
+ .has-desktop-nav .ign-page-menu{display:none!important}
+ body.home-page .nav-actions>.account-status{display:none!important}
+}
 @media(max-width:820px){
  .nav-actions>.mobile-tools-trigger,.ign-session-tools>.ign-session-button{display:none!important}
  .ign-session-tools{margin-left:0}

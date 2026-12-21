@@ -19,21 +19,18 @@
   <link rel="stylesheet" href="assets/workspace-ui.css?v=20260711refactor1">
   <link rel="stylesheet" href="assets/article-workbench.css?v=20260713article1">
   <link rel="stylesheet" href="assets/article-fidelity.css?v=20260906ui2">
-  <script src="assets/app.js?v=20261221switcher"></script>
+  <script src="assets/app.js?v=20261221fe1"></script>
   <script src="assets/article-editor.js?v=20260906webfix1"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script>
     window.tailwind = window.tailwind || {};
     tailwind.config = {
       theme: { extend: { colors: { brand: { 600:'#a01620',700:'#7e1219' }}}}
     }
   </script>
-  <link rel="stylesheet" href="assets/compliance.css?v=20260710beian2">
-  <script defer src="assets/compliance.js?v=20260709beian1"></script>
-<link rel="stylesheet" href="assets/session-ui.css?v=20260906ui2">
+<link rel="stylesheet" href="assets/session-ui.css?v=20261221fe1">
 <script defer src="assets/session-ui.js?v=20260906webfix1"></script>
-<link rel="stylesheet" href="assets/article-pro.css?v=20261209pro1">
-<script defer src="assets/article-pro.js?v=20261209pro2"></script>
+<link rel="stylesheet" href="assets/article-pro.css?v=20261221fe1">
+<script defer src="assets/article-pro.js?v=20261221fe1"></script>
 </head>
 <body class="workspace-page antialiased">
   <div x-data="articleData()" :class="{'paragraph-editing': paragraphEditing}" class="min-h-screen flex flex-col">
@@ -52,12 +49,14 @@
           <div class="article-meta"><span>来源：IGN</span><span x-text="article?.translated_at || '时间未记录'"></span><span x-show="translatorLabel(article)" x-text="translatorLabel(article)"></span><span class="status" x-text="needsManualReview() ? '待复核' : '已完成'"></span></div>
         </div>
         <div class="article-toolbar">
-          <button class="article-primary-action" @click="openPolish()" x-text="polishStatus"></button>
+          <button class="article-primary-action" @click="window.ignOpenAlignedStudio ? window.ignOpenAlignedStudio() : openPolish()">✨ 逐段精校</button>
           <button @click="copyArticle()" x-text="copyBtnText"></button>
           <details class="article-more" @keydown.escape.stop="$el.open=false; $el.querySelector('summary').focus()" @click.outside="$el.open=false">
             <summary>更多操作</summary>
             <div class="article-more-menu">
               <a x-show="article?.url" :href="article?.url" target="_blank" rel="noopener">打开 IGN 原文 ↗</a>
+              <button @click="retranslateArticle(); $el.closest('details').open=false">重新翻译此篇</button>
+              <button @click="openPolish(); $el.closest('details').open=false">经典整篇文本框润色</button>
               <button @click="reapplyDict(); $el.closest('details').open=false">重新应用词库</button>
               <button @click="showFeedbackModal=true; $el.closest('details').open=false">反馈问题</button>
             </div>
@@ -1248,27 +1247,31 @@
         },
 
         formatTranslatorModel(model) {
-          const raw = String(model || '').trim();
-          if (!raw) return '';
-          const lower = raw.toLowerCase();
-          if (lower.includes('gemini-4-neon')) return 'Gemini 4 Neon';
-          if (lower.includes('gemini-4-carbon')) return 'Gemini 4 Carbon';
-          if (lower.includes('claude-sonnet-5-5')) return 'Claude Sonnet 5.5';
-          if (lower.includes('claude-haiku-5-5')) return 'Claude Haiku 5.5';
-          if (lower.includes('claude-opus-5-5')) return 'Claude Opus 5.5';
-          if (lower.includes('claude')) return raw.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-          if (lower.includes('gpt-6.3-astra')) return 'GPT-6.3 Astra';
-          if (lower.includes('deepseek-flash')) return 'DeepSeek V4.1 Flash';
-          if (lower.includes('gpt-6.2-astra')) return 'GPT-6.2 Astra';
-          if (lower.includes('gpt-6.2-sol')) return 'GPT-6.2 Sol';
-          if (lower.includes('gpt-6.1-terra')) return 'GPT-6.1 Terra';
-          if (lower.includes('gpt-6.1-sol')) return 'GPT-6.1 Sol';
-          if (lower.includes('gpt-6-sol')) return 'GPT-6 Sol';
-          if (lower.includes('gpt-5.6-terra')) return 'GPT-5.6 Terra';
-          if (lower.includes('deepseek') && lower.includes('v4') && lower.includes('pro')) return 'DeepSeek V4 Pro';
-          if (lower.includes('deepseek') && lower.includes('v4') && lower.includes('flash')) return 'DeepSeek V4 Flash';
-          if (lower.includes('deepseek')) return raw.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-          return raw;
+          return typeof window.formatTranslatorModel === 'function'
+            ? window.formatTranslatorModel(model)
+            : String(model || '').trim();
+        },
+
+        async retranslateArticle() {
+          const { date, id } = this.currentArticleParams();
+          if (!date || !id || !this.article?.url) {
+            this.flash('⚠️ 缺少文章信息，无法重新翻译', 2500);
+            return;
+          }
+          try {
+            const data = await ServerAPI.request('/translations/request', {
+              method: 'POST',
+              body: JSON.stringify({
+                date,
+                ids: [Number(id)],
+                expected_urls: { [String(id)]: this.article.url },
+              }),
+            });
+            const statusText = data?.status === 'queued' ? '已加入队列等待前序任务完成' : '已提交重新翻译';
+            this.flash(`✅ #${id} ${statusText}，完成后刷新查看`, 4200);
+          } catch (e) {
+            this.flash('❌ 重新翻译失败：' + (e?.message || e), 4500);
+          }
         },
 
         translatorLabel(article) {
@@ -1693,50 +1696,40 @@
           }
         },
 
-                async downloadAllImages() {
-          if (!this.article?.images?.length || !window.JSZip) return;
-          this.imageDownloading = true;
-          this.imageProgress = 0;
-          const zip = new JSZip();
-          let okCount = 0, failCount = 0;
-          for (let i = 0; i < this.article.images.length; i++) {
-            const img = this.article.images[i];
-            const url = this.imgUrl(img);
-            const alt = this.imgAlt(img);
+        async downloadAllImages() {
+          if (!this.article?.images?.length) return;
+          if (typeof window.ignDownloadServerMediaZip === 'function') {
+            this.imageDownloading = true;
+            this.imageProgress = this.article.images.length;
             try {
-              const res = await fetch(url, { mode: 'cors' });
-              if (!res.ok) throw new Error('HTTP ' + res.status);
-              const blob = await res.blob();
-              const ext = (url.split('.').pop() || 'jpg').split('?')[0].slice(0,5);
-              const filename = `${String(i+1).padStart(2,'0')}-${alt ? alt.replace(/[^\w\u4e00-\u9fa5-]+/g, '_').slice(0,30) : 'image'}.${ext}`;
-              zip.file(filename, blob);
-              okCount++;
-            } catch (e) {
-              failCount++;
-              console.warn('Failed:', url, e);
+              await window.ignDownloadServerMediaZip();
+            } finally {
+              this.imageDownloading = false;
             }
-            this.imageProgress = i + 1;
-          }
-          if (okCount === 0) {
-            this.flash('❌ 所有图片下载均被CORS阻止，建议手动逐张右键另存', 6000);
-            this.imageDownloading = false;
             return;
           }
-          const date = (new URLSearchParams(location.search)).get('date');
-          const id = (new URLSearchParams(location.search)).get('id');
-          const safeTitle = (this.article.cn_title || 'images').replace(/[^\w\u4e00-\u9fa5-]+/g, '_').slice(0,30);
-          const zipName = `${date}_${id}_${safeTitle}.zip`;
-          const blob = await zip.generateAsync({ type: 'blob' });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = zipName;
-          a.click();
-          URL.revokeObjectURL(a.href);
-          this.imageDownloading = false;
-          if (failCount > 0) {
-            this.flash(`⚠️ 已下载 ${okCount} 张，${failCount} 张被CORS阻止`, 5000);
-          } else {
-            this.flash(`✅ 已下载 ${okCount} 张图片`);
+          const { date, id } = this.currentArticleParams();
+          if (!date || !id) return;
+          this.imageDownloading = true;
+          this.imageProgress = this.article.images.length;
+          try {
+            const res = await fetch(`/api/articles/${encodeURIComponent(date)}/${encodeURIComponent(id)}/media.zip`, { credentials: 'include' });
+            if (res.status === 401) {
+              this.flash('请先登录账号后再下载配图包', 3000);
+              return;
+            }
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const blob = await res.blob();
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${date}_${id}_images.zip`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+            this.flash('✅ 高清配图 ZIP 已开始下载！');
+          } catch (e) {
+            this.flash('❌ 打包失败：' + (e?.message || e), 4000);
+          } finally {
+            this.imageDownloading = false;
           }
         },
 
@@ -1776,11 +1769,5 @@
       }
     }
   </script>
-  <footer class="site-compliance-footer" aria-label="备案信息">
-    <div class="site-compliance-inner">
-      <span data-compliance="copyright">Copyright © 2026 IGN Daily</span>
-      <a data-compliance="icp" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">粤ICP备2026092594号</a>
-    </div>
-  </footer>
 </body>
 </html>

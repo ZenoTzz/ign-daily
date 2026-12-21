@@ -66,3 +66,38 @@ test('normalizeApiModels preserves distinct presets sharing a model id and saveA
  assert.equal(savedPayload.api_fulltext_key_env,'OTHER_GEMINI_KEY');
  assert.equal(savedPayload.api_fulltext_base_url,'https://api.apikey.fan/v1');
 });
+
+test('app.js drops stale igndaily.site error copy and exposes shared formatTranslatorModel',()=>{
+ assert.equal(source.includes('igndaily.site'),false);
+ const c=setup();
+ assert.equal(typeof c.window.formatTranslatorModel,'function');
+ assert.equal(c.window.formatTranslatorModel('gemini-4-neon'),'Gemini 4 Neon');
+ assert.equal(c.window.formatTranslatorModel('claude-sonnet-5-5'),'Claude Sonnet 5.5');
+ assert.equal(c.window.formatTranslatorModel('gpt-6.3-astra'),'GPT-6.3 Astra');
+ assert.equal(c.window.formatTranslatorModel('deepseek-v4-pro'),'DeepSeek V4 Pro');
+ assert.equal(c.window.formatTranslatorModel('deepseek-flash'),'DeepSeek V4.1 Flash');
+});
+
+test('thinkingOptionsForPreset, quickModelDirty, concurrency clamp, and queued copy work cleanly',async()=>{
+ const c=setup(async()=>response({ok:true}));
+ const a=c.appData();
+ a.flash=()=>{};
+ assert.deepEqual(Array.from(a.thinkingOptionsForPreset('gemini-4-neon').map(o=>o.value)),['disabled','low','medium','high']);
+ assert.deepEqual(Array.from(a.thinkingOptionsForPreset('claude-sonnet-5-5').map(o=>o.value)),['disabled','low','medium','high','max']);
+ assert.deepEqual(Array.from(a.thinkingOptionsForPreset('gpt-6.3-astra').map(o=>o.value)),['disabled','low','medium','high','xhigh']);
+ assert.deepEqual(Array.from(a.thinkingOptionsForPreset('deepseek-v4-pro').map(o=>o.value)),['disabled','low','medium','high']);
+ assert.equal(a.quickModelDirty,false);
+ a.applyQuickModelPreset('claude-sonnet-5-5',{applyDefaultThinking:true});
+ assert.equal(a.quickModelDirty,true);
+ assert.equal(a.quickModelThinking,'disabled');
+ let savedPayload;
+ c.GH.putFile=async(_p,content)=>{savedPayload=JSON.parse(content);return {ok:true}};
+ a.automationConfig.api_fulltext_concurrency=99;
+ await a.saveAutomationConfig();
+ assert.equal(a.quickModelDirty,false);
+ assert.equal(savedPayload.api_fulltext_concurrency,6);
+ assert.equal(a.estimateLabel({status:'queued'}),'排队等待前序任务完成');
+ a.activeJobs=[{id:'1',status:'running'},{id:'2',status:'queued'},{id:'3',status:'queued'}];
+ a.activeJob=a.activeJobs[0];
+ assert.equal(a.activeJobsHeadline(),'1 个运行中 · 2 个排队中');
+});

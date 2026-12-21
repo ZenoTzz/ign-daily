@@ -81,6 +81,7 @@ def load_compare_models(default_base_url: str) -> list[dict[str, str]]:
                                 "label": str(item.get("label") or model_label(model)).strip(),
                                 "base_url": str(item.get("base_url") or item.get("baseUrl") or default_base_url).strip(),
                                 "provider": str(item.get("provider") or "openai-compatible").strip(),
+                                "api_key_env": str(item.get("api_key_env") or item.get("apiKeyEnv") or "").strip(),
                             })
         except Exception as exc:
             raise RuntimeError(f"invalid TRANSLATOR_COMPARE_MODELS JSON: {exc}") from exc

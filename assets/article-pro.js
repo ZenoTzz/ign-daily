@@ -444,19 +444,17 @@
     bar.className = 'art-pro-studio-bar';
     bar.innerHTML = `
       <div class="art-pro-group">
-        <button type="button" class="art-pro-btn primary" id="artOpenAlignedBtn">✨ 逐段精校 + AI 润色</button>
         <button type="button" class="art-pro-btn success" id="artQuickFinalizeBtn">✅ 定稿并沉淀风格</button>
       </div>
       <div class="art-pro-group">
         <button type="button" class="art-pro-btn" id="artCopyWeChatBtn">📱 复制公众号</button>
         <button type="button" class="art-pro-btn" id="artCopyMdBtn">📝 Markdown</button>
         <button type="button" class="art-pro-btn" id="artCopyFlashBtn">⚡ 快讯短文案</button>
-        <button type="button" class="art-pro-btn" id="artZipImagesBtn">🖼️ 打包配图 ZIP</button>
+        <button type="button" class="art-pro-btn art-pro-mobile-zip" id="artZipImagesBtn">🖼️ 打包配图 ZIP</button>
       </div>
     `;
     intro.appendChild(bar);
 
-    document.getElementById('artOpenAlignedBtn')?.addEventListener('click', openAlignedStudio);
     document.getElementById('artCopyWeChatBtn')?.addEventListener('click', copyWeChatRichText);
     document.getElementById('artCopyMdBtn')?.addEventListener('click', copyMarkdown);
     document.getElementById('artCopyFlashBtn')?.addEventListener('click', copySocialFlash);
@@ -476,6 +474,9 @@
     setInterval(tick, 1000);
     setTimeout(tick, 400);
   }
+
+  window.ignOpenAlignedStudio = openAlignedStudio;
+  window.ignDownloadServerMediaZip = downloadServerMediaZip;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);

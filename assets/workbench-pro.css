@@ -310,6 +310,23 @@
   font-size: 12px;
   border-radius: 8px;
 }
+.wb-model-btn.dirty {
+  background: linear-gradient(135deg, #d97706, #dc2626) !important;
+  border-color: #fbbf24 !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 0 14px rgba(245, 158, 11, 0.35);
+}
+.wb-unsaved-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
 .wb-model-status {
   font-size: 12px;
   color: #cbd5e1;

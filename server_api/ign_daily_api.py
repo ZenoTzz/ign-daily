@@ -1170,8 +1170,12 @@ def recover_local_workers() -> None:
         threading.Thread(target=supervise_local_worker, args=(row["id"],), daemon=True).start()
 
 
-def run_local_job(command: list[str], job_id: str | None = None, job_ids: list[str] | None = None) -> None:
+def run_local_job(command: list[str], job_id: str | None = None, job_ids: list[str] | None = None, extra_env: dict[str, str] | None = None) -> None:
     env = os.environ.copy()
+    if extra_env:
+        for key, value in extra_env.items():
+            if value is not None:
+                env[str(key)] = str(value)
     ids = job_ids or ([job_id] if job_id else [])
     if job_id:
         env["IGN_DAILY_JOB_ID"] = job_id
@@ -2532,6 +2536,54 @@ def dispatch_workflow(payload: WorkflowRequest, user: sqlite3.Row = Depends(curr
                 ),
                 "result": result,
             }
+        if payload.workflow == "api-translation.yml":
+            inputs = payload.inputs if isinstance(payload.inputs, dict) else {}
+            manual_raw = inputs.get("manual_payload")
+            manual_data: dict[str, Any] = {}
+            if isinstance(manual_raw, str) and manual_raw.strip():
+                try:
+                    parsed = json.loads(manual_raw)
+                    if isinstance(parsed, dict):
+                        manual_data = parsed
+                except Exception:
+                    manual_data = {}
+            elif isinstance(manual_raw, dict):
+                manual_data = manual_raw
+            compare_date = str(manual_data.get("compare_date") or "").strip()
+            compare_article_raw = manual_data.get("compare_article_id")
+            if compare_date or compare_article_raw not in (None, ""):
+                if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", compare_date):
+                    raise HTTPException(status_code=400, detail="Invalid comparison parameters")
+                try:
+                    aid = int(compare_article_raw)
+                except (TypeError, ValueError):
+                    raise HTTPException(status_code=400, detail="Invalid comparison parameters")
+                if aid < 1 or aid > 99999:
+                    raise HTTPException(status_code=400, detail="Invalid comparison parameters")
+                compare_thinking = str(manual_data.get("api_compare_thinking") or inputs.get("api_compare_thinking") or "disabled").strip() or "disabled"
+                extra_env: dict[str, str] = {
+                    "IGN_DAILY_SKIP_GIT": "1",
+                    "PYTHONUNBUFFERED": "1",
+                    "TRANSLATOR_THINKING_MODE": compare_thinking,
+                    "TRANSLATOR_REASONING_EFFORT": compare_thinking,
+                }
+                base_url = str(inputs.get("api_base_url") or "").strip()
+                if base_url:
+                    extra_env["TRANSLATOR_BASE_URL"] = base_url
+                compare_models = manual_data.get("compare_models")
+                if isinstance(compare_models, list) and compare_models:
+                    extra_env["TRANSLATOR_COMPARE_MODELS"] = json.dumps(compare_models, ensure_ascii=False)
+                run_local_job(
+                    [sys.executable, str(APP_DIR / "scripts/translate_compare_api.py"), compare_date, str(aid)],
+                    extra_env=extra_env,
+                )
+                return {
+                    "ok": True,
+                    "workflow": payload.workflow,
+                    "mode": "local_compare",
+                    "date": compare_date,
+                    "article_id": aid,
+                }
         local = {
             "api-translation.yml": "/srv/ign-daily-ops/run-api-translation.sh",
             "hourly-rss.yml": "/srv/ign-daily-ops/run-rss.sh",

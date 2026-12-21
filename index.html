@@ -41,17 +41,15 @@
     @media (max-width:640px){.header-inner{align-items:flex-start}.brand{flex-wrap:wrap;min-width:0}.brand-title{font-size:16px}.nav-actions{margin-left:auto}.nav-actions .hidden{display:none!important}}
   </style>
   <link rel="stylesheet" href="assets/style.css?v=20260625articlejob2">
-  <link rel="stylesheet" href="assets/home.css?v=20260906ui2">
+  <link rel="stylesheet" href="assets/home.css?v=20261221fe1">
   <link rel="stylesheet" href="assets/workspace-ui.css?v=20260711loginfix1">
   <script defer src="assets/exceljs.min.js"></script>
-  <script defer src="assets/app.js?v=20261221switcher"></script>
+  <script defer src="assets/app.js?v=20261221fe1"></script>
   <script defer src="assets/alpine.min.js"></script>
-  <link rel="stylesheet" href="assets/compliance.css?v=20260710beian2">
-  <script defer src="assets/compliance.js?v=20260709beian1"></script>
-<link rel="stylesheet" href="assets/session-ui.css?v=20260906ui2">
+<link rel="stylesheet" href="assets/session-ui.css?v=20261221fe1">
 <script defer src="assets/session-ui.js?v=20260906webfix1"></script>
-<link rel="stylesheet" href="assets/workbench-pro.css?v=20261221switcher">
-<script defer src="assets/workbench-pro.js?v=20261209pro1"></script>
+<link rel="stylesheet" href="assets/workbench-pro.css?v=20261221fe1">
+<script defer src="assets/workbench-pro.js?v=20261221fe1"></script>
 </head>
 <body class="home-page">
   <!-- SVG Icon Definitions -->
@@ -196,7 +194,7 @@
             <svg><use href="#icon-settings"/></svg>
           </button>
           <span class="account-status" :class="apiUser ? 'online' : ''" :title="apiUser ? `已登录：${apiUser}` : '未登录'"></span>
-          <button @click="showSettings = true" class="nav-btn mobile-account-trigger" :class="apiUser ? 'is-online' : ''"
+          <button @click="showSettings = true; loadModelStatus()" class="nav-btn mobile-account-trigger" :class="apiUser ? 'is-online' : ''"
                   :title="apiUser ? `账号：${apiUser}` : '登录服务器'" :aria-label="apiUser ? `账号：${apiUser}` : '登录服务器'">
             <svg><use href="#icon-settings"/></svg>
             <span class="mobile-account-dot" aria-hidden="true"></span>
@@ -234,15 +232,12 @@
               </template>
             </select>
             <select class="wb-model-select wb-model-select-sm" :value="quickModelThinking" @change="applyQuickModelThinking($event.target.value)" aria-label="思考强度">
-              <option value="disabled">不思考</option>
-              <option value="low">low</option>
-              <option value="medium">medium</option>
-              <option value="high">high</option>
-              <option value="xhigh">xhigh</option>
-              <option value="max">max</option>
+              <template x-for="opt in thinkingOptionsForPreset(quickModelPreset)" :key="`think-${quickModelPreset}-${opt.value}`">
+                <option :value="opt.value" :selected="opt.value === quickModelThinking" x-text="opt.label"></option>
+              </template>
             </select>
-            <button type="button" class="btn btn-primary wb-model-btn" :disabled="automationSaving" @click="saveQuickModelSwitch()">
-              <span x-text="automationSaving ? '保存中…' : '切换并保存'"></span>
+            <button type="button" class="btn btn-primary wb-model-btn" :class="quickModelDirty ? 'dirty' : ''" :disabled="automationSaving" @click="saveQuickModelSwitch()">
+              <span x-text="automationSaving ? '保存中…' : (quickModelDirty ? '切换并保存 *' : '已生效')"></span>
             </button>
             <button type="button" class="btn btn-ghost wb-model-btn" :disabled="modelTesting" @click="testModelConnection()">
               <span x-text="modelTesting ? '测通中…' : '测通'"></span>
@@ -275,7 +270,7 @@
         <div x-show="activeJobs.length || activeJob" class="live-job-card hero-job-strip" :class="jobToneClass(activeJob)">
           <div class="live-job-head">
             <div>
-              <strong x-text="activeJobs.length > 1 ? `${activeJobs.length} 个翻译任务运行中` : jobStatusLabel(activeJob)"></strong>
+              <strong x-text="activeJobsHeadline()"></strong>
               <p x-show="jobProgressSummary(activeJob)" x-text="jobProgressSummary(activeJob)"></p>
             </div>
             <span x-text="`${jobProgress(activeJob)}%`"></span>
@@ -460,6 +455,12 @@
                     <svg><use href="#icon-send"/></svg>
                     <span>对比</span>
                   </button>
+                  <template x-if="art.comparison_status === 'done'">
+                    <a :href="`comparison.html?date=${data.date}&id=${art.id}`" @click.stop title="查看多模型对比结果">
+                      <svg><use href="#icon-chart"/></svg>
+                      <span>查看对比</span>
+                    </a>
+                  </template>
                   </div>
                 </details>
               </article>
@@ -518,7 +519,7 @@
                 <svg><use href="#icon-refresh"/></svg>
                 刷新
               </button>
-              <button @click="showSettings=true" class="btn btn-ghost">
+              <button @click="showSettings = true; automationExpanded = true; loadModelStatus()" class="btn btn-ghost">
                 <svg><use href="#icon-settings"/></svg>
                 自动化
               </button>
@@ -587,7 +588,7 @@
       <div class="tool-sheet-handle"></div>
       <p class="tool-sheet-title">更多工具</p>
       <div class="tool-sheet-grid">
-        <button @click="showSettings=true; fabOpen=false" class="fab-item tool-sheet-account"><svg width="14" height="14"><use href="#icon-settings"/></svg> 登录与设置</button>
+        <button @click="showSettings = true; fabOpen = false; loadModelStatus()" class="fab-item tool-sheet-account"><svg width="14" height="14"><use href="#icon-settings"/></svg> 登录与设置</button>
         <a href="learning.html" class="fab-item"><svg width="14" height="14"><use href="#icon-chart"/></svg> 学习</a>
         <a href="usage.html" class="fab-item"><svg width="14" height="14"><use href="#icon-chart"/></svg> API 用量</a>
         <a href="calendar.html" class="fab-item"><svg width="14" height="14"><use href="#icon-calendar"/></svg> 游戏日历</a>
@@ -819,28 +820,6 @@
               </span>
             </template>
           </div>
-          <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0.6rem;">
-            <label>标题/摘要
-              <select x-model="automationConfig.title_translator" style="width:100%; margin-top:0.35rem;">
-                <option value="openclaw">OpenClaw</option>
-                <option value="api">API</option>
-              </select>
-            </label>
-            <label>正文
-              <select x-model="automationConfig.fulltext_translator" style="width:100%; margin-top:0.35rem;">
-                <option value="codex">Codex</option>
-                <option value="api">API</option>
-              </select>
-            </label>
-            <label>夜间学习
-              <select x-model="automationConfig.nightly_learner" style="width:100%; margin-top:0.35rem;">
-                <option value="codex">Codex</option>
-                <option value="openclaw">OpenClaw</option>
-                <option value="api">API</option>
-              </select>
-            </label>
-          </div>
-
           <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.6rem; margin-top:0.75rem;">
             <label>标题/摘要模型
               <select x-model="automationConfig.api_title_preset" style="width:100%; margin-top:0.35rem;">
@@ -868,6 +847,16 @@
                 <option value="5">最多 5 篇</option>
                 <option value="10">最多 10 篇</option>
                 <option value="all">尽量全部</option>
+              </select>
+            </label>
+            <label>正文并发数
+              <select x-model.number="automationConfig.api_fulltext_concurrency" style="width:100%; margin-top:0.35rem;">
+                <option :value="1">1 篇（串行）</option>
+                <option :value="2">2 篇</option>
+                <option :value="3">3 篇（推荐）</option>
+                <option :value="4">4 篇</option>
+                <option :value="5">5 篇</option>
+                <option :value="6">6 篇（最高）</option>
               </select>
             </label>
           </div>
@@ -900,8 +889,33 @@
             </label>
           </div>
 
-          <label style="display:block; margin-top:0.75rem;">API Base URL</label>
-          <input type="text" x-model="automationConfig.api_base_url" placeholder="https://api.apikey.fan/v1">
+          <details style="margin-top:0.75rem;">
+            <summary style="cursor:pointer; font-weight:700; font-size:0.78rem; color:var(--text-muted);">旧引擎兼容与全局默认地址</summary>
+            <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0.6rem; margin-top:0.6rem;">
+              <label>标题/摘要
+                <select x-model="automationConfig.title_translator" style="width:100%; margin-top:0.35rem;">
+                  <option value="openclaw">OpenClaw</option>
+                  <option value="api">API</option>
+                </select>
+              </label>
+              <label>正文
+                <select x-model="automationConfig.fulltext_translator" style="width:100%; margin-top:0.35rem;">
+                  <option value="codex">Codex</option>
+                  <option value="api">API</option>
+                </select>
+              </label>
+              <label>夜间学习
+                <select x-model="automationConfig.nightly_learner" style="width:100%; margin-top:0.35rem;">
+                  <option value="codex">Codex</option>
+                  <option value="openclaw">OpenClaw</option>
+                  <option value="api">API</option>
+                </select>
+              </label>
+            </div>
+            <label style="display:block; margin-top:0.75rem;">全局默认 API Base URL
+              <input type="text" x-model="automationConfig.api_base_url" placeholder="https://api.apikey.fan/v1" style="margin-top:0.25rem;">
+            </label>
+          </details>
 
           <details style="margin-top:0.9rem;">
             <summary style="cursor:pointer; font-weight:700;">模型目录与价格</summary>
@@ -996,11 +1010,5 @@
     @media (min-width: 640px) { .hidden.sm\:flex { display: flex !important; } }
     .min-h-screen { min-height: 100vh; }
   </style>
-  <footer class="site-compliance-footer" aria-label="备案信息">
-    <div class="site-compliance-inner">
-      <span data-compliance="copyright">Copyright © 2026 IGN Daily</span>
-      <a data-compliance="icp" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">粤ICP备2026092594号</a>
-    </div>
-  </footer>
 </body>
 </html>

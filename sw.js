@@ -1,16 +1,23 @@
-const CACHE_NAME = 'ign-daily-v20';
+const CACHE_NAME = 'ign-daily-v21';
 const BASE_PATH = self.location.pathname.replace(/sw\.js$/, '');
 const STATIC_ASSETS = [
   '',
   'index.html',
   'article.html',
   'calendar.html',
+  'dict.html',
+  'learning.html',
+  'usage.html',
   'assets/style.css',
   'assets/home.css',
   'assets/workspace-ui.css',
   'assets/app.js',
   'assets/article-editor.js',
   'assets/article-fidelity.css',
+  'assets/dict-workbench.css',
+  'assets/dict-workbench.js',
+  'assets/learning-console.css',
+  'assets/learning-console.js',
   'assets/session-ui.js',
   'assets/session-ui.css',
   'assets/workbench-pro.css',
