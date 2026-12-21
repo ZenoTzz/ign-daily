@@ -1,0 +1,109 @@
+{
+  "id": 20,
+  "url": "https://www.ign.com/articles/new-sony-patent-suggests-ps6-may-go-even-harder-on-ray-tracing",
+  "en_title": "New Sony Patent Suggests PS6 May Go Even Harder on Ray Tracing",
+  "cn_title": "索尼新专利暗示PS6可能会在光线追踪上更加发力",
+  "subtitle": "",
+  "opus_summary": "索尼公布了一项基于机器学习的图像降噪专利，暗示正在开发中的PS6可能引入光线重建技术，利用AI减少光线追踪产生的噪点，在不降低性能的情况下提升画质。专利还多次提及路径追踪，但这些技术最终是否会应用于PS6仍不确定。",
+  "publish_time_cn": "2026-12-19 02:51",
+  "paragraphs": [
+    {
+      "en": "Sony hasn't announced the PS6 yet, but it is in development, and a stream of new patents appear to suggest some of the features that could be coming to this next-gen system. Now, it seems like the company is bringing some form of ray reconstruction to the console.",
+      "cn": "索尼尚未公布PS6，但它目前正在开发中，而接连出现的新专利似乎暗示了这款次世代主机可能会迎来的一些功能。如今，该公司似乎正准备为这款主机引入某种形式的光线重建技术。"
+    },
+    {
+      "en": "This comes via patent US 2026/0406372 A1 , which Sony published yesterday, titled \"machine learning based denoisers for images.\" That's a pretty vague title, but the process that Sony is describing uses an AI model to denoise an image, particularly when ray tracing is being used. There are even a few hints that Sony is going to be using Monte Carlo rendering in some way in its upcoming console.",
+      "cn": "这一消息来自索尼昨天公布的专利US 2026/0406372 A1，标题为“基于机器学习的图像降噪器”。这个标题相当宽泛，但索尼描述的流程是使用AI模型对图像进行降噪，尤其是在使用光线追踪的情况下。专利中甚至还有一些迹象表明，索尼将在其即将推出的主机上以某种方式使用蒙特卡洛渲染。"
+    },
+    {
+      "en": "Monte Carlo rendering, in short, is a method where light rays are cast at random, and their placement in a scene is then averaged. Rather than needing to track every single ray in each scene, this saves computing power to help keep the frame rate high. And that rendering technique is part of why Sony needs an AI denoising solution – it naturally introduces noise to the scene.",
+      "cn": "简而言之，蒙特卡洛渲染是一种随机投射光线、然后对光线在场景中的分布进行平均的方法。这种方法无需追踪每个场景中的每一条光线，从而节省算力以帮助维持高帧率。而这种渲染技术正是索尼需要AI降噪方案的部分原因——它天然会给场景带来噪点。"
+    },
+    {
+      "en": "But noisy ray tracing integrations are nothing new to gaming. Both Nvidia and AMD have had to figure out fixes for this problem, as their early versions of real-time ray tracing were a bit of a mess. I still remember booting up Battlefield 1 with ray tracing enabled and looking at all the static in the reflections. The solution for this problem was ray reconstruction, which was launched in 2024 as part of DLSS 3.5.",
+      "cn": "不过，带有噪点的光线追踪实现在游戏领域并不是什么新鲜事。Nvidia和AMD都曾不得不设法解决这个问题，因为他们早期的实时光线追踪版本多少有些一团糟。我至今还记得开启光线追踪启动《战地风云1》时，看到反射画面里满是雪花噪点的情景。这一问题的解决方案便是光线重建，它于2024年作为DLSS 3.5的一部分推出。"
+    },
+    {
+      "en": "Just like with Monte Carlo rendering, most versions of ray tracing in games only fire a limited amount of rays into the scene. Nvidia's DLSS ray reconstruction looks at the pixels in between those that are lit by actual traced rays and inserts higher-quality pixels between them. You can see it in action in this video Nvidia published of a fan spinning in Portal RTX ,and it seems like Sony is working on its own method to do the same thing.",
+      "cn": "就像蒙特卡洛渲染一样，游戏中的大多数光线追踪方案也只会向场景发射有限数量的光线。Nvidia的DLSS光线重建会分析那些被实际追踪光线照亮的像素之间的区域，并在其间插入更高质量的像素。你可以在Nvidia发布的这段展示《Portal RTX》中风扇旋转的视频里看到它的实际效果，而索尼似乎正在研发自己的方法来实现同样的功能。"
+    },
+    {
+      "en": "The goal is to keep boosting image quality without lowering performance, and quite simply, it's cheaper for a GPU to run this kind of ML model than it is to cast more rays. So, you'd get more frames, while still getting a cleaner image.",
+      "cn": "其目标是在不降低性能的前提下持续提升画质；简单来说，对GPU而言，运行这类机器学习模型的开销比投射更多光线更低。因此，你将获得更高的帧数，同时还能得到更干净的画面。"
+    },
+    {
+      "en": "But even if this patent is implemented, it won't be a system-wide feature, at least at first. \"ML-based denoisers, such as ViTs [vision transformers], are increasingly used to accelerate path tracing and ray tracing workflows in real-time rendering. However, the quality and generalization ability of the ML-based denoisers typically depend on supervised training using high-quality ground truth images. [sic] Ground truths are generally generated using offline path tracing with a relatively high SPP,\" the patent reads.",
+      "cn": "不过，即便这项专利得以落地，至少在一开始它也不会是一项系统级功能。“基于机器学习的降噪器，例如ViT[视觉Transformer]，正越来越多地被用于加速实时渲染中的路径追踪和光线追踪工作流。然而，基于机器学习的降噪器的质量和泛化能力通常依赖于使用高质量真值图像进行的监督训练。[原文如此]真值通常是通过具有相对较高SPP的离线路径追踪生成的。”该专利写道。"
+    },
+    {
+      "en": "Essentially, Sony is going to need to train the denoising model on path-traced images, and then send that model to your system so that it can run natively.",
+      "cn": "本质上，索尼需要用路径追踪图像来训练这个降噪模型，然后将该模型发送到你的主机上，使其能够原生运行。"
+    },
+    {
+      "en": "Sony actually talks about path tracing a lot in this patent, and it's a big reason why I'm pretty sure this technology is meant for next-generation hardware. After all, a game like GTA 6 struggled to hit 30 fps on the base PS5 with standard ray tracing methods, and anyone who's tried to run something like Cyberpunk 2077 with path tracing can tell you that it's capable of bringing an RTX 5090 to its knees. But, with the right amount of upscaling and denoising being done by AI on the PS6, it's entirely possible that console gamers will be able to see path tracing for the first time – even if it's done on a console priced eerily like a PC .",
+      "cn": "索尼实际上在这项专利中大量谈到了路径追踪，这也是我相当确信这项技术是为次世代硬件准备的一个重要原因。毕竟，像《GTA 6》这样的游戏在使用标准光线追踪方法的情况下，在基础版PS5上连达到30 fps都很吃力，而任何尝试过开启路径追踪运行《赛博朋克2077》这类游戏的人都能告诉你，它甚至能让RTX 5090不堪重负。不过，只要在PS6上由AI完成适度的超分辨率缩放和降噪，主机玩家完全有可能首次见到路径追踪——即便这是在一台定价与PC惊人相似的主机上实现的。"
+    },
+    {
+      "en": "This AI denoiser is far from the only patent that Sony has published in the lead up to the PS6. Sony has previously filed patents for everything from frame generation to AI NPCs . The company has even filed one suggesting it may watch your console for bugs before they affect you, and send AI-coded patches to fix it . Just like with any other company, though, these are just patents, and there's a possibility that none of these features, even the AI denoiser, will ever see the light of day.",
+      "cn": "这款AI降噪器远非索尼在PS6推出前夕公布的唯一一项专利。索尼此前申请过各种专利，涵盖从帧生成到AI NPC的方方面面。该公司甚至还申请过一项专利，暗示其可能会在漏洞影响到你之前监测你的主机，并发送由AI编写的补丁来进行修复。不过，就像其他任何公司一样，这些都只是专利，所有这些功能——哪怕是这款AI降噪器——都有可能永远不会面世。"
+    }
+  ],
+  "pending_dict": [
+    {
+      "en": "Nvidia",
+      "cn": "英伟达",
+      "cat": "companies",
+      "source": "ai_guess"
+    },
+    {
+      "en": "Battlefield 1",
+      "cn": "战地风云1",
+      "cat": "games",
+      "source": "ai_guess"
+    },
+    {
+      "en": "Portal RTX",
+      "cn": "传送门RTX",
+      "cat": "games",
+      "source": "ai_guess"
+    }
+  ],
+  "translated_terms": {
+    "Cyberpunk 2077": "赛博朋克2077",
+    "Battlefield": "战地风云",
+    "Cyberpunk 2": "赛博朋克2",
+    "GTA 6": "GTA 6",
+    "Sony": "索尼",
+    "Nvidia": "Nvidia",
+    "Battlefield 1": "战地风云1",
+    "Portal RTX": "Portal RTX"
+  },
+  "cover": "https://assets-prd.ignimgs.com/2025/02/26/ps5console-1740609475402.jpeg",
+  "images": [
+    {
+      "url": "https://assets-prd.ignimgs.com/2025/02/26/ps5console-1740609475402.jpeg",
+      "caption": ""
+    }
+  ],
+  "translation_mode": "faithful",
+  "translator": "api",
+  "translator_provider": "openai-compatible",
+  "translator_model": "gemini-4-neon",
+  "reasoning_effort": "medium",
+  "prompt_version": "api-faithful-v4",
+  "quality_gate_version": 1,
+  "quality_status": "pending_human_review",
+  "quality_review": {
+    "mode": "human",
+    "status": "pending",
+    "checks": {
+      "source_coverage": true
+    },
+    "warnings": [
+      {
+        "type": "format",
+        "detail": "🚨 MISSING subtitle (2-15字创意短句，必须手动写入)"
+      }
+    ]
+  }
+}

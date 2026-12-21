@@ -351,12 +351,21 @@
       "publish_time_cn": "2026-12-19 02:51",
       "pub_date": "2026-12-19 02:51",
       "cover_image": "https://assets-prd.ignimgs.com/2025/02/26/ps5console-1740609475402.jpeg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2025/02/26/ps5console-1740609475402.jpeg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-19T03:15:30+08:00"
+      "source_fetched_at": "2026-12-19T03:15:30+08:00",
+      "translation_path": "translations/20.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 18,
@@ -462,7 +471,7 @@
       "publish_time_cn": "2026-12-19 00:00",
       "pub_date": "2026-12-19 00:00",
       "cover_image": "https://assets1.ignimgs.com/2019/06/10/e32019-bethesda-doom-eternal-screenshot-46-1560133178369.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets1.ignimgs.com/2019/06/10/e32019-bethesda-doom-eternal-screenshot-46-1560133178369.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets1.ignimgs.com/2019/06/10/e32019-bethesda-doom-eternal-screenshot-46-1560133178369.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -473,7 +482,16 @@
         "https://assets-prd.ignimgs.com/2025/01/23/doom-1737668619951.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-19T00:00:41+08:00"
+      "source_fetched_at": "2026-12-19T00:00:41+08:00",
+      "translation_path": "translations/13.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 14,

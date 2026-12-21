@@ -12,7 +12,7 @@
       "publish_time_cn": "2026-12-20 07:29",
       "pub_date": "2026-12-20 07:29",
       "cover_image": "https://assets-prd.ignimgs.com/2026/01/21/yakuza2thumb-1769024330166.png",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/01/21/yakuza2thumb-1769024330166.png?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/01/21/yakuza2thumb-1769024330166.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -43,7 +43,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "translation_path": "translations/13.json",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 12,
@@ -171,7 +180,7 @@
       "publish_time_cn": "2026-12-20 01:51",
       "pub_date": "2026-12-20 01:51",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/19/naruto-manga-creator-1797702554228.png",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/19/naruto-manga-creator-1797702554228.png?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/19/naruto-manga-creator-1797702554228.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -201,7 +210,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "translation_path": "translations/09.json",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 7,
@@ -214,7 +232,7 @@
       "publish_time_cn": "2026-12-19 23:05",
       "pub_date": "2026-12-19 23:05",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/17/ss-4ee0fb0453908893c1f21ef7b9a80b3d3b634e83-1920x1080-1797544456329.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/17/ss-4ee0fb0453908893c1f21ef7b9a80b3d3b634e83-1920x1080-1797544456329.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/17/ss-4ee0fb0453908893c1f21ef7b9a80b3d3b634e83-1920x1080-1797544456329.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -225,7 +243,16 @@
         "https://assets-prd.ignimgs.com/2025/08/27/judas-2025-1756319376049.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-19T23:15:34+08:00"
+      "source_fetched_at": "2026-12-19T23:15:34+08:00",
+      "translation_path": "translations/07.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 6,
@@ -353,7 +380,7 @@
       "publish_time_cn": "2026-12-19 10:25",
       "pub_date": "2026-12-19 10:25",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/19/xbox-skydance-1797646849733.png",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/19/xbox-skydance-1797646849733.png?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/19/xbox-skydance-1797646849733.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -384,7 +411,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/02.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v4",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 3,
