@@ -10,12 +10,15 @@ Usage:
 """
 from __future__ import annotations
 
+import concurrent.futures
+import copy
 import json
 import os
 import re
 import hashlib
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -24,7 +27,7 @@ from typing import Any
 
 from runtime_write_lock import RuntimeConflict, write_lock, atomic_json, article_snapshot, article_transaction, subprocess_lock_kwargs
 from common_paths import DATA_DIR, REPO_ROOT, configure_utf8_stdio, dict_path, env_paths
-from api_provider import api_key_help, resolve_api_key
+from api_provider import api_key_help, is_claude_model, resolve_api_key
 from api_translation_audit import SUMMARY_HARD_MAX, SUMMARY_TARGET_MAX, check_translation, compact_char_len
 from chinese_punctuation import normalize_translation_quotes
 from check_source_alignment import expected_paragraphs
@@ -67,6 +70,7 @@ CST = timezone(timedelta(hours=8))
 DEFAULT_MODEL = "deepseek-v4-pro"
 DEFAULT_BASE_URL = "https://api.deepseek.com"
 FAILED_ARTICLES = 0
+_COUNTER_LOCK = threading.Lock()
 
 
 def load_env_file() -> None:
@@ -151,7 +155,8 @@ def load_failures(date: str) -> dict[str, Any]:
 
 def save_manual_review_failure(**kwargs):
     global FAILED_ARTICLES
-    FAILED_ARTICLES += 1
+    with _COUNTER_LOCK:
+        FAILED_ARTICLES += 1
     snapshot = kwargs.pop("expected_snapshot", None)
     with article_transaction(DATA_DIR, kwargs["date"], kwargs["article"], kwargs["index"], kwargs["req"], snapshot):
         return _save_manual_review_failure(**kwargs)
@@ -475,16 +480,37 @@ def extract_paragraph_items(result: dict[str, Any]) -> list[Any]:
     return []
 
 
+_ANCHOR_TRANS_TABLE = str.maketrans({
+    "\u201c": '"', "\u201d": '"', "\u2018": "'", "\u2019": "'",
+    "\u2013": "-", "\u2014": "-", "\u00a0": " ",
+})
+
+
+def _normalize_anchor_for_cmp(text: str) -> str:
+    return re.sub(r"\s+", " ", str(text or "").translate(_ANCHOR_TRANS_TABLE)).strip()
+
+
 def normalize_paragraphs(result: dict[str, Any], paragraphs_en: list[str]) -> list[dict[str, str]]:
     items = extract_paragraph_items(result)
     if len(items) != len(paragraphs_en):
         raise ValueError(f"paragraph count mismatch: {len(items)} != {len(paragraphs_en)}")
 
+    # Support 1-based indexed output ({"index": 1, "cn": "..."}) without requiring English echo.
+    if items and all(isinstance(x, dict) and isinstance(x.get("index"), int) for x in items):
+        expected_indices = list(range(1, len(paragraphs_en) + 1))
+        indexed_map: dict[int, dict[str, Any]] = {}
+        for x in items:
+            idx_val = int(x["index"])
+            if idx_val < 1 or idx_val > len(paragraphs_en) or idx_val in indexed_map:
+                raise ValueError(f"paragraph index invalid or duplicated: {idx_val}")
+            indexed_map[idx_val] = x
+        items = [indexed_map[i] for i in expected_indices]
+
     normalized = []
     for i, en in enumerate(paragraphs_en):
         item = items[i] if i < len(items) else None
         if isinstance(item, dict):
-            if item.get("en") is not None and item["en"] != en:
+            if item.get("en") is not None and _normalize_anchor_for_cmp(item["en"]) != _normalize_anchor_for_cmp(en):
                 raise ValueError(f"paragraph {i + 1} source anchor changed")
             cn = str(item.get("cn") or item.get("zh") or item.get("translation") or item.get("text") or "").strip()
         elif isinstance(item, str):
@@ -493,6 +519,7 @@ def normalize_paragraphs(result: dict[str, Any], paragraphs_en: list[str]) -> li
             cn = ""
         if not cn:
             raise ValueError(f"paragraph {i + 1} missing cn")
+        # Always attach authoritative source English anchor from local cache.
         normalized.append({"en": en, "cn": cn})
     return normalized
 
@@ -769,7 +796,189 @@ def remove_completed_request(req: dict[str, Any], article: dict[str, Any]) -> di
     return req
 
 
-def translate_date(date: str, limit: int = 2) -> int:
+def _translate_one_article(
+    *,
+    date: str,
+    article: dict[str, Any],
+    req_path: Path,
+    api_key: str,
+    model: str,
+    base_url: str,
+    provider_label: str,
+) -> bool:
+    local_article = copy.deepcopy(article)
+    local_index: dict[str, Any] = {}
+    local_req: dict[str, Any] = {}
+    article_id = int(local_article["id"])
+    local_article, source = ensure_cached_source(date, local_article)
+    with write_lock():
+        source = load_cached_source(date, local_article)
+        if not authoritative_source_paragraphs(source):
+            raise RuntimeConflict("Source changed before translation started")
+        expected_snapshot = article_snapshot(DATA_DIR, date, local_article)
+    text = ""
+    data: dict[str, Any] | None = None
+    audit_issues: list[dict[str, str]] = []
+    try:
+        set_article_step(article_id, date=date, step="source", progress=12, message="抓取正文与缓存")
+        cached_paragraphs = authoritative_source_paragraphs(source)
+        text = "\n\n".join(cached_paragraphs)
+        set_article_step(article_id, date=date, step="extract", progress=24, message="解析正文段落")
+        paragraphs_en = cached_paragraphs or split_paragraphs(text)
+        if not paragraphs_en:
+            raise RuntimeError(f"no paragraphs extracted for #{local_article['id']}")
+        terms = matched_terms(local_article.get("en_title", "") + "\n" + text, article=local_article)
+        max_tokens = int(os.environ.get("TRANSLATOR_FULLTEXT_MAX_TOKENS", "12000"))
+        set_article_step(article_id, date=date, step="model", progress=38, message=f"调用模型 {model}")
+        raw, usage = call_deepseek_response(api_key, model, base_url, build_messages(local_article, paragraphs_en, terms), max_tokens=max_tokens)
+        record_deepseek_usage_safe(
+            task="fulltext",
+            model=model,
+            usage=usage,
+            article_id=local_article.get("id"),
+            article_title=local_article.get("cn_title") or local_article.get("en_title"),
+            article_url=local_article.get("url"),
+            article_date=date,
+        )
+        set_article_step(article_id, date=date, step="parse", progress=62, message="解析模型输出")
+        result = extract_json(raw)
+        data = normalize_translation(local_article, result, paragraphs_en)
+        extra_pending = pending_for_translation(
+            text, "\n".join(p["cn"] for p in data["paragraphs"])
+        )
+        if extra_pending:
+            data["pending_dict"].extend(extra_pending)
+        if data.get("pending_dict"):
+            try:
+                append_dict_candidates(
+                    data["pending_dict"],
+                    source="fulltext_api",
+                    submitted_by=model,
+                )
+            except Exception:
+                pass
+        data = enforce_literal_dictionary_terms(data, paragraphs_en, terms)
+        memory_errors = enforce_translation_memory(data, paragraphs_en)
+        data["translator"] = "api"
+        data["translator_provider"] = provider_label
+        data["translator_model"] = model
+        if source:
+            if not data.get("cover") and source.get("cover_image"):
+                data["cover"] = source["cover_image"]
+            data["images"] = merge_images(data.get("images"), source.get("images"))
+        if memory_errors:
+            raise ValueError("; ".join(memory_errors))
+        # Local observations are advisory; no repair, retry or API audit is performed.
+        audit_issues = check_translation(article=local_article, paragraphs_en=paragraphs_en, data=data, required_terms=terms)
+        data["reasoning_effort"] = (
+            os.environ.get("TRANSLATOR_FULLTEXT_REASONING_EFFORT")
+            or os.environ.get("TRANSLATOR_REASONING_EFFORT") or "provider_default"
+        )
+        data["prompt_version"] = PROMPT_VERSION
+        data["quality_gate_version"] = QUALITY_GATE_VERSION
+        data["quality_status"] = "pending_human_review"
+        data["quality_review"] = {
+            "mode": "human",
+            "status": "pending",
+            "checks": {"source_coverage": True},
+            "warnings": audit_issues,
+        }
+        quality_errors = validate_translation_quality(data)
+        if quality_errors:
+            details = "; ".join(quality_errors)
+            set_article_step(
+                article_id,
+                date=date,
+                step="failed",
+                progress=100,
+                status="failed",
+                message=f"质量门禁拒绝: {details}",
+            )
+            save_manual_review_failure(
+                expected_snapshot=expected_snapshot,
+                date=date,
+                index=local_index,
+                req_path=req_path,
+                req=local_req,
+                article=local_article,
+                model=model,
+                text=text,
+                issues=[{"type": "quality_gate", "detail": error} for error in quality_errors],
+                details=f"质量门禁拒绝: {details}",
+                draft=data,
+            )
+            return False
+
+        set_article_step(article_id, date=date, step="write", progress=92, message="写入译文文件")
+        with article_transaction(DATA_DIR, date, local_article, local_index, local_req, expected_snapshot):
+            trans_path = DATA_DIR / date / "translations" / f"{local_article['id']:02d}.json"
+            write_json(trans_path, data)
+            subprocess.run(
+                [sys.executable, str(REPO_ROOT / "scripts" / "translate_pipeline.py"), date, str(local_article["id"]), "--post"],
+                cwd=REPO_ROOT,
+                check=True,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                **subprocess_lock_kwargs(),
+            )
+            updated_index = load_json(DATA_DIR / date / "index.json")
+            local_article.update(next(a for a in updated_index["articles"] if a["id"] == local_article["id"]))
+            local_article["translation_status"] = "done"
+            local_article["translation_path"] = f"translations/{local_article['id']:02d}.json"
+            local_article["translator"] = "api"
+            local_article["translator_provider"] = provider_label
+            local_article["translator_model"] = model
+            local_article.pop("translation_error", None)
+            local_article.pop("translation_failed_at", None)
+            write_json(DATA_DIR / date / "index.json", local_index)
+            local_req = remove_completed_request(local_req, local_article)
+            write_json(req_path, local_req)
+            clear_manual_review_failure(date, int(local_article["id"]))
+        set_article_step(article_id, date=date, step="done", progress=100, status="done", message="翻译完成")
+        print(f"[OK] fulltext #{local_article['id']} {data['cn_title']}")
+        return True
+    except RuntimeConflict:
+        # Never turn a concurrency conflict into a stale failure draft.
+        raise
+    except subprocess.CalledProcessError as exc:
+        details = readable_subprocess_failure(exc)
+        set_article_step(article_id, date=date, step="failed", progress=100, status="failed", message=details)
+        save_manual_review_failure(
+            expected_snapshot=expected_snapshot,
+            date=date,
+            index=local_index,
+            req_path=req_path,
+            req=local_req,
+            article=local_article,
+            model=model,
+            text=text,
+            issues=audit_issues,
+            details=details,
+            draft=data,
+        )
+        return False
+    except Exception as exc:
+        details = str(exc)
+        set_article_step(article_id, date=date, step="failed", progress=100, status="failed", message=details)
+        save_manual_review_failure(
+            expected_snapshot=expected_snapshot,
+            date=date,
+            index=local_index,
+            req_path=req_path,
+            req=local_req,
+            article=local_article,
+            model=model,
+            text=text,
+            issues=audit_issues,
+            details=details,
+            draft=data,
+        )
+        return False
+
+
+def translate_date(date: str, limit: int = 2, quiet_empty: bool = False) -> int:
     load_env_file()
     base_url = (os.environ.get("TRANSLATOR_BASE_URL") or os.environ.get("DEEPSEEK_BASE_URL") or "").strip() or DEFAULT_BASE_URL
     model = (os.environ.get("TRANSLATOR_MODEL") or os.environ.get("DEEPSEEK_MODEL") or "").strip() or DEFAULT_MODEL
@@ -777,189 +986,69 @@ def translate_date(date: str, limit: int = 2) -> int:
     if not api_key:
         print(f"API_FULLTEXT_SKIP: {api_key_help(base_url, model=model)}")
         return 0
+    provider_label = "anthropic" if is_claude_model(model) else "openai-compatible"
     with write_lock():
-        req_path, index, req, requested = resolve_requests(date)
+        req_path, _index, _req, requested = resolve_requests(date)
     if not requested:
-        print(f"API_FULLTEXT_SKIP: no requested articles for {date}")
+        if not quiet_empty:
+            print(f"API_FULLTEXT_SKIP: no requested articles for {date}")
         return 0
+    work_items = list(requested[:limit])
+    try:
+        concurrency = int(os.environ.get("TRANSLATOR_FULLTEXT_CONCURRENCY") or "3")
+    except ValueError:
+        concurrency = 3
+    concurrency = max(1, min(6, concurrency))
     translated = 0
     started = time.monotonic()
     budget_seconds = int(os.environ.get("TRANSLATOR_FULLTEXT_TIME_BUDGET_SECONDS", "1200"))
-    for article in requested[:limit]:
-        article_id = int(article["id"])
-        if time.monotonic() - started > budget_seconds:
-            print(f"API_FULLTEXT_PAUSE: time budget reached after {translated} article(s)")
-            break
-        article, source = ensure_cached_source(date, article)
-        with write_lock():
-            source = load_cached_source(date, article)
-            if not authoritative_source_paragraphs(source):
-                raise RuntimeConflict("Source changed before translation started")
-            expected_snapshot = article_snapshot(DATA_DIR, date, article)
-        text = ""
-        data: dict[str, Any] | None = None
-        audit_issues: list[dict[str, str]] = []
-        try:
-            set_article_step(article_id, date=date, step="source", progress=12, message="抓取正文与缓存")
-            cached_paragraphs = authoritative_source_paragraphs(source)
-            text = "\n\n".join(cached_paragraphs)
-            set_article_step(article_id, date=date, step="extract", progress=24, message="解析正文段落")
-            paragraphs_en = cached_paragraphs or split_paragraphs(text)
-            if not paragraphs_en:
-                raise RuntimeError(f"no paragraphs extracted for #{article['id']}")
-            terms = matched_terms(article.get("en_title", "") + "\n" + text, article=article)
-            max_tokens = int(os.environ.get("TRANSLATOR_FULLTEXT_MAX_TOKENS", "12000"))
-            set_article_step(article_id, date=date, step="model", progress=38, message=f"调用模型 {model}")
-            raw, usage = call_deepseek_response(api_key, model, base_url, build_messages(article, paragraphs_en, terms), max_tokens=max_tokens)
-            record_deepseek_usage_safe(
-                task="fulltext",
-                model=model,
-                usage=usage,
-                article_id=article.get("id"),
-                article_title=article.get("cn_title") or article.get("en_title"),
-                article_url=article.get("url"),
-                article_date=date,
-            )
-            set_article_step(article_id, date=date, step="parse", progress=62, message="解析模型输出")
-            result = extract_json(raw)
-            data = normalize_translation(article, result, paragraphs_en)
-            extra_pending = pending_for_translation(
-                text, "\n".join(p["cn"] for p in data["paragraphs"])
-            )
-            if extra_pending:
-                data["pending_dict"].extend(extra_pending)
-            if data.get("pending_dict"):
-                try:
-                    append_dict_candidates(
-                        data["pending_dict"],
-                        source="fulltext_api",
-                        submitted_by=model,
-                    )
-                except Exception:
-                    pass
-            data = enforce_literal_dictionary_terms(data, paragraphs_en, terms)
-            memory_errors = enforce_translation_memory(data, paragraphs_en)
-            data["translator"] = "api"
-            data["translator_provider"] = "openai-compatible"
-            data["translator_model"] = model
-            if source:
-                if not data.get("cover") and source.get("cover_image"):
-                    data["cover"] = source["cover_image"]
-                data["images"] = merge_images(data.get("images"), source.get("images"))
-            if memory_errors:
-                raise ValueError("; ".join(memory_errors))
-            # Local observations are advisory; no repair, retry or API audit is performed.
-            audit_issues = check_translation(article=article, paragraphs_en=paragraphs_en, data=data, required_terms=terms)
-            data["reasoning_effort"] = (
-                os.environ.get("TRANSLATOR_FULLTEXT_REASONING_EFFORT")
-                or os.environ.get("TRANSLATOR_REASONING_EFFORT") or "provider_default"
-            )
-            data["prompt_version"] = PROMPT_VERSION
-            data["quality_gate_version"] = QUALITY_GATE_VERSION
-            data["quality_status"] = "pending_human_review"
-            data["quality_review"] = {
-                "mode": "human",
-                "status": "pending",
-                "checks": {"source_coverage": True},
-                "warnings": audit_issues,
-            }
-            quality_errors = validate_translation_quality(data)
-            if quality_errors:
-                details = "; ".join(quality_errors)
-                set_article_step(
-                    article_id,
-                    date=date,
-                    step="failed",
-                    progress=100,
-                    status="failed",
-                    message=f"质量门禁拒绝: {details}",
-                )
-                req = save_manual_review_failure(
-                    expected_snapshot=expected_snapshot,
-                    date=date,
-                    index=index,
-                    req_path=req_path,
-                    req=req,
-                    article=article,
-                    model=model,
-                    text=text,
-                    issues=[{"type": "quality_gate", "detail": error} for error in quality_errors],
-                    details=f"质量门禁拒绝: {details}",
-                    draft=data,
-                )
-                continue
 
-            set_article_step(article_id, date=date, step="write", progress=92, message="写入译文文件")
-            with article_transaction(DATA_DIR, date, article, index, req, expected_snapshot):
-                trans_path = DATA_DIR / date / "translations" / f"{article['id']:02d}.json"
-                write_json(trans_path, data)
-                subprocess.run(
-                    [sys.executable, str(REPO_ROOT / "scripts" / "translate_pipeline.py"), date, str(article["id"]), "--post"],
-                    cwd=REPO_ROOT,
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                    encoding="utf-8",
-                    errors="replace",
-                    **subprocess_lock_kwargs(),
+    if concurrency <= 1 or len(work_items) <= 1:
+        for article in work_items:
+            if time.monotonic() - started > budget_seconds:
+                print(f"API_FULLTEXT_PAUSE: time budget reached after {translated} article(s)")
+                break
+            if _translate_one_article(
+                date=date,
+                article=article,
+                req_path=req_path,
+                api_key=api_key,
+                model=model,
+                base_url=base_url,
+                provider_label=provider_label,
+            ):
+                translated += 1
+    else:
+        print(f"API_FULLTEXT_CONCURRENCY: date={date}, count={len(work_items)}, workers={min(concurrency, len(work_items))}")
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(concurrency, len(work_items))) as pool:
+            futures = [
+                pool.submit(
+                    _translate_one_article,
+                    date=date,
+                    article=article,
+                    req_path=req_path,
+                    api_key=api_key,
+                    model=model,
+                    base_url=base_url,
+                    provider_label=provider_label,
                 )
-                updated_index = load_json(DATA_DIR / date / "index.json")
-                article.update(next(a for a in updated_index["articles"] if a["id"] == article["id"]))
-                article["translation_status"] = "done"
-                article["translation_path"] = f"translations/{article['id']:02d}.json"
-                article["translator"] = "api"
-                article["translator_provider"] = "openai-compatible"
-                article["translator_model"] = model
-                article.pop("translation_error", None)
-                article.pop("translation_failed_at", None)
-                # Persist the successful article state before removing it from the
-                # request queue.  Without this write, the translation file exists
-                # but index.json remains "none", leaving the website and job view
-                # inconsistent after a successful API run.
-                write_json(DATA_DIR / date / "index.json", index)
-                req = remove_completed_request(req, article)
-                write_json(req_path, req)
-                clear_manual_review_failure(date, int(article["id"]))
-            translated += 1
-            set_article_step(article_id, date=date, step="done", progress=100, status="done", message="翻译完成")
-            print(f"[OK] fulltext #{article['id']} {data['cn_title']}")
-        except RuntimeConflict:
-            # Never turn a concurrency conflict into a stale failure draft.
-            raise
-        except subprocess.CalledProcessError as exc:
-            details = readable_subprocess_failure(exc)
-            set_article_step(article_id, date=date, step="failed", progress=100, status="failed", message=details)
-            req = save_manual_review_failure(
-                    expected_snapshot=expected_snapshot,
-                date=date,
-                index=index,
-                req_path=req_path,
-                req=req,
-                article=article,
-                model=model,
-                text=text,
-                issues=audit_issues,
-                details=details,
-                draft=data,
-            )
-        except Exception as exc:
-            details = str(exc)
-            set_article_step(article_id, date=date, step="failed", progress=100, status="failed", message=details)
-            req = save_manual_review_failure(
-                    expected_snapshot=expected_snapshot,
-                date=date,
-                index=index,
-                req_path=req_path,
-                req=req,
-                article=article,
-                model=model,
-                text=text,
-                issues=audit_issues,
-                details=details,
-                draft=data,
-            )
+                for article in work_items
+            ]
+            for fut in concurrent.futures.as_completed(futures):
+                if fut.result():
+                    translated += 1
     print(f"API_FULLTEXT_TRANSLATE_DONE: date={date}, translated={translated}")
     return translated
+
+
+def _has_queued_requests(req_path: Path) -> bool:
+    try:
+        data = load_json(req_path)
+    except Exception:
+        return False
+    if not isinstance(data, dict):
+        return False
+    return bool(data.get("requested_articles") or data.get("requested_ids"))
 
 
 def main() -> int:
@@ -968,11 +1057,17 @@ def main() -> int:
     if target == "--all":
         total = 0
         for req_path in sorted(DATA_DIR.glob("20??-??-??/requests.json")):
-            total += translate_date(req_path.parent.name, limit=limit)
+            if not _has_queued_requests(req_path):
+                continue
+            total += translate_date(req_path.parent.name, limit=limit, quiet_empty=True)
         print(f"API_FULLTEXT_TRANSLATE_ALL_DONE: translated={total}")
     else:
         translate_date(target, limit=limit)
-    return 1 if FAILED_ARTICLES else 0
+    # Individual articles saved to needs_review are handled terminal states and
+    # must not abort downstream cost logging or agent_doctor checks.
+    if FAILED_ARTICLES:
+        print(f"API_FULLTEXT_REVIEW_COUNT: {FAILED_ARTICLES}")
+    return 0
 
 
 if __name__ == "__main__":

@@ -53,6 +53,70 @@ class AuthoritativeSourceParagraphTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             fulltext.normalize_paragraphs({"paragraphs": [{"cn": "第一"}]}, ["First", "Second"])
 
+    def test_index_only_paragraphs_and_minor_anchor_drift_fill_authoritative_english(self):
+        sources = ["First paragraph — with quotes “hi”.", "Second https://t.co/abc123"]
+        # Index-only out-of-order response (no English echo required).
+        indexed = fulltext.normalize_paragraphs(
+            {"paragraphs": [{"index": 2, "cn": "第二段"}, {"index": 1, "cn": "第一段"}]},
+            sources,
+        )
+        self.assertEqual(indexed, [
+            {"en": sources[0], "cn": "第一段"},
+            {"en": sources[1], "cn": "第二段"},
+        ])
+        # Optional legacy "en" with minor whitespace/quote normalization still succeeds and keeps authoritative anchor.
+        drifted = fulltext.normalize_paragraphs(
+            {"paragraphs": [
+                {"en": 'First  paragraph - with quotes "hi".', "cn": "第一段"},
+                {"en": "Second  https://t.co/abc123 ", "cn": "第二段"},
+            ]},
+            sources,
+        )
+        self.assertEqual(drifted[0]["en"], sources[0])
+        self.assertEqual(drifted[1]["en"], sources[1])
+
+    def test_concurrent_fulltext_translation_preserves_all_articles(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            day = root / "2026-12-21"
+            (day / "sources").mkdir(parents=True)
+            articles = [
+                {"id": i, "url": f"https://example.test/{i}", "en_title": f"Story {i}", "translation_status": "requested"}
+                for i in (1, 2, 3)
+            ]
+            for a in articles:
+                (day / f"sources/{a['id']:02d}.json").write_text(json.dumps({"url": a["url"], "paragraphs_en": [f"Body {a['id']}."]}))
+            (day / "index.json").write_text(json.dumps({"articles": articles}))
+            (day / "requests.json").write_text(json.dumps({"requested_ids": [1, 2, 3], "requested_articles": articles}))
+
+            def fake_call(_key, _model, _base, messages, **_kwargs):
+                payload = json.loads(messages[1]["content"])
+                aid = payload["article"]["id"]
+                return json.dumps({
+                    "cn_title": f"译文标题{aid}",
+                    "paragraphs": [{"index": 1, "cn": f"译文正文{aid}。"}],
+                }), {"prompt_tokens": 10, "completion_tokens": 5}
+
+            with (
+                patch.dict(os.environ, {"IGN_DAILY_WRITE_LOCK": str(root / "write.lock"), "TRANSLATOR_MODEL": "gemini-4-neon", "TRANSLATOR_FULLTEXT_CONCURRENCY": "3"}),
+                patch.object(fulltext, "DATA_DIR", root),
+                patch.object(fulltext, "load_env_file"),
+                patch.object(fulltext, "resolve_api_key", return_value="test"),
+                patch.object(fulltext, "ensure_cached_source", side_effect=lambda d, a: (copy.deepcopy(a), json.loads((day / f"sources/{a['id']:02d}.json").read_text()))),
+                patch.object(fulltext, "matched_terms", return_value={}),
+                patch.object(fulltext, "enforce_translation_memory", return_value=[]),
+                patch.object(fulltext, "set_article_step"),
+                patch.object(fulltext, "record_deepseek_usage_safe"),
+                patch.object(fulltext.subprocess, "run"),
+                patch.object(fulltext, "call_deepseek_response", side_effect=fake_call),
+            ):
+                count = fulltext.translate_date(day.name, limit=10)
+            self.assertEqual(count, 3)
+            final_idx = json.loads((day / "index.json").read_text(encoding="utf-8"))
+            self.assertEqual([a["translation_status"] for a in final_idx["articles"]], ["done", "done", "done"])
+            final_req = json.loads((day / "requests.json").read_text(encoding="utf-8"))
+            self.assertEqual(final_req["requested_ids"], [])
+
     def test_god_of_war_consensus_entry_is_injected_for_tv_adaptation(self):
         rows = [("God of War", "战神", "games")]
         dictionary = {"games": {"God of War": {"cn": "战神", "source": "consensus"}}}

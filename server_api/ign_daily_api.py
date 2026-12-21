@@ -99,6 +99,8 @@ WECHAT_BIND_TTL_SECONDS = 10 * 60
 WECHAT_JOB_TEMPLATE_ID = os.environ.get("IGN_DAILY_WECHAT_JOB_TEMPLATE_ID", "").strip()
 _WECHAT_ACCESS_TOKEN: dict[str, Any] = {"value": "", "expires_at": 0}
 MAX_TRANSLATION_JOB_ARTICLES = 2
+MAX_API_TRANSLATION_JOB_ARTICLES = 50
+_WORKER_DISPATCH_LOCK = threading.Lock()
 
 
 class LoginRequest(BaseModel):
@@ -502,8 +504,10 @@ def create_or_reuse_translation_jobs(
     ids: list[int],
     user: str,
     message: str = "",
+    batch_size: int = MAX_TRANSLATION_JOB_ARTICLES,
 ) -> tuple[list[str], list[str], list[str]]:
     """Atomically reuse active article jobs and create jobs only for uncovered IDs."""
+    effective_batch = max(1, int(batch_size or MAX_TRANSLATION_JOB_ARTICLES))
     selected_ids = list(dict.fromkeys(int(article_id) for article_id in ids))
     selected_urls = article_urls(date, selected_ids)
     now = int(time.time())
@@ -537,8 +541,8 @@ def create_or_reuse_translation_jobs(
             covered_ids.update(overlap)
 
         uncovered_ids = [article_id for article_id in selected_ids if article_id not in covered_ids]
-        for offset in range(0, len(uncovered_ids), MAX_TRANSLATION_JOB_ARTICLES):
-            batch_ids = uncovered_ids[offset : offset + MAX_TRANSLATION_JOB_ARTICLES]
+        for offset in range(0, len(uncovered_ids), effective_batch):
+            batch_ids = uncovered_ids[offset : offset + effective_batch]
             job_id = f"translation-{uuid.uuid4().hex[:12]}"
             conn.execute(
                 """
@@ -1025,6 +1029,72 @@ def worker_identity(pid: int) -> str | None:
         return None
 
 
+def has_running_local_worker() -> bool:
+    """Return True if a live local background worker is currently active."""
+    with db() as conn:
+        rows = conn.execute("SELECT id, pid, identity FROM local_workers WHERE status = 'running'").fetchall()
+    alive = False
+    for row in rows:
+        ident = row["identity"]
+        pid = row["pid"]
+        if ident and pid and worker_identity(int(pid)) == ident:
+            alive = True
+        elif pid is not None and not ident:
+            # Test fakes or newly inserted rows without procfs identity count as running.
+            alive = True
+    return alive
+
+
+def drain_queued_api_translation_jobs() -> list[str]:
+    """Start queued API translation jobs once no local worker is active."""
+    if STORAGE_MODE != "local":
+        return []
+    try:
+        if not resolve_translation_trigger(None):
+            return []
+    except Exception:
+        return []
+    if not _WORKER_DISPATCH_LOCK.acquire(blocking=False):
+        return []
+    try:
+        if has_running_local_worker():
+            return []
+        with db() as conn:
+            rows = conn.execute(
+                "SELECT id, date, ids_json, urls_json FROM jobs WHERE kind = 'translation' AND status = 'queued' ORDER BY created_at, id"
+            ).fetchall()
+        pending_ids: list[str] = []
+        for row in rows:
+            try:
+                ids = json.loads(row["ids_json"] or "[]")
+            except (TypeError, ValueError, json.JSONDecodeError):
+                ids = []
+            complete = False
+            if ids:
+                try:
+                    with runtime_write_lock():
+                        complete = all(
+                            not translation_completion_errors(row["date"], int(aid), expected_url=job_expected_url(row, int(aid)))
+                            for aid in ids
+                        )
+                except Exception:
+                    complete = False
+            if complete:
+                update_job(row["id"], "done", "翻译完成", 100)
+            else:
+                pending_ids.append(row["id"])
+        if not pending_ids:
+            return []
+        for jid in pending_ids:
+            update_job(jid, "running", "服务器正在翻译", 10)
+        run_local_job(["/srv/ign-daily-ops/run-api-translation.sh"], pending_ids[0], pending_ids)
+        return pending_ids
+    except Exception:
+        return []
+    finally:
+        _WORKER_DISPATCH_LOCK.release()
+
+
 def finish_local_worker(worker_id: str, job_ids: list[str], reason: str) -> None:
     for job_id in job_ids:
         complete = False
@@ -1040,6 +1110,7 @@ def finish_local_worker(worker_id: str, job_ids: list[str], reason: str) -> None
     with db() as conn:
         conn.execute("UPDATE local_workers SET status = 'finished' WHERE id = ?", (worker_id,))
         conn.commit()
+    drain_queued_api_translation_jobs()
 
 
 def supervise_local_worker(worker_id: str, process: Any = None) -> None:
@@ -2148,22 +2219,31 @@ def request_translation(payload: TranslationRequest, user: sqlite3.Row = Depends
         }
         write_project_file(path, json_text(updated), f"request translation for {payload.date}: {','.join(map(str, requested_ids))}")
         selected_ids = [int(a["id"]) for a in selected]
+        batch_size = MAX_API_TRANSLATION_JOB_ARTICLES if should_trigger else MAX_TRANSLATION_JOB_ARTICLES
         job_ids, created_job_ids, reused_job_ids = create_or_reuse_translation_jobs(
             payload.date,
             selected_ids,
             user["username"],
             "翻译请求已提交",
+            batch_size=batch_size,
         )
         job_id = job_ids[0]
+    queued_for_busy = False
     if should_trigger and created_job_ids:
         if STORAGE_MODE == "github":
             gh_dispatch_workflow("api-translation.yml", {})
             for created_job_id in created_job_ids:
                 update_job(created_job_id, "running", "已触发 GitHub 翻译流程", 10)
         else:
-            for created_job_id in created_job_ids:
-                update_job(created_job_id, "running", "服务器正在翻译", 10)
-            run_local_job(["/srv/ign-daily-ops/run-api-translation.sh"], created_job_ids[0], created_job_ids)
+            with _WORKER_DISPATCH_LOCK:
+                if has_running_local_worker():
+                    queued_for_busy = True
+                    for created_job_id in created_job_ids:
+                        update_job(created_job_id, "queued", "已有翻译任务执行中，已加入排队队列，稍后自动接着翻译", 5)
+                else:
+                    for created_job_id in created_job_ids:
+                        update_job(created_job_id, "running", "服务器正在翻译", 10)
+                    run_local_job(["/srv/ign-daily-ops/run-api-translation.sh"], created_job_ids[0], created_job_ids)
     else:
         for created_job_id in created_job_ids:
             update_job(created_job_id, "queued", "已加入翻译队列", 5)
@@ -2177,8 +2257,9 @@ def request_translation(payload: TranslationRequest, user: sqlite3.Row = Depends
         "created_job_ids": created_job_ids,
         "reused_job_ids": reused_job_ids,
         "deduplicated": bool(reused_job_ids),
-        "job_batch_size": MAX_TRANSLATION_JOB_ARTICLES,
-        "triggered": should_trigger and bool(created_job_ids),
+        "queued": queued_for_busy,
+        "job_batch_size": batch_size,
+        "triggered": should_trigger and bool(created_job_ids) and not queued_for_busy,
     }
 
 

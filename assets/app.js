@@ -361,9 +361,9 @@ function appData() {
           provider: 'openai-compatible',
           api_key_env: 'APIKEY_FAN_GEMINI_KEY',
           default_thinking: 'medium',
-          input_cache_hit_usd_per_million: '',
-          input_cache_miss_usd_per_million: '',
-          output_usd_per_million: ''
+          input_cache_hit_usd_per_million: 0.0211,
+          input_cache_miss_usd_per_million: 0.4225,
+          output_usd_per_million: 2.1127
         },
         {
           id: 'gemini-4-carbon',
@@ -385,9 +385,9 @@ function appData() {
           provider: 'anthropic',
           api_key_env: 'APIKEY_FAN_CLAUDE_KEY',
           default_thinking: 'disabled',
-          input_cache_hit_usd_per_million: '',
-          input_cache_miss_usd_per_million: '',
-          output_usd_per_million: ''
+          input_cache_hit_usd_per_million: 0.0704,
+          input_cache_miss_usd_per_million: 0.7042,
+          output_usd_per_million: 3.5211
         },
         {
           id: 'claude-haiku-5-5',
@@ -433,9 +433,9 @@ function appData() {
           provider: 'openai-compatible',
           api_key_env: 'APIKEY_FAN_DEEPSEEK_KEY',
           default_thinking: 'disabled',
-          input_cache_hit_usd_per_million: '',
-          input_cache_miss_usd_per_million: '',
-          output_usd_per_million: ''
+          input_cache_hit_usd_per_million: 0.0211,
+          input_cache_miss_usd_per_million: 0.6338,
+          output_usd_per_million: 1.9014
         },
         {
           id: 'deepseek-flash',
@@ -445,9 +445,9 @@ function appData() {
           provider: 'openai-compatible',
           api_key_env: 'APIKEY_FAN_DEEPSEEK_KEY',
           default_thinking: 'disabled',
-          input_cache_hit_usd_per_million: '',
-          input_cache_miss_usd_per_million: '',
-          output_usd_per_million: ''
+          input_cache_hit_usd_per_million: 0.007,
+          input_cache_miss_usd_per_million: 0.0704,
+          output_usd_per_million: 0.2817
         }
       ]
     },
@@ -1361,9 +1361,9 @@ function appData() {
           provider: 'openai-compatible',
           api_key_env: 'APIKEY_FAN_GEMINI_KEY',
           default_thinking: 'medium',
-          input_cache_hit_usd_per_million: '',
-          input_cache_miss_usd_per_million: '',
-          output_usd_per_million: ''
+          input_cache_hit_usd_per_million: 0.0211,
+          input_cache_miss_usd_per_million: 0.4225,
+          output_usd_per_million: 2.1127
         },
         {
           id: 'gemini-4-carbon',
@@ -1385,9 +1385,9 @@ function appData() {
           provider: 'anthropic',
           api_key_env: 'APIKEY_FAN_CLAUDE_KEY',
           default_thinking: 'disabled',
-          input_cache_hit_usd_per_million: '',
-          input_cache_miss_usd_per_million: '',
-          output_usd_per_million: ''
+          input_cache_hit_usd_per_million: 0.0704,
+          input_cache_miss_usd_per_million: 0.7042,
+          output_usd_per_million: 3.5211
         },
         {
           id: 'claude-haiku-5-5',
@@ -1433,9 +1433,9 @@ function appData() {
           provider: 'openai-compatible',
           api_key_env: 'APIKEY_FAN_DEEPSEEK_KEY',
           default_thinking: 'disabled',
-          input_cache_hit_usd_per_million: '',
-          input_cache_miss_usd_per_million: '',
-          output_usd_per_million: ''
+          input_cache_hit_usd_per_million: 0.0211,
+          input_cache_miss_usd_per_million: 0.6338,
+          output_usd_per_million: 1.9014
         },
         {
           id: 'deepseek-flash',
@@ -1445,9 +1445,9 @@ function appData() {
           provider: 'openai-compatible',
           api_key_env: 'APIKEY_FAN_DEEPSEEK_KEY',
           default_thinking: 'disabled',
-          input_cache_hit_usd_per_million: '',
-          input_cache_miss_usd_per_million: '',
-          output_usd_per_million: ''
+          input_cache_hit_usd_per_million: 0.007,
+          input_cache_miss_usd_per_million: 0.0704,
+          output_usd_per_million: 0.2817
         }
       ];
     },

@@ -5,7 +5,7 @@ from typing import Any
 
 from chinese_punctuation import CHINESE_QUOTE_RULE
 
-PROMPT_VERSION = "api-faithful-v4"
+PROMPT_VERSION = "api-faithful-v5"
 
 
 def translation_system_prompt() -> str:
@@ -36,13 +36,13 @@ def fulltext_user_payload(*, article: dict[str, Any], paragraphs: list[str], ter
             "name": "faithful_fulltext_translation",
             "instructions": [
                 "忠实翻译英文标题和每一段正文，不拟写新标题，不生成摘要或创意副标题。",
-                "paragraphs必须与paragraphs_en等长、同序；每个en逐字复制对应原文，cn完整翻译该段。",
+                "paragraphs必须与paragraphs_en等长、同序；每项只需输出1开始的index和完整中文翻译cn，不要复述英文原文。",
                 "影视明星姓名采用豆瓣已有中文名，电影名参考豆瓣对应电影的中文主标题；不能确认时保留英文。",
                 "如正文出现不在matched_dictionary_terms中且有明确中文译名的游戏、影视、公司或重要人名，最多列5条到pending_dict（无则空数组）。",
             ],
             "required_json_schema": {
                 "cn_title": "忠实翻译英文标题",
-                "paragraphs": [{"en": "对应原文，逐字保留", "cn": "完整中文翻译"}],
+                "paragraphs": [{"index": 1, "cn": "第1段完整中文翻译"}],
                 "pending_dict": [{"en": "英文专名", "cn": "中文译名", "cat": "games|movies_tv|companies|people|terms"}],
             },
         },

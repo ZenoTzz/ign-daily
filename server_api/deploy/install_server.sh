@@ -289,6 +289,7 @@ if [[ "$FULLTEXT_TRANSLATOR" == "api" || "$FULLTEXT_TRANSLATOR" == "deepseek" ]]
   export TRANSLATOR_MODEL="$API_FULLTEXT_MODEL"
   export TRANSLATOR_API_KEY_ENV="$API_FULLTEXT_KEY_ENV"
   export TRANSLATOR_FULLTEXT_LIMIT="$API_FULLTEXT_LIMIT"
+  export TRANSLATOR_FULLTEXT_CONCURRENCY="${TRANSLATOR_FULLTEXT_CONCURRENCY:-3}"
   export TRANSLATOR_API_TIMEOUT_SECONDS=900
   export TRANSLATOR_FULLTEXT_TIME_BUDGET_SECONDS=3300
   export TRANSLATOR_FULLTEXT_MAX_TOKENS=32000
@@ -319,9 +320,12 @@ cat >/tmp/ign-daily-run-balance.sh <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 source /srv/ign-daily-ops/config-env.sh
+load_automation_config
+if [[ "${API_BASE_URL,,}" != *"deepseek.com"* ]]; then
+  exit 0
+fi
 source "$APP_DIR/server_api/deploy/worker_locks.sh"
 with_worker_lock
-load_automation_config
 cd "$APP_DIR"
 if [[ "$(api_key_available)" != "1" ]]; then
   echo "BALANCE_SKIP: TRANSLATOR_API_KEY/DEEPSEEK_API_KEY/GEMINI_API_KEY is not set"

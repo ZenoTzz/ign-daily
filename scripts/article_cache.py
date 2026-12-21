@@ -463,7 +463,8 @@ def cache_date(
                         current["source_retry_after"] = (datetime.now(CST) + RETRY_DELAY).isoformat(timespec="seconds")
                         write_json(index_path, latest)
 
-    print(f"ARTICLE_CACHE_DONE: date={date}, cached={cached}, attempted={attempts}")
+    if not (queued_only and cached == 0 and attempts == 0):
+        print(f"ARTICLE_CACHE_DONE: date={date}, cached={cached}, attempted={attempts}")
     return cached
 
 

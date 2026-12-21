@@ -268,6 +268,10 @@ class PrivateApiFileGuardsTest(unittest.TestCase):
                 {"id": article_id, "url": f"https://example.com/{article_id}", "en_title": str(article_id)}
                 for article_id in range(1, 6)
             ]
+            (repo / "data" / "automation-config.json").write_text(
+                json.dumps({"title_translator": "api", "fulltext_translator": "api"}),
+                encoding="utf-8",
+            )
             (day / "index.json").write_text(json.dumps({"articles": articles}), encoding="utf-8")
             module = load_api(repo, api_dir, {"IGN_DAILY_STORAGE_MODE": "local"})
             module.init_db()
@@ -280,6 +284,58 @@ class PrivateApiFileGuardsTest(unittest.TestCase):
             with module.db() as conn:
                 rows = conn.execute("SELECT ids_json FROM jobs ORDER BY created_at, id").fetchall()
             self.assertEqual(sorted(len(json.loads(row["ids_json"])) for row in rows), [1, 2, 2])
+
+    def test_api_translation_requests_use_single_job_and_queue_when_worker_busy(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            api_dir = root / "api"
+            day = repo / "data" / "2026-12-21"
+            day.mkdir(parents=True)
+            api_dir.mkdir()
+            articles = [
+                {"id": article_id, "url": f"https://example.com/{article_id}", "en_title": str(article_id)}
+                for article_id in range(1, 6)
+            ]
+            (repo / "data" / "automation-config.json").write_text(
+                json.dumps({"title_translator": "api", "fulltext_translator": "api"}),
+                encoding="utf-8",
+            )
+            (day / "index.json").write_text(json.dumps({"articles": articles}), encoding="utf-8")
+            module = load_api(repo, api_dir, {"IGN_DAILY_STORAGE_MODE": "local"})
+            module.init_db()
+            module.run_local_job = Mock()
+
+            first = module.request_translation(
+                types.SimpleNamespace(date="2026-12-21", ids=[1, 2, 3, 4], trigger_workflow=True),
+                {"username": "tester"},
+            )
+            self.assertEqual(first["job_batch_size"], 50)
+            self.assertEqual(len(first["job_ids"]), 1)
+            self.assertTrue(first["triggered"])
+            self.assertFalse(first["queued"])
+            module.run_local_job.assert_called_once()
+
+            # Simulate an active local worker and submit article #5.
+            with module.db() as conn:
+                conn.execute(
+                    "INSERT INTO local_workers VALUES (?, ?, ?, ?, ?, ?, 'running')",
+                    ("w1", 999999, "", json.dumps(first["job_ids"]), 1, "/tmp/w1.log"),
+                )
+                conn.commit()
+            second = module.request_translation(
+                types.SimpleNamespace(date="2026-12-21", ids=[5], trigger_workflow=True),
+                {"username": "tester"},
+            )
+            self.assertTrue(second["queued"])
+            self.assertFalse(second["triggered"])
+            # Still only the first worker launch — no exit-75 collision spawn!
+            module.run_local_job.assert_called_once()
+
+            # Finishing worker w1 automatically drains queued job #5.
+            module.finish_local_worker("w1", first["job_ids"], "done")
+            self.assertEqual(module.run_local_job.call_count, 2)
+            self.assertEqual(module.run_local_job.call_args[0][1], second["job_ids"][0])
 
     def test_repeated_translation_request_reuses_active_job(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -598,9 +654,9 @@ class MobileReadinessTest(unittest.TestCase):
         def checked_write(*args):
             assert_external_lock()
             return original_write(*args)
-        def checked_jobs(*args):
+        def checked_jobs(*args, **kwargs):
             assert_external_lock()
-            return original_jobs(*args)
+            return original_jobs(*args, **kwargs)
         with patch.object(api, "read_json", checked_read), patch.object(api, "write_local_file", checked_write), patch.object(api, "create_or_reuse_translation_jobs", checked_jobs):
             candidate = api.submit_dict_candidate(types.SimpleNamespace(
                 category="terms", en="test", cn="测试", note=""), self.user)["candidate"]
