@@ -33,6 +33,7 @@ from common_paths import DATA_DIR, REPO_ROOT, configure_utf8_stdio, dict_path, e
 from api_provider import (
     api_key_help,
     chat_completions_endpoint,
+    is_gemini_model,
     is_openai_reasoning_model,
     normalize_reasoning_effort,
     provider_from_base_url,
@@ -380,7 +381,9 @@ def apply_thinking_mode(payload: dict[str, Any]) -> None:
 
 def call_deepseek_response(api_key: str, model: str, base_url: str, messages: list[dict[str, str]], max_tokens: int | None = None) -> tuple[str, dict[str, Any]]:
     endpoint = chat_completions_endpoint(base_url)
-    openai_reasoning = provider_from_base_url(base_url) == "generic" and is_openai_reasoning_model(model)
+    provider = provider_from_base_url(base_url)
+    openai_reasoning = provider == "generic" and is_openai_reasoning_model(model)
+    gemini_model = provider == "gemini" or is_gemini_model(model)
     payload = {
         "model": model,
         "messages": messages,
@@ -394,12 +397,18 @@ def call_deepseek_response(api_key: str, model: str, base_url: str, messages: li
         effort = normalize_reasoning_effort()
         if effort is not None:
             payload["reasoning_effort"] = effort
+    elif gemini_model:
+        # Gemini models on OpenAI-compatible relays accept standard
+        # reasoning_effort and must not receive DeepSeek's thinking field.
+        payload["temperature"] = 0.2
+        payload["max_tokens"] = max_tokens or 1200
+        effort = normalize_reasoning_effort()
+        if effort is not None:
+            payload["reasoning_effort"] = effort
     else:
         payload["temperature"] = 0.2
         payload["max_tokens"] = max_tokens or 1200
-    if provider_from_base_url(base_url) not in {"gemini", "generic"} or (
-        provider_from_base_url(base_url) == "generic" and not openai_reasoning
-    ):
+    if not gemini_model and not openai_reasoning:
         apply_thinking_mode(payload)
     req = urllib.request.Request(
         endpoint,

@@ -9,6 +9,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 GENERIC_REASONING_EFFORTS = frozenset({"none", "low", "medium", "high", "xhigh", "max"})
 OPENAI_REASONING_MODEL_RE = re.compile(r"^gpt-(?:5\.6|6(?:\.\d+)?)(?:-|$)")
+GEMINI_MODEL_RE = re.compile(r"^gemini(?:-|$)")
 
 
 def provider_from_base_url(base_url: str) -> str:
@@ -43,6 +44,12 @@ def is_openai_reasoning_model(model: str) -> bool:
     """Whether the configured GPT model uses reasoning Chat Completions fields."""
     value = (model or "").strip().casefold()
     return bool(OPENAI_REASONING_MODEL_RE.match(value))
+
+
+def is_gemini_model(model: str) -> bool:
+    """Whether the configured model belongs to Google's Gemini family."""
+    value = (model or "").strip().casefold()
+    return bool(GEMINI_MODEL_RE.match(value))
 
 
 def normalize_reasoning_effort(value: str | None = None) -> str | None:

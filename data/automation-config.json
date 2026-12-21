@@ -3,12 +3,12 @@
   "fulltext_translator": "api",
   "nightly_learner": "codex",
   "api_provider": "openai-compatible",
-  "api_model": "gpt-6.3-astra",
-  "api_title_model": "gpt-6.3-astra",
-  "api_fulltext_model": "gpt-6.3-astra",
+  "api_model": "gemini-4-neon",
+  "api_title_model": "gemini-4-neon",
+  "api_fulltext_model": "gemini-4-neon",
   "api_nightly_model": "deepseek-v4-flash",
-  "api_title_thinking": "low",
-  "api_fulltext_thinking": "low",
+  "api_title_thinking": "medium",
+  "api_fulltext_thinking": "medium",
   "api_nightly_thinking": "max",
   "api_compare_thinking": "disabled",
   "api_base_url": "https://api.apikey.fan/v1",
@@ -18,6 +18,15 @@
     "deepseek-v4-flash"
   ],
   "api_models": [
+    {
+      "label": "Gemini 4 Neon (APIKEY.FAN 特价渠道)",
+      "model": "gemini-4-neon",
+      "base_url": "https://api.apikey.fan/v1",
+      "provider": "openai-compatible",
+      "input_cache_hit_usd_per_million": "",
+      "input_cache_miss_usd_per_million": "",
+      "output_usd_per_million": ""
+    },
     {
       "label": "GPT-6.3 Astra (APIKEY.FAN 外接版)",
       "model": "gpt-6.3-astra",
@@ -73,6 +82,6 @@
       "output_usd_per_million": ""
     }
   ],
-  "updated_at": "2026-12-15T01:07:00.000Z",
-  "notes": "Production uses the APIKEY.FAN external-script group with GPT-6.3 Astra at low reasoning. API keys must stay in server or GitHub secrets."
+  "updated_at": "2026-12-21T01:18:00.000Z",
+  "notes": "Production uses the APIKEY.FAN Gemini special channel (1x) with Gemini 4 Neon at medium reasoning. API keys must stay in server or GitHub secrets."
 }

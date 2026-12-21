@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from api_provider import chat_completions_endpoint, is_openai_reasoning_model, normalize_reasoning_effort, resolve_api_key  # noqa: E402
+from api_provider import chat_completions_endpoint, is_gemini_model, is_openai_reasoning_model, normalize_reasoning_effort, resolve_api_key  # noqa: E402
 from translate_titles_deepseek import call_deepseek_response  # noqa: E402
 
 
@@ -151,6 +151,30 @@ class ApiProviderTests(unittest.TestCase):
         self.assertEqual(payload["max_completion_tokens"], 321)
         self.assertNotIn("max_tokens", payload)
         self.assertNotIn("temperature", payload)
+        self.assertNotIn("thinking", payload)
+
+    def test_gemini4_neon_medium_uses_openai_relay_without_deepseek_thinking(self):
+        captured = {}
+
+        def fake_request(request, **kwargs):
+            captured.update(payload=json.loads(request.data), url=request.full_url)
+            return _Response()
+
+        self.assertTrue(is_gemini_model("gemini-4-neon"))
+        self.assertFalse(is_gemini_model("gpt-6.3-astra"))
+        with _env(TRANSLATOR_REASONING_EFFORT="medium", TRANSLATOR_THINKING_MODE=None):
+            with patch("translate_titles_deepseek.urllib.request.urlopen", side_effect=fake_request):
+                call_deepseek_response(
+                    "test-key", "gemini-4-neon", "https://api.apikey.fan/v1",
+                    [{"role": "user", "content": "{}"}], max_tokens=321,
+                )
+        payload = captured["payload"]
+        self.assertEqual(captured["url"], "https://api.apikey.fan/v1/chat/completions")
+        self.assertEqual(payload["model"], "gemini-4-neon")
+        self.assertEqual(payload["reasoning_effort"], "medium")
+        self.assertEqual(payload["max_tokens"], 321)
+        self.assertEqual(payload["temperature"], 0.2)
+        self.assertNotIn("max_completion_tokens", payload)
         self.assertNotIn("thinking", payload)
 
     def test_deepseek_payload_unchanged_shape(self):

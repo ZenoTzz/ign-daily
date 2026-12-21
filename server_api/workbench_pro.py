@@ -250,9 +250,14 @@ def _call_chat_completions(base_url: str, model: str, api_key: str, messages: li
         "model": model,
         "messages": messages,
     }
-    if re.match(r"^gpt-(?:5\.6|6(?:\.\d+)?)(?:-|$)", (model or "").strip().casefold()):
+    model_low = (model or "").strip().casefold()
+    if re.match(r"^gpt-(?:5\.6|6(?:\.\d+)?)(?:-|$)", model_low):
         req_payload["max_completion_tokens"] = 2400
         req_payload["reasoning_effort"] = "low"
+    elif re.match(r"^gemini(?:-|$)", model_low):
+        req_payload["temperature"] = 0.4
+        req_payload["max_tokens"] = 4096
+        req_payload["reasoning_effort"] = "medium"
     else:
         req_payload["temperature"] = 0.4
         req_payload["max_tokens"] = 1600
