@@ -2,7 +2,7 @@
   "_meta": {
     "description": "游戏/影视名称中英文对照词库，翻译时必须查询此词库，有匹配则直接使用",
     "source": "IGN中国 (ign.com.cn) + B站IGN中国 (space.bilibili.com/652239032) + 中国玩家圈公认译名",
-    "last_updated": "2026-12-15",
+    "last_updated": "2026-12-22",
     "source_legend": {
       "ign_cn": "IGN中国官网 ign.com.cn 确认",
       "bilibili": "B站IGN中国主页视频标题/简介确认",
@@ -1534,10 +1534,6 @@
       "source": "consensus",
       "note": "漫威角色，避免与游戏《毁灭战士》混淆"
     },
-    "Avengers: Doomsday": {
-      "cn": "复仇者联盟：毁灭之日",
-      "source": "user"
-    },
     "The Mandalorian and Grogu": {
       "cn": "曼达洛人与古古",
       "source": "consensus"
@@ -1797,6 +1793,11 @@
     "The Matrix": {
       "cn": "黑客帝国",
       "source": "user"
+    },
+    "Avengers: Doomsday": {
+      "cn": "复仇者联盟5",
+      "source": "user",
+      "note": ""
     }
   },
   "companies": {
