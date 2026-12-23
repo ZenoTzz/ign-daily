@@ -2,6 +2,392 @@
   "date": "2026-12-23",
   "articles": [
     {
+      "id": 36,
+      "category": "影视资讯",
+      "emoji": "🎬",
+      "en_title": "The Legend of Zelda Movie Appears to Have Used the Same Locations as The Lord of the Rings Films, Based on Shots from the Trailer",
+      "cn_title": "根据预告片画面，《塞尔达传说》电影似乎使用了与《指环王》电影相同的取景地",
+      "summary": "《塞尔达传说》真人电影发布首支预告片后，《指环王》粉丝将画面与彼得·杰克逊执导的奇幻三部曲进行对比，发现两部在新西兰实地拍摄的作品共用了多处取景地，包括《指环王2：双塔奇兵》中的岩石隘口及平原场景。不少粉丝认为影片感觉更像中土世界而非海拉鲁；此外，林克在片中是否会有台词也引发讨论，该片预计于2027年4月上映。",
+      "url": "https://www.ign.com/articles/the-legend-of-zelda-movie-appears-to-have-used-the-same-locations-as-the-lord-of-the-rings-films-based-on-shots-from-the-trailer",
+      "publish_time_cn": "2026-12-23 07:56",
+      "pub_date": "2026-12-23 07:56",
+      "cover_image": "https://assets-prd.ignimgs.com/2025/11/18/zelda-1763456029475.png",
+      "translation_status": "done",
+      "images": [
+        "https://assets-prd.ignimgs.com/2025/11/18/zelda-1763456029475.png?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2025/11/18/zelda-1763456029475.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2025/11/18/zelda-1763456029475.png?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2025/11/18/zelda-1763456029475.png?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2025/11/18/zelda-1763456029475.png",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2026/09/08/movie-final-1788879329006.png"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-23T08:00:31+08:00",
+      "pending_dict": [
+        {
+          "en": "Peter Jackson",
+          "cn": "彼得·杰克逊",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Link",
+          "cn": "林克",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Hyrule",
+          "cn": "海拉鲁",
+          "cat": "terms",
+          "source": "ai_guess"
+        }
+      ],
+      "translation_path": "translations/36.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
+    },
+    {
+      "id": 35,
+      "category": "游戏新闻",
+      "emoji": "🎮",
+      "en_title": "Star Wars: Knights of the Old Republic 2 Remake Is 'Likely,' Says Saber CEO",
+      "cn_title": "Saber CEO称《Star Wars: Knights of the Old Republic 2》重制版“很有可能”推出",
+      "summary": "Saber CEO受访时表示，《Star Wars: Knights of the Old Republic 2》重制版很有可能推出，称这是合乎逻辑的下一步。此前Lucasfilm Games曾在法庭文件中透露该项目在未来计划中。重制版有机会纳入原版被删减的内容，但是否推出几乎肯定取决于初代重制版的成功。",
+      "url": "https://www.ign.com/articles/star-wars-knights-of-the-old-republic-2-remake-is-likely-says-saber-ceo",
+      "publish_time_cn": "2026-12-23 07:23",
+      "pub_date": "2026-12-23 07:23",
+      "cover_image": "https://assets-prd.ignimgs.com/2024/06/06/knight-of-the-old-republic-2-1280-1655778102191-1717711406700.jpg",
+      "translation_status": "done",
+      "images": [
+        "https://assets-prd.ignimgs.com/2024/06/06/knight-of-the-old-republic-2-1280-1655778102191-1717711406700.jpg?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2024/06/06/knight-of-the-old-republic-2-1280-1655778102191-1717711406700.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2024/06/06/knight-of-the-old-republic-2-1280-1655778102191-1717711406700.jpg?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2024/06/06/knight-of-the-old-republic-2-1280-1655778102191-1717711406700.jpg?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2024/06/06/knight-of-the-old-republic-2-1280-1655778102191-1717711406700.jpg",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2026/12/11/starwars-1796969927852.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-23T07:45:29+08:00",
+      "translation_path": "translations/35.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
+    },
+    {
+      "id": 34,
+      "category": "影视资讯",
+      "emoji": "🎬",
+      "en_title": "Avengers: Secret Wars Will Be the 'End of the Multiverse Saga,' Says Marvel Studios President Kevin Feige",
+      "cn_title": "漫威影业总裁凯文·费奇称《复仇者联盟6：秘密战争》将是“多元宇宙传奇的终点”",
+      "summary": "漫威影业总裁凯文·费奇在12月22日的访谈节目中确认，《复仇者联盟6：秘密战争》将是MCU多元宇宙传奇的终点。他在谈及小罗伯特·唐尼饰演毁灭博士回归时，称该片是最后一次把玩角色变体的机会，并表示片中将呈现这一选择背后的其他剧情原因。此外，他还透露MCU将于2028年回归单一宇宙。",
+      "url": "https://www.ign.com/articles/avengers-secret-wars-will-be-the-end-of-the-multiverse-saga-says-marvel-studios-president-kevin-feige",
+      "publish_time_cn": "2026-12-23 06:54",
+      "pub_date": "2026-12-23 06:54",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/18/avengersdoomsday-blogroll-04-1797629431665.jpg",
+      "translation_status": "done",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/18/avengersdoomsday-blogroll-04-1797629431665.jpg?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/18/avengersdoomsday-blogroll-04-1797629431665.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/18/avengersdoomsday-blogroll-04-1797629431665.jpg?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/18/avengersdoomsday-blogroll-04-1797629431665.jpg?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/18/avengersdoomsday-blogroll-04-1797629431665.jpg",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2026/07/26/doomsday-button-update1-1785072206433.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-23T07:15:32+08:00",
+      "translation_path": "translations/34.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
+    },
+    {
+      "id": 32,
+      "category": "影视资讯",
+      "emoji": "🎬",
+      "en_title": "The Legend of Zelda: Will Link Talk, Ganondorf's Heel Turn, and More of Our Biggest Questions About the 2027 Movie",
+      "cn_title": "《塞尔达传说》：林克会开口吗、加侬多夫反水及我们对2027年电影的更多最大疑问",
+      "summary": "任天堂刚发布2027年《塞尔达传说》真人电影新预告，解答不少疑问的同时也带来更多悬念。宫本茂指出，项目最大问题在于挑选最适合电影的系列元素；预告显示影片似乎主要取材《旷野之息》与《时之笛》并融入少量《黄昏公主》元素。文章据此解析了林克是否开口、塞尔达与国王设定、加侬多夫可能延迟背叛及英帕、泰利与海拉鲁风貌。",
+      "url": "https://www.ign.com/articles/legend-of-zelda-will-link-talk-biggest-questions-about-the-2027-movie-ganondorf-benjamin-evan-ainsworth",
+      "publish_time_cn": "2026-12-23 06:40",
+      "pub_date": "2026-12-23 06:40",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/22/zelda-movie-thumb-1797979212722.jpg",
+      "translation_status": "none",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/22/zelda-movie-thumb-1797979212722.jpg?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/zelda-movie-thumb-1797979212722.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/zelda-movie-thumb-1797979212722.jpg?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/zelda-movie-thumb-1797979212722.jpg?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/zelda-movie-thumb-1797979212722.jpg",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2026/12/22/zelda-movie-thumb-1797979198351.jpg",
+        "https://assets-prd.ignimgs.com/2026/09/08/movie-final-1788879329006.png",
+        "https://assets-prd.ignimgs.com/2026/12/22/zelda-main-1797947257758.jpg",
+        "https://assets-prd.ignimgs.com/2026/12/22/sam-neill-zelda-movie-1797954790783.jpg",
+        "https://assets-prd.ignimgs.com/2026/12/22/ganondorf-1797978435248.jpg",
+        "https://assets-prd.ignimgs.com/2025/11/18/zelda-1763456029475.png"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-23T06:45:31+08:00"
+    },
+    {
+      "id": 33,
+      "category": "观点推荐",
+      "emoji": "💆",
+      "en_title": "Score This HSA-Eligible OSIM Massage Chair for Half Off",
+      "cn_title": "半价入手这款支持HSA的OSIM按摩椅",
+      "summary": "本文由OSIM赞助，介绍了uDeluxe Max高端按摩椅。该产品配备从肩部延伸至大腿前侧的加长导轨、V-Hand按摩技术与3D力度调节，支持零重力仰躺、加热、自动体型适配、气囊按摩及多种自动程序，且布料可拆卸，脚部翻转后可作躺椅或沙发使用。目前该按摩椅正享半价优惠，并支持HSA/FSA税前账户购买。",
+      "url": "https://www.ign.com/articles/score-this-hsa-eligible-osim-massage-chair-for-half-off",
+      "publish_time_cn": "2026-12-23 06:30",
+      "pub_date": "2026-12-23 06:30",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/18/osimdeluxemax-1797625174197.jpg",
+      "translation_status": "none",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/18/osimdeluxemax-1797625174197.jpg?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/18/osimmassagechair-1797624461420.jpg",
+        "https://assets-prd.ignimgs.com/2026/12/18/osimdeluxemax-1797625174197.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/18/osimdeluxemax-1797625174197.jpg?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/18/osimdeluxemax-1797625174197.jpg?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/18/osimdeluxemax-1797625174197.jpg",
+        "https://kraken.ignimgs.com/apple-touch-icon.png"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-23T06:45:32+08:00"
+    },
+    {
+      "id": 31,
+      "category": "观点推荐",
+      "emoji": "📺",
+      "en_title": "This Is How the Warcraft TV Show Can Succeed Where the Movie Failed",
+      "cn_title": "《Warcraft》剧集如何才能在电影失败之处取得成功",
+      "summary": "微软与Skydance宣布正在制作《Warcraft》剧集，由《辐射》剧集团队打造。作者认为，此前电影版因将庞大世界观强行压缩且遭删减而失败，剧集形式更适合改编大型RPG。文章建议制作团队借鉴《辐射》剧集和《魔兽世界：无限》的思路，聚焦局部故事、以全新角色展开叙事，并留出充足时间铺垫世界观。",
+      "url": "https://www.ign.com/articles/this-is-how-the-warcraft-tv-show-can-succeed-where-the-movie-failed",
+      "publish_time_cn": "2026-12-23 05:45",
+      "pub_date": "2026-12-23 05:45",
+      "cover_image": "https://assets-prd.ignimgs.com/2022/09/24/witchking-blog-officialtrailer-1663978199643.png",
+      "translation_status": "none",
+      "images": [
+        "https://assets-prd.ignimgs.com/2022/09/24/witchking-blog-officialtrailer-1663978199643.png?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2022/09/24/witchking-blog-officialtrailer-1663978199643.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2022/09/24/witchking-blog-officialtrailer-1663978199643.png?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2022/09/24/witchking-blog-officialtrailer-1663978199643.png?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2022/09/24/witchking-blog-officialtrailer-1663978199643.png",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets2.ignimgs.com/2016/03/18/warcraftjpg-19d7eb.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-23T06:15:33+08:00"
+    },
+    {
+      "id": 29,
+      "category": "游戏新闻",
+      "emoji": "🎮",
+      "en_title": "Rockstar Explains Why it Brought Back THAT Character in GTA 6's Story",
+      "cn_title": "Rockstar解释为何在《GTA 6》剧情中让那位角色回归",
+      "summary": "（含剧透）Rockstar North联合负责人Rob Nelson向VGC解释了《GTA 4》主角Niko Bellic回归《GTA 6》的缘由。他表示这并非最初计划，而是源于反派Giorgio取材自真实毒品走私案的剧情线；他在开发期间大量重玩《GTA 4》，影响新作多处设计，前作演员片酬争议似乎也已化解。",
+      "url": "https://www.ign.com/articles/rockstar-explains-why-it-brought-back-that-character-in-gta-6s-story",
+      "publish_time_cn": "2026-12-23 05:04",
+      "pub_date": "2026-12-23 05:04",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/22/gta-6-jason-gun-1797959430619.jpg",
+      "translation_status": "none",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/22/gta-6-jason-gun-1797959430619.jpg?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/gta-6-jason-gun-1797959430619.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/gta-6-jason-gun-1797959430619.jpg?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/gta-6-jason-gun-1797959430619.jpg?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/gta-6-jason-gun-1797959430619.jpg",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2026/07/20/9f51f0ccdb65bd29c36a0907a738c2902a712f03e2fd6470-1784587649326.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-23T05:15:33+08:00"
+    },
+    {
+      "id": 30,
+      "category": "游戏新闻",
+      "emoji": "🎮",
+      "en_title": "Rockstar Reveals It Tried to Have GTA 6's Endgame Extend Past the Final Mission, But It Wasn't Working",
+      "cn_title": "Rockstar透露曾尝试将《GTA 6》终局内容延续至最终任务之后，但未能奏效",
+      "summary": "Rockstar North联合工作室负责人Rob Nelson向VGC透露，团队曾尝试将《GTA 6》终局内容设在主线结局之后，但认为行不通。最终游戏将Jason与Lucia带回最终任务之前。Nelson解释称，两人在与儿子团聚后继续犯罪会显得突兀，且需支持多种结局状态，因此选择了现行结构。",
+      "url": "https://www.ign.com/articles/rockstar-reveals-it-tried-to-have-gta-6s-endgame-extend-past-the-final-mission-but-it-wasnt-working",
+      "publish_time_cn": "2026-12-23 05:01",
+      "pub_date": "2026-12-23 05:01",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/22/gta-6-jason-bruised-1797971760039.jpg",
+      "translation_status": "none",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/22/gta-6-jason-bruised-1797971760039.jpg?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/gta-6-jason-bruised-1797971760039.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/gta-6-jason-bruised-1797971760039.jpg?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/gta-6-jason-bruised-1797971760039.jpg?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/gta-6-jason-bruised-1797971760039.jpg",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2026/07/20/9f51f0ccdb65bd29c36a0907a738c2902a712f03e2fd6470-1784587649326.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-23T05:15:34+08:00"
+    },
+    {
+      "id": 27,
+      "category": "影视资讯",
+      "emoji": "🎬",
+      "en_title": "Avengers: Doomsday Passes $1 Billion at Global Box Office in Six Days",
+      "cn_title": "《复仇者联盟5》上映六天全球票房突破10亿美元(约合人民币67亿元)",
+      "summary": "《复仇者联盟5》12月18日上映，六天全球票房突破10亿美元(约合人民币67亿元)。尽管评价存在分歧，据迪士尼新闻稿，该片成为2026年第六部破10亿美元(约合人民币67亿元)电影，位列年度票房第四，超越《超级马力欧银河大电影》和《迈克尔·杰克逊：巨星之路》。导演安东尼和乔·罗素及漫威影业总裁凯文·费奇发声致谢，费奇还祝贺《沙丘3》共创影史最高周末合并票房。",
+      "url": "https://www.ign.com/articles/avengers-doomsday-passes-1-billion-at-global-box-office-in-six-days",
+      "publish_time_cn": "2026-12-23 04:55",
+      "pub_date": "2026-12-23 04:55",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/13/avengers-doomsday-magneto-1797196638696.png",
+      "translation_status": "none",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/13/avengers-doomsday-magneto-1797196638696.png?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/13/avengers-doomsday-magneto-1797196638696.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/13/avengers-doomsday-magneto-1797196638696.png?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/13/avengers-doomsday-magneto-1797196638696.png?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/13/avengers-doomsday-magneto-1797196638696.png",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2026/07/26/doomsday-button-update1-1785072206433.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-23T05:00:36+08:00",
+      "pending_dict": [
+        {
+          "en": "Super Mario Galaxy Movie",
+          "cn": "超级马力欧银河大电影",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Dune: Part Three",
+          "cn": "沙丘3",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Kevin Feige",
+          "cn": "凯文·费奇",
+          "cat": "terms",
+          "source": "ai_guess"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "category": "游戏新闻",
+      "emoji": "⚔️",
+      "en_title": "Saskatoon Police Seize Kratos' Blades of Chaos in Viral Drug and Firearms Raid",
+      "cn_title": "萨斯卡通警方在走红网络的毒品与枪支突袭行动中缴获奎托斯的混沌之刃",
+      "summary": "萨斯卡通警方于2026年12月21日在社交媒体公布12月18日一次毒品与枪支突袭行动的查获照片并迅速走红。警方在行动中逮捕3人，缴获芬太尼、现金、霰弹枪、仿真手枪及多件刀具，其中包括《战神》中奎托斯的混沌之刃，引发玩家广泛调侃与玩梗。此外，下一部《战神》新作将于2027年5月发售，讲述劳菲逃离Everywhen并与家人团聚的故事。",
+      "url": "https://www.ign.com/articles/saskatoon-police-seize-kratos-blades-of-chaos-in-viral-drug-and-firearms-raid",
+      "publish_time_cn": "2026-12-23 04:43",
+      "pub_date": "2026-12-23 04:43",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/22/kratos-blades-of-chaos-seized-drug-raid-1797972060916.jpg",
+      "translation_status": "done",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/22/kratos-blades-of-chaos-seized-drug-raid-1797972060916.jpg?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/kratos-blades-of-chaos-seized-drug-raid-1797972060916.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/kratos-blades-of-chaos-seized-drug-raid-1797972060916.jpg?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/kratos-blades-of-chaos-seized-drug-raid-1797972060916.jpg?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/kratos-blades-of-chaos-seized-drug-raid-1797972060916.jpg",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2026/06/02/4988c312f52883259a8d6a432459357cdcdeb76d774e5149-1780438577777.jpg",
+        "https://assets-prd.ignimgs.com/2026/12/22/2026-0711-attached1-1797971871169.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-23T05:00:37+08:00",
+      "pending_dict": [
+        {
+          "en": "Blades of Chaos",
+          "cn": "混沌之刃",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Atreus",
+          "cn": "阿特柔斯",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Leviathan Axe",
+          "cn": "利维坦之斧",
+          "cat": "terms",
+          "source": "ai_guess"
+        }
+      ],
+      "translation_path": "translations/28.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
+    },
+    {
+      "id": 26,
+      "category": "游戏新闻",
+      "emoji": "🎮",
+      "en_title": "Cara Delevingne Loves GTA 6 So Much That She's Played 55 Hours, Even Taking Her PS5 on Flights for Work",
+      "cn_title": "卡拉·迪瓦伊非常喜爱《GTA 6》已玩55小时，甚至带PS5坐飞机出差",
+      "summary": "卡拉·迪瓦伊接受Rolling Stone采访时表示，她非常喜爱《GTA 6》，尽管日程繁忙，发售一月来仍玩了约55小时，目前已到第三章，甚至出差飞圣保罗和纽约都带着PS5。她在游戏中受Rockstar邀请主持Non-Stop Pop电台。文中还提到，《GTA 6》目前在PS5上的主线通关率仅11%。",
+      "url": "https://www.ign.com/articles/cara-delevingne-loves-gta-6-so-much-that-shes-played-55-hours-even-taking-her-ps5-on-flights-for-work",
+      "publish_time_cn": "2026-12-23 04:04",
+      "pub_date": "2026-12-23 04:04",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/22/cara-delevingne-loves-gta-6-1797969600944.jpg",
+      "translation_status": "none",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/22/cara-delevingne-loves-gta-6-1797969600944.jpg?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/cara-delevingne-loves-gta-6-1797969600944.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/cara-delevingne-loves-gta-6-1797969600944.jpg?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/cara-delevingne-loves-gta-6-1797969600944.jpg?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/22/cara-delevingne-loves-gta-6-1797969600944.jpg",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2026/07/20/9f51f0ccdb65bd29c36a0907a738c2902a712f03e2fd6470-1784587649326.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-23T04:15:31+08:00",
+      "pending_dict": [
+        {
+          "en": "Cara Delevingne",
+          "cn": "卡拉·迪瓦伊",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Samara Weaving",
+          "cn": "萨玛拉·维文",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Jeremy Irons",
+          "cn": "杰瑞米·艾恩斯",
+          "cat": "terms",
+          "source": "ai_guess"
+        }
+      ]
+    },
+    {
       "id": 24,
       "category": "影视资讯",
       "emoji": "🎬",
@@ -56,7 +442,7 @@
       "publish_time_cn": "2026-12-23 03:19",
       "pub_date": "2026-12-23 03:19",
       "cover_image": "https://assets-prd.ignimgs.com/2025/02/26/witcher4thumb-1740578941673.png",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2025/02/26/witcher4thumb-1740578941673.png?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2025/02/26/witcher4thumb-1740578941673.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -87,7 +473,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/25.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 23,
@@ -193,7 +588,7 @@
       "publish_time_cn": "2026-12-23 00:55",
       "pub_date": "2026-12-23 00:55",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/22/zelda-aghain-1797958121813.png",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/22/zelda-aghain-1797958121813.png?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/22/zelda-aghain-1797958121813.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -229,7 +624,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/20.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 19,
@@ -242,7 +646,7 @@
       "publish_time_cn": "2026-12-23 00:02",
       "pub_date": "2026-12-23 00:02",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/22/sam-neill-zelda-movie-1797954790783.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/22/sam-neill-zelda-movie-1797954790783.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/22/sam-neill-zelda-movie-1797954790783.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -273,7 +677,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/19.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 17,
@@ -548,7 +961,7 @@
       "publish_time_cn": "2026-12-22 20:56",
       "pub_date": "2026-12-22 20:56",
       "cover_image": "https://assets-prd.ignimgs.com/2026/10/22/exodusthumb-1792685731817.png",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/10/22/exodusthumb-1792685731817.png?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/10/22/exodusthumb-1792685731817.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -567,7 +980,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/10.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 11,
@@ -786,7 +1208,7 @@
       "publish_time_cn": "2026-12-22 09:43",
       "pub_date": "2026-12-22 09:43",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/22/daniel-radcliffe-uninterested-in-return-harry-potter-cursed-child-1797903212824.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/22/daniel-radcliffe-uninterested-in-return-harry-potter-cursed-child-1797903212824.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/22/daniel-radcliffe-uninterested-in-return-harry-potter-cursed-child-1797903212824.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -817,7 +1239,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/04.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 2,
@@ -830,7 +1261,7 @@
       "publish_time_cn": "2026-12-22 09:06",
       "pub_date": "2026-12-22 09:06",
       "cover_image": "https://assets-prd.ignimgs.com/2026/08/15/doomthumb-1786767136045.png",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/08/15/doomthumb-1786767136045.png?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/08/15/doomthumb-1786767136045.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -841,7 +1272,16 @@
         "https://assets-prd.ignimgs.com/2026/07/26/doomsday-button-update1-1785072206433.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-22T09:45:30+08:00"
+      "source_fetched_at": "2026-12-22T09:45:30+08:00",
+      "translation_path": "translations/02.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 1,
@@ -868,5 +1308,5 @@
       "source_fetched_at": "2026-12-22T08:45:31+08:00"
     }
   ],
-  "total": 25
+  "total": 36
 }
