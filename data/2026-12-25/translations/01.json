@@ -1,0 +1,97 @@
+{
+  "id": 1,
+  "url": "https://www.ign.com/articles/27-years-since-its-launch-lego-racers-just-got-new-tracks",
+  "en_title": "27 Years Since its Launch, LEGO Racers Just Got New Tracks",
+  "cn_title": "发售27年后，《LEGO Racers》刚刚新增了赛道",
+  "subtitle": "",
+  "opus_summary": "1999年游戏《LEGO Racers》的粉丝重制版《Step On It》团队与原开发团队成员合作，利用90年代末原始开发素材，为游戏新增4条赛道、新载具编辑器和8人多人模式等内容。项目发言人通过Reddit介绍了更新，并提到原版美术师的协助，其中一条新赛道直接源自当年未进入正式版的开发文件。",
+  "publish_time_cn": "2026-12-24 09:35",
+  "paragraphs": [
+    {
+      "en": "The team behind a fan-made recreation of 1999’s LEGO Racers released earlier this year has added new tracks to the game, working in conjunction with members of the original development team and using source material from LEGO Racers’ development back in the late ’90s.",
+      "cn": "今年早些时候推出1999年《LEGO Racers》粉丝重制版的团队，已为这款游戏新增了赛道；他们与原开发团队的成员合作，并使用了90年代末《LEGO Racers》开发时期的原始素材。"
+    },
+    {
+      "en": "Project spokesperson NavigatorSharp has described the update via Reddit , noting it adds four new tracks, a new vehicle builder, eight-player multiplayer, and more. NavigatorSharp also notes that original LEGO Racers artist Pete McLennon was particularly generous with his time.",
+      "cn": "项目发言人NavigatorSharp在Reddit上介绍了这次更新，指出更新新增了四条新赛道、一个新的载具建造器、八人多人模式等内容。NavigatorSharp还指出，《LEGO Racers》的原美术师Pete McLennon非常慷慨地投入了自己的时间。"
+    },
+    {
+      "en": "The four new tracks, described as “lovingly textured and detailed by hand”, are called Monkey Head Mountain, High-Way Temple, Storm Surge Speedway and Temporal Trek. It’s specifically noted Monkey Head Mountain is drawn directly from original LEGO Racers development files which never made it to the final release.",
+      "cn": "这四条新赛道被形容为“手工精心绘制贴图与细节”，名称分别为Monkey Head Mountain、High-Way Temple、Storm Surge Speedway和Temporal Trek。其中特别指出，Monkey Head Mountain直接取材自《LEGO Racers》未能进入最终发售版本的原始开发文件。"
+    },
+    {
+      "en": "The recreation is known as Step On It , sidestepping any official affiliation with the LEGO company itself. Built in a new engine, Step On It captures the look and feel of the original LEGO Racers but features restored shortcuts and online multiplayer. If you’re after a more modern LEGO racer you might be out of luck, because LEGO 2K Drive was unfortunately delisted earlier this year . It’s a massive shame considering how outstanding its vehicle builder is.",
+      "cn": "这款重制版名为《Step On It》，避开了与乐高公司本身的任何官方关联。《Step On It》基于新引擎打造，还原了原版《LEGO Racers》的观感与手感，但具备恢复的捷径和在线多人模式。如果你在寻找一款更现代的乐高赛车游戏，那可能就不太走运了，因为《乐高2K竞速》遗憾地于今年早些时候下架了。考虑到它的载具建造器如此出色，这实在是一大遗憾。"
+    }
+  ],
+  "pending_dict": [
+    {
+      "en": "LEGO",
+      "cn": "乐高",
+      "cat": "companies",
+      "source": "ai_guess"
+    },
+    {
+      "en": "LEGO 2K Drive",
+      "cn": "乐高2K竞速",
+      "cat": "games",
+      "source": "ai_guess"
+    }
+  ],
+  "translated_terms": {
+    "LEGO": "乐高",
+    "LEGO 2K Drive": "乐高2K竞速"
+  },
+  "cover": "https://assets-prd.ignimgs.com/2026/12/24/lego-racers-1280-1798075820317.jpg",
+  "images": [
+    {
+      "url": "https://assets-prd.ignimgs.com/2026/12/24/lego-racers-1280-1798075820317.jpg?width=1280&format=jpg&auto=webp&quality=80",
+      "caption": ""
+    },
+    {
+      "url": "https://kraken.ignimgs.com/apple-touch-icon.png",
+      "caption": ""
+    },
+    {
+      "url": "https://assets-prd.ignimgs.com/2022/08/29/legoracers-1661781177083.jpg",
+      "caption": ""
+    },
+    {
+      "url": "https://assets-prd.ignimgs.com/2026/12/24/lego-racers-monkey-head-1798075977462.png",
+      "caption": ""
+    },
+    {
+      "url": "https://assets-prd.ignimgs.com/2026/12/24/vlcsnap-2023-05-16-19h08m27s947-1684481550505-1798075702613.png",
+      "caption": ""
+    }
+  ],
+  "translation_mode": "faithful",
+  "translator": "api",
+  "translator_provider": "openai-compatible",
+  "translator_model": "gemini-4-neon",
+  "reasoning_effort": "medium",
+  "prompt_version": "api-faithful-v5",
+  "quality_gate_version": 1,
+  "quality_status": "pending_human_review",
+  "quality_review": {
+    "mode": "human",
+    "status": "pending",
+    "checks": {
+      "source_coverage": true
+    },
+    "warnings": [
+      {
+        "type": "summary_length",
+        "detail": "opus_summary targets 70-80 non-space characters and must stay within 60-110, got 145"
+      },
+      {
+        "type": "format",
+        "detail": "🚨 MISSING subtitle (2-15字创意短句，必须手动写入)"
+      },
+      {
+        "type": "format",
+        "detail": "opus_summary LENGTH 145, target 70-80, allowed 60-110"
+      }
+    ]
+  }
+}
