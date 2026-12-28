@@ -12,7 +12,7 @@
       "publish_time_cn": "2026-12-27 01:00",
       "pub_date": "2026-12-27 01:00",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/18/whattoexpect-nintendo-2027-blogroll-1797581383831.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/18/whattoexpect-nintendo-2027-blogroll-1797581383831.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/18/whattoexpect-nintendo-2027-blogroll-1797581383831.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -45,7 +45,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/02.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 1,
