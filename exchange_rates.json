@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-21 13:25:02 +08:00",
+  "updated_at": "2026-12-28 14:09:27 +08:00",
   "source": "multi-source median",
   "base": "USD",
   "rates_to_cny": {
-    "USD": 6.71,
-    "EUR": 7.17,
-    "JPY_100": 4.15,
-    "GBP": 8.58,
+    "USD": 6.68,
+    "EUR": 7.15,
+    "JPY_100": 4.13,
+    "GBP": 8.55,
     "KRW_100": 0.5
   },
   "validation": {
@@ -17,33 +17,33 @@
     "checks": {
       "USD": {
         "source_count": 4,
-        "median_raw": 6.706654,
-        "max_cross_source_deviation": 0.000499,
-        "previous_deviation": 0.00399
+        "median_raw": 6.684062,
+        "max_cross_source_deviation": 0.000888,
+        "previous_deviation": 0.003866
       },
       "EUR": {
         "source_count": 4,
-        "median_raw": 7.167725,
-        "max_cross_source_deviation": 0.001803,
-        "previous_deviation": 0.00724
+        "median_raw": 7.153811,
+        "max_cross_source_deviation": 0.001869,
+        "previous_deviation": 0.002258
       },
       "JPY_100": {
         "source_count": 4,
-        "median_raw": 4.150457,
-        "max_cross_source_deviation": 0.001348,
-        "previous_deviation": 0.002526
+        "median_raw": 4.128041,
+        "max_cross_source_deviation": 0.000937,
+        "previous_deviation": 0.005291
       },
       "GBP": {
         "source_count": 4,
-        "median_raw": 8.576737,
-        "max_cross_source_deviation": 0.001575,
-        "previous_deviation": 0.007322
+        "median_raw": 8.550765,
+        "max_cross_source_deviation": 0.002132,
+        "previous_deviation": 0.003407
       },
       "KRW_100": {
         "source_count": 4,
-        "median_raw": 0.499099,
-        "max_cross_source_deviation": 0.001729,
-        "previous_deviation": 0.001803
+        "median_raw": 0.501131,
+        "max_cross_source_deviation": 0.001458,
+        "previous_deviation": 0.002263
       }
     },
     "sources": [
@@ -51,44 +51,44 @@
         "name": "open-er-api",
         "url": "https://open.er-api.com/v6/latest/USD",
         "rates_to_cny": {
-          "USD": 6.708389,
-          "EUR": 7.166646,
-          "JPY_100": 4.14997,
-          "GBP": 8.574917,
-          "KRW_100": 0.499792
+          "USD": 6.685703,
+          "EUR": 7.152542,
+          "JPY_100": 4.129008,
+          "GBP": 8.549427,
+          "KRW_100": 0.501251
         }
       },
       {
         "name": "exchangerate-api-v4",
         "url": "https://api.exchangerate-api.com/v4/latest/USD",
         "rates_to_cny": {
-          "USD": 6.71,
-          "EUR": 7.168803,
-          "JPY_100": 4.150943,
-          "GBP": 8.580563,
-          "KRW_100": 0.499911
+          "USD": 6.69,
+          "EUR": 7.15508,
+          "JPY_100": 4.13167,
+          "GBP": 8.554987,
+          "KRW_100": 0.501574
         }
       },
       {
         "name": "frankfurter",
         "url": "https://api.frankfurter.app/latest?from=USD&to=CNY,EUR,JPY,GBP,KRW",
         "rates_to_cny": {
-          "USD": 6.7038,
-          "EUR": 7.175749,
-          "JPY_100": 4.15096,
-          "GBP": 8.578558,
-          "KRW_100": 0.498405
+          "USD": 6.6791,
+          "EUR": 7.14327,
+          "JPY_100": 4.124174,
+          "GBP": 8.532538,
+          "KRW_100": 0.500401
         }
       },
       {
         "name": "currency-api-jsdelivr",
         "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
         "rates_to_cny": {
-          "USD": 6.704918,
-          "EUR": 7.154801,
-          "JPY_100": 4.144864,
-          "GBP": 8.563227,
-          "KRW_100": 0.498235
+          "USD": 6.682422,
+          "EUR": 7.167179,
+          "JPY_100": 4.127074,
+          "GBP": 8.552103,
+          "KRW_100": 0.501012
         }
       }
     ]
