@@ -1,0 +1,84 @@
+{
+  "id": 5,
+  "url": "https://www.ign.com/articles/playstation-privacy-policy-update-allows-sony-to-develop-and-train-ai-with-users-personal-information",
+  "en_title": "PlayStation Privacy Policy Update Allows Sony to Develop and Train AI With Users' Personal Information",
+  "cn_title": "PlayStation隐私政策更新允许索尼使用用户个人信息开发和训练AI",
+  "subtitle": "",
+  "opus_summary": "PlayStation近期发邮件通知用户，其数月前生效的隐私政策更新允许索尼使用用户个人信息开发、增强和优化AI驱动工具与功能，且无需用户操作即生效。此举引发争议，因用户似乎无法选择退出AI相关条款，隐私设置中似乎仅有完整和有限数据选项。索尼此前还曾申请用玩家数据训练NPC及开发AI降噪器等专利。",
+  "publish_time_cn": "2026-12-29 02:28",
+  "paragraphs": [
+    {
+      "en": "\"We have also expanded and clarified some parts of the policy to better explain how we may use your personal information to operate our services, including to develop, enhance, and optimize new technologies, such as AI powered tools and capabilities,\" the email stated. \"No action is needed from you for these changes to take effect.\"",
+      "cn": "“我们还扩展并澄清了政策中的部分内容，以更好地说明我们可能如何使用您的个人信息来运营我们的服务，包括开发、增强和优化新技术，例如由AI驱动的工具和功能，”该邮件写道。“这些变更无需您采取任何操作即可生效。”"
+    },
+    {
+      "en": "Aside from just now notifying users of the changes put into action months back, one of the many reasons this has caused a stir is that there is seemingly no option to opt out of the AI-specific changes. Users online have reported having trouble locating any kind of option to remove their personal information from this pool, with the \"Data You Provide\" section of PlayStation's privacy settings seemingly only having options for \"Full\" and \"Limited\" data used for its services.",
+      "cn": "除了直到现在才向用户通知几个月前就已实施的变更之外，此事引发轩然大波的众多原因之一在于，似乎没有选项可以退出专门针对AI的变更。网上有用户反映，很难找到任何可以将自己的个人信息从这一数据池中移除的选项，PlayStation隐私设置中的“您提供的数据”一栏似乎只提供用于其服务的“完整”和“有限”数据选项。"
+    },
+    {
+      "en": "the ps5 is sooooo gonna be my last playstation, it’s not even funny",
+      "cn": "PS5绝绝对对会是我最后一台PlayStation，真的一点都不好笑"
+    },
+    {
+      "en": "Like so many others, the gaming industry has struggled to come to grips with the AI explosion of recent years. While some fight against the push while others adopt it with open arms, Sony has signaled interest in developing its AI tech for some time. In October, Sony filed a patent allowing AI to train NPCs based on data created by the player . Another more recent patent showed the company was interested in developing an AI denoiser .",
+      "cn": "与许多其他行业一样，游戏行业近年来一直难以应对AI的爆发式发展。尽管有人抵制这一趋势，也有人张开双臂拥抱它，但索尼一段时间以来一直表现出开发自身AI技术的兴趣。10月，索尼提交了一项专利，允许AI根据玩家创建的数据来训练NPC。另一项更近期的专利则显示，该公司有意开发一款AI降噪器。"
+    },
+    {
+      "en": "As 2026 comes to a close, gaming fans are looking back at a year that proved to be one of PlayStation's most controversial yet. Beyond the constant backlash it has received following its decision to kill physical discs for new games , one of the more recent examples of fan outcry has seen followers going after Sony for a new post about throwing away PS5 boxes .",
+      "cn": "随着2026年接近尾声，游戏玩家们正在回顾这一年——事实证明，这是PlayStation迄今为止最具争议的年份之一。除了在决定取消新游戏的实体光盘后持续遭到强烈反对之外，最近一个引发玩家不满的例子是，粉丝们因一条关于扔掉PS5包装盒的新帖子而对索尼展开批评。"
+    }
+  ],
+  "pending_dict": [],
+  "translated_terms": {
+    "PlayStation": "PlayStation",
+    "Sony": "索尼"
+  },
+  "cover": "https://assets-prd.ignimgs.com/2021/05/26/playstation-logo-1622026665954.jpg",
+  "images": [
+    {
+      "url": "https://kraken.ignimgs.com/apple-touch-icon.png",
+      "caption": ""
+    },
+    {
+      "url": "https://assets-prd.ignimgs.com/2024/09/10/ps5-1725981325370.jpg",
+      "caption": ""
+    }
+  ],
+  "translation_mode": "faithful",
+  "translator": "api",
+  "translator_provider": "openai-compatible",
+  "translator_model": "gemini-4-neon",
+  "reasoning_effort": "medium",
+  "prompt_version": "api-faithful-v5",
+  "quality_gate_version": 1,
+  "quality_status": "pending_human_review",
+  "quality_review": {
+    "mode": "human",
+    "status": "pending",
+    "checks": {
+      "source_coverage": true
+    },
+    "warnings": [
+      {
+        "type": "summary_length",
+        "detail": "opus_summary targets 70-80 non-space characters and must stay within 60-110, got 149"
+      },
+      {
+        "type": "source_noise",
+        "detail": "source paragraphs appear to contain web-page noise: privacy policy"
+      },
+      {
+        "type": "translation_noise",
+        "detail": "translation contains likely navigation/footer text: 隐私政策"
+      },
+      {
+        "type": "format",
+        "detail": "🚨 MISSING subtitle (2-15字创意短句，必须手动写入)"
+      },
+      {
+        "type": "format",
+        "detail": "opus_summary LENGTH 149, target 70-80, allowed 60-110"
+      }
+    ]
+  }
+}

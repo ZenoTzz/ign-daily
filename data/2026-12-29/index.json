@@ -2,6 +2,133 @@
   "date": "2026-12-29",
   "articles": [
     {
+      "id": 9,
+      "category": "影视资讯",
+      "emoji": "🎬",
+      "en_title": "Sony Takes Down AI-Generated Demon Slayer Movie, Creator Responds",
+      "cn_title": "索尼下架AI生成《鬼灭之刃》电影，创作者作出回应",
+      "summary": "索尼已将X用户@Ezjie2使用AI视频平台Kling制作的103分钟《鬼灭之刃》动画电影从X和YouTube下架。该视频改编自漫画结局篇，耗时约5天、花费约2000美元(约合人民币1万元)积分，此前获1710万次观看并引发争议。创作者回应称虽有些难受，但承认借用了他人作品，将其视为“昂贵的教训”，并表示下一部作品将从零原创。",
+      "url": "https://www.ign.com/articles/sony-takes-down-ai-generated-demon-slayer-movie-creator-responds",
+      "publish_time_cn": "2026-12-29 06:55",
+      "pub_date": "2026-12-29 06:55",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/28/demon-slayer-ai-movie-1798498023011.png",
+      "translation_status": "done",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/28/demon-slayer-ai-movie-1798498023011.png?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/28/demon-slayer-ai-movie-1798498023011.png?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/28/demon-slayer-ai-movie-1798498023011.png?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/28/demon-slayer-ai-movie-1798498023011.png?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2026/12/28/demon-slayer-ai-movie-1798498023011.png",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2021/10/14/demonslayer-art-1634244394273.png"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-29T07:00:35+08:00",
+      "pending_dict": [
+        {
+          "en": "Demon Slayer",
+          "cn": "鬼灭之刃",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Kling",
+          "cn": "可灵",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Koyoharu Gotouge",
+          "cn": "吾峠呼世晴",
+          "cat": "terms",
+          "source": "ai_guess"
+        }
+      ],
+      "translation_path": "translations/09.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
+    },
+    {
+      "id": 10,
+      "category": "影视资讯",
+      "emoji": "🎬",
+      "en_title": "Robert Eggers Has No Interest in a Dark Souls or Bloodborne Movie, Despite Fans Wanting Him to Direct One",
+      "cn_title": "尽管粉丝希望他执导，罗伯特·艾格斯对拍摄《黑暗之魂》或《血源诅咒》电影毫无兴趣",
+      "summary": "导演罗伯特·艾格斯在播客节目中表示，尽管粉丝希望他执导《黑暗之魂》或《血源诅咒》改编电影，但他对这些世界观一无所知，因此毫无兴趣，认为有更合适的人选。目前，亚历克斯·加兰打造的《艾尔登法环》真人电影定于2028年上映，而由Jacksepticeye制片的《血源诅咒》R级原创故事动画电影也已确定编剧与导演。",
+      "url": "https://www.ign.com/articles/robert-eggers-has-no-interest-in-a-dark-souls-or-bloodborne-movie-despite-fans-wanting-him-to-direct-one",
+      "publish_time_cn": "2026-12-29 06:53",
+      "pub_date": "2026-12-29 06:53",
+      "cover_image": "https://assets-prd.ignimgs.com/2021/07/08/1280x720-6e3-1441008848228jpg-9b3dfc-1625749927174.jpg",
+      "translation_status": "done",
+      "images": [
+        "https://assets-prd.ignimgs.com/2021/07/08/1280x720-6e3-1441008848228jpg-9b3dfc-1625749927174.jpg?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2021/07/08/1280x720-6e3-1441008848228jpg-9b3dfc-1625749927174.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2021/07/08/1280x720-6e3-1441008848228jpg-9b3dfc-1625749927174.jpg?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2021/07/08/1280x720-6e3-1441008848228jpg-9b3dfc-1625749927174.jpg?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets-prd.ignimgs.com/2021/07/08/1280x720-6e3-1441008848228jpg-9b3dfc-1625749927174.jpg",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2026/07/14/bloodborne-general-1637392373903-1784056158352.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-29T07:00:36+08:00",
+      "pending_dict": [
+        {
+          "en": "Robert Eggers",
+          "cn": "罗伯特·艾格斯",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Alex Garland",
+          "cn": "亚历克斯·加兰",
+          "cat": "terms",
+          "source": "ai_guess"
+        }
+      ],
+      "translation_path": "translations/10.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
+    },
+    {
+      "id": 8,
+      "category": "影视资讯",
+      "emoji": "🪄",
+      "en_title": "Harry Potter Series Premiere Conjures 46.8 Million Viewers in First 3 Days, Destroying HBO Records",
+      "cn_title": "《哈利·波特》剧集首播三天吸引4680万观众，打破HBO收视纪录",
+      "summary": "华纳兄弟宣布，HBO《哈利·波特》剧集首播三天吸引4680万观众，创下HBO与HBO Max史上最高首播收视及新增订阅纪录，远超《龙之家族》（2880万）和《最后生还者》（2160万）。该剧第二集全球观众达4310万，并带动原版系列电影观看量增长110%。据综艺报道，第一季制作成本约2亿美元(约合人民币13亿元)。",
+      "url": "https://www.ign.com/articles/harry-potter-series-premiere-conjures-468-million-viewers-in-first-3-days-destroying-hbo-records",
+      "publish_time_cn": "2026-12-29 05:37",
+      "pub_date": "2026-12-29 05:37",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/12/28/harry-potter-series-1798492565951.png",
+      "translation_status": "done",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/12/28/harry-potter-series-1798492565951.png"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-29T06:00:31+08:00",
+      "translation_path": "translations/08.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
+    },
+    {
       "id": 7,
       "category": "影视资讯",
       "emoji": "📺",
@@ -12,7 +139,7 @@
       "publish_time_cn": "2026-12-29 03:41",
       "pub_date": "2026-12-29 03:41",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/28/323-4-135078-02-1920x1080-23013-1920x1080-1-1798483947301.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/28/323-4-135078-02-1920x1080-23013-1920x1080-1-1798483947301.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/28/323-4-135078-02-1920x1080-23013-1920x1080-1-1798483947301.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -43,7 +170,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/07.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 5,
@@ -56,13 +192,22 @@
       "publish_time_cn": "2026-12-29 02:28",
       "pub_date": "2026-12-29 02:28",
       "cover_image": "https://assets-prd.ignimgs.com/2021/05/26/playstation-logo-1622026665954.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://kraken.ignimgs.com/apple-touch-icon.png",
         "https://assets-prd.ignimgs.com/2024/09/10/ps5-1725981325370.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-29T03:00:34+08:00"
+      "source_fetched_at": "2026-12-29T03:00:34+08:00",
+      "translation_path": "translations/05.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 6,
@@ -113,7 +258,7 @@
       "publish_time_cn": "2026-12-29 01:00",
       "pub_date": "2026-12-29 01:00",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/18/whattoexpect-playstation-2027-blogroll-1797581874161.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/18/whattoexpect-playstation-2027-blogroll-1797581874161.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/18/whattoexpect-playstation-2027-blogroll-1797581874161.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -144,7 +289,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/04.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 3,
@@ -157,7 +311,7 @@
       "publish_time_cn": "2026-12-28 23:00",
       "pub_date": "2026-12-28 23:00",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/17/onimusha-swordplay-blogroll-1797508420046.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/17/onimusha-swordplay-blogroll-1797508420046.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/17/onimusha-swordplay-blogroll-1797508420046.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -189,7 +343,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/03.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 2,
@@ -247,7 +410,7 @@
       "publish_time_cn": "2026-12-28 16:13",
       "pub_date": "2026-12-28 16:13",
       "cover_image": "https://assets-prd.ignimgs.com/2025/02/26/ps5console-1740609475402.jpeg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2025/02/26/ps5console-1740609475402.jpeg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2025/02/26/ps5console-1740609475402.jpeg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -259,8 +422,17 @@
         "https://assets-prd.ignimgs.com/2026/12/28/screenshot-2026-12-28-020423-1798445083457.png"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-28T17:00:34+08:00"
+      "source_fetched_at": "2026-12-28T17:00:34+08:00",
+      "translation_path": "translations/01.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     }
   ],
-  "total": 7
+  "total": 10
 }
