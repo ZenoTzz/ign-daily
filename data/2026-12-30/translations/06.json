@@ -1,0 +1,76 @@
+{
+  "id": 6,
+  "url": "https://www.ign.com/articles/pokemon-winds-and-waves-gameplay-leak-controversy",
+  "en_title": "Fresh Pokémon Winds and Waves Leak Sparks Debate About Combat System Despite Appearing to Come From a Years Old Build",
+  "cn_title": "《宝可梦 风与波》新泄露内容引发关于战斗系统的争论，尽管其似乎来自数年前的构建版本",
+  "subtitle": "",
+  "opus_summary": "假期期间网上流出《宝可梦 风与波》的新泄露画面，据称来自数年前的旧版本，展示了大幅改动的战斗系统。该系统看似仍为回合制，但其余部分已面目全非，在粉丝间引发分歧：有人称其类似回合制版的《Legends》系列，也有人呼吁谨慎，指出画面据称源自2025年的teraleak，最终成品很可能不会保留。该作预计2027年发售。",
+  "publish_time_cn": "2026-12-29 19:34",
+  "paragraphs": [
+    {
+      "en": "Pokémon fans are reacting to fresh Winds and Waves leaks that were shared online over the holidays, although they revolve around an old build of the game.",
+      "cn": "宝可梦粉丝正在对假日期间在网上分享的《风与波》新泄露内容做出反应，不过这些内容围绕的是该游戏的旧构建版本。"
+    },
+    {
+      "en": "The leak, which purports to show Winds and Waves gameplay from a build that is several years old, shows a massively overhauled combat system. While it still appears to be turn-based, it is otherwise unrecognisable and is proving divisive among fans.",
+      "cn": "此次泄露声称展示了来自数年前构建版本的《风与波》游戏玩法，呈现出一个大幅革新的战斗系统。虽然它看起来仍然是回合制，但在其他方面已令人完全认不出来，并在粉丝之间引发了分歧。"
+    },
+    {
+      "en": "Some say the combat in the leaks appears to be reminiscent of the combat from the Legends games, albeit turn-based. Others are preaching caution, pointing out this new footage reportedly comes from the teraleak in 2025 , which revealed assets that were a few years old even then. So, there is a very real chance that nothing that was leaked over the holidays will make it into the final product.",
+      "cn": "有人表示，泄露内容中的战斗看起来让人联想到《Legends》系列游戏的战斗，不过是回合制的。另一些人则呼吁保持谨慎，指出这段新画面据称来自2025年的teraleak，而那次泄露的素材在当时就已经是几年前的了。因此，假日期间泄露的所有内容很有可能都不会进入最终成品。"
+    },
+    {
+      "en": "In any case, we'll find out for sure soon enough. Pokémon Winds and Waves is set to release sometime in 2027, following its reveal earlier this year, so hopefully it won't be long before we see more of it. While you wait, check out our article, Pokémon Winds and Waves Could Completely Revitalize the Franchise in 2027 .",
+      "cn": "无论如何，我们很快就会确切知晓答案。继今年早些时候公布后，《宝可梦 风与波》定于2027年某个时间发售，因此希望用不了多久我们就能看到更多相关内容。在等待期间，不妨阅读我们的文章《〈宝可梦 风与波〉可能在2027年彻底重振该系列》。"
+    }
+  ],
+  "pending_dict": [],
+  "translated_terms": {
+    "Pokémon Winds and Waves": "宝可梦 风与波",
+    "Pokémon": "宝可梦"
+  },
+  "cover": "https://assets-prd.ignimgs.com/2026/12/29/pokemonwindswaves-15-1798543760644.jpg",
+  "images": [
+    {
+      "url": "https://assets-prd.ignimgs.com/2026/12/29/pokemonwindswaves-15-1798543760644.jpg?width=1280&format=jpg&auto=webp&quality=80",
+      "caption": ""
+    },
+    {
+      "url": "https://kraken.ignimgs.com/apple-touch-icon.png",
+      "caption": ""
+    },
+    {
+      "url": "https://assets-prd.ignimgs.com/2023/11/29/pokemon-button-1701274369420.jpg",
+      "caption": ""
+    }
+  ],
+  "translation_mode": "faithful",
+  "translator": "api",
+  "translator_provider": "openai-compatible",
+  "translator_model": "gemini-4-neon",
+  "reasoning_effort": "medium",
+  "prompt_version": "api-faithful-v5",
+  "quality_gate_version": 1,
+  "quality_status": "pending_human_review",
+  "quality_review": {
+    "mode": "human",
+    "status": "pending",
+    "checks": {
+      "source_coverage": true
+    },
+    "warnings": [
+      {
+        "type": "summary_length",
+        "detail": "opus_summary targets 70-80 non-space characters and must stay within 60-110, got 157"
+      },
+      {
+        "type": "format",
+        "detail": "🚨 MISSING subtitle (2-15字创意短句，必须手动写入)"
+      },
+      {
+        "type": "format",
+        "detail": "opus_summary LENGTH 157, target 70-80, allowed 60-110"
+      }
+    ]
+  }
+}
