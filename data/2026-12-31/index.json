@@ -2,6 +2,106 @@
   "date": "2026-12-31",
   "articles": [
     {
+      "id": 16,
+      "category": "影视资讯",
+      "emoji": "🏴‍☠️",
+      "en_title": "Pirates of the Caribbean 6 Will Reportedly See Johnny Depp Return as Jack Sparrow in Smaller but 'Essential' Role",
+      "cn_title": "据报道，约翰尼·德普将在《加勒比海盗6》中回归饰演杰克·斯派罗，戏份减少但仍“不可或缺”",
+      "summary": "据Deadline报道，约翰尼·德普正商谈在《加勒比海盗6》中回归饰演杰克·斯派罗，但不再担任主角。玛格特·罗比将成为新片核心，片方也在物色一名年轻男主角与她搭档。尽管杰克·斯派罗戏份较以往减少，报道仍称其角色对影片至关重要。目前该片尚未公布上映日期，若迪士尼与德普达成协议，影片或成为重点项目。",
+      "url": "https://www.ign.com/articles/pirates-of-the-caribbean-6-will-reportedly-see-johnny-depp-return-as-jack-sparrow-in-smaller-but-essential-role",
+      "publish_time_cn": "2026-12-31 06:47",
+      "pub_date": "2026-12-31 06:47",
+      "cover_image": "https://assets1.ignimgs.com/2017/09/24/depp-1506294420009.jpeg",
+      "translation_status": "done",
+      "images": [
+        "https://assets1.ignimgs.com/2017/09/24/depp-1506294420009.jpeg?width=1280&format=jpg&auto=webp&quality=80",
+        "https://assets1.ignimgs.com/2017/09/24/depp-1506294420009.jpeg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets1.ignimgs.com/2017/09/24/depp-1506294420009.jpeg?width=1200&height=900&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets1.ignimgs.com/2017/09/24/depp-1506294420009.jpeg?width=1280&height=720&fit=crop&format=jpg&auto=webp&quality=80",
+        "https://assets1.ignimgs.com/2017/09/24/depp-1506294420009.jpeg",
+        "https://kraken.ignimgs.com/apple-touch-icon.png",
+        "https://assets-prd.ignimgs.com/2020/06/26/disney-pirates-of-the-carribbean-general-2-1593205016861.jpg"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-31T07:00:32+08:00",
+      "pending_dict": [
+        {
+          "en": "Pirates of the Caribbean",
+          "cn": "加勒比海盗",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Johnny Depp",
+          "cn": "约翰尼·德普",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Margot Robbie",
+          "cn": "玛格特·罗比",
+          "cat": "terms",
+          "source": "ai_guess"
+        }
+      ],
+      "translation_path": "translations/16.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
+    },
+    {
+      "id": 15,
+      "category": "影视资讯",
+      "emoji": "🎬",
+      "en_title": "MCU X-Men Movie Will Reportedly Feature Beast and Gambit, But Don't Expect Channing Tatum to Return",
+      "cn_title": "据报道，MCU《X战警》电影将出现野兽与牌皇，但别指望查宁·塔图姆回归",
+      "summary": "据Deadline报道，漫威影业新《X战警》电影预计将出现野兽与牌皇，但均由全新演员饰演，选角消息有望在未来数月公布。凯尔西·格兰默和查宁·塔图姆预计不会回归；46岁的塔图姆上月也曾坦言自己年龄过大，而新阵容以20多岁演员为主。该片预计2027年初开拍，目前排期2028年5月上映。",
+      "url": "https://www.ign.com/articles/mcu-x-men-movie-will-reportedly-feature-beast-and-gambit-but-dont-expect-channing-tatum-to-return",
+      "publish_time_cn": "2026-12-31 05:11",
+      "pub_date": "2026-12-31 05:11",
+      "cover_image": "https://assets-prd.ignimgs.com/2026/11/28/channing-tatum-gambit-1795905206504.png",
+      "translation_status": "done",
+      "images": [
+        "https://assets-prd.ignimgs.com/2026/11/28/channing-tatum-gambit-1795905206504.png"
+      ],
+      "source_status": "cached",
+      "source_fetched_at": "2026-12-31T05:30:31+08:00",
+      "pending_dict": [
+        {
+          "en": "X-Men",
+          "cn": "X战警",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Gambit",
+          "cn": "牌皇",
+          "cat": "terms",
+          "source": "ai_guess"
+        },
+        {
+          "en": "Channing Tatum",
+          "cn": "查宁·塔图姆",
+          "cat": "terms",
+          "source": "ai_guess"
+        }
+      ],
+      "translation_path": "translations/15.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
+    },
+    {
       "id": 14,
       "category": "影视资讯",
       "emoji": "📺",
@@ -79,7 +179,7 @@
       "publish_time_cn": "2026-12-31 02:22",
       "pub_date": "2026-12-31 02:22",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/30/62b37295655b2d8bd7a57277d58a4dc922e1616c-1798654908974.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/30/62b37295655b2d8bd7a57277d58a4dc922e1616c-1798654908974.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/30/62b37295655b2d8bd7a57277d58a4dc922e1616c-1798654908974.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -110,7 +210,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/13.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 11,
@@ -299,7 +408,7 @@
       "publish_time_cn": "2026-12-30 20:55",
       "pub_date": "2026-12-30 20:55",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/30/metro-main-1798634644001.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/30/metro-main-1798634644001.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/30/metro-main-1798634644001.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -310,7 +419,16 @@
         "https://assets-prd.ignimgs.com/2026/04/17/metro-2039-button-1776434524750.jpg"
       ],
       "source_status": "cached",
-      "source_fetched_at": "2026-12-30T21:00:33+08:00"
+      "source_fetched_at": "2026-12-30T21:00:33+08:00",
+      "translation_path": "translations/06.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 5,
@@ -347,7 +465,7 @@
       "publish_time_cn": "2026-12-30 19:53",
       "pub_date": "2026-12-30 19:53",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/30/space-marine-1798630929528.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/30/space-marine-1798630929528.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/30/space-marine-1798630929528.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -378,7 +496,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/04.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 3,
@@ -391,7 +518,7 @@
       "publish_time_cn": "2026-12-30 18:24",
       "pub_date": "2026-12-30 18:24",
       "cover_image": "https://assets-prd.ignimgs.com/2026/12/30/elden-ring-again-1798626227309.jpg",
-      "translation_status": "none",
+      "translation_status": "done",
       "images": [
         "https://assets-prd.ignimgs.com/2026/12/30/elden-ring-again-1798626227309.jpg?width=1280&format=jpg&auto=webp&quality=80",
         "https://assets-prd.ignimgs.com/2026/12/30/elden-ring-again-1798626227309.jpg?width=1200&height=1200&fit=crop&format=jpg&auto=webp&quality=80",
@@ -424,7 +551,16 @@
           "cat": "terms",
           "source": "ai_guess"
         }
-      ]
+      ],
+      "translation_path": "translations/03.json",
+      "translator": "api",
+      "translator_provider": "openai-compatible",
+      "translator_model": "gemini-4-neon",
+      "reasoning_effort": "medium",
+      "prompt_version": "api-faithful-v5",
+      "quality_gate_version": 1,
+      "translation_mode": "faithful",
+      "quality_status": "pending_human_review"
     },
     {
       "id": 2,
@@ -478,5 +614,5 @@
       "source_fetched_at": "2026-12-30T15:00:34+08:00"
     }
   ],
-  "total": 14
+  "total": 16
 }
